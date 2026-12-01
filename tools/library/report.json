@@ -1,0 +1,1003 @@
+{
+ "report": {
+  "fedb_total": 876,
+  "matched": 285,
+  "new": 569,
+  "merged_by_pt_name": 18,
+  "staples": 81,
+  "total": 1844,
+  "hidden": 37,
+  "ptbr_names": 589,
+  "pt_changed": 197,
+  "with_aliases": 1344,
+  "alias_count": 4107,
+  "eng_left_remaining": 309
+ },
+ "changed": [
+  [
+   "db_0002",
+   "45 lateral bend",
+   "Flexão lateral 45"
+  ],
+  [
+   "db_0003",
+   "Air bike",
+   "Bicicleta no ar"
+  ],
+  [
+   "db_1512",
+   "Alongamento all fours squad",
+   "Alongamento quatro apoios quadríceps"
+  ],
+  [
+   "db_0006",
+   "Alternado calcanhar touchers",
+   "Toque alternado nos calcanhares"
+  ],
+  [
+   "db_1368",
+   "Ankle círculos",
+   "Tornozelo círculos"
+  ],
+  [
+   "db_2355",
+   "Braço slingers suspenso curvado joelho pernas",
+   "Braço balanço suspenso curvado joelho pernas"
+  ],
+  [
+   "db_2333",
+   "Braço slingers suspenso reto pernas",
+   "Braço balanço suspenso reto pernas"
+  ],
+  [
+   "db_3214",
+   "Braços apart circular ponta do pé toque (masculino)",
+   "Braços afastados circular ponta do pé toque (masculino)"
+  ],
+  [
+   "db_0009",
+   "Mergulho peito na máquina (kneeling)",
+   "Mergulho peito na máquina (ajoelhado)"
+  ],
+  [
+   "db_0010",
+   "Elevação de joelhos suspensa com throw assistido",
+   "Elevação de joelhos suspensa com arremesso assistido"
+  ],
+  [
+   "db_1710",
+   "Alongamento deitado gluteus e piriformis assistido",
+   "Alongamento deitado glúteo e piriforme assistido"
+  ],
+  [
+   "db_0012",
+   "Elevação de pernas deitada com lateral throw assistido",
+   "Elevação de pernas deitada com lateral arremesso assistido"
+  ],
+  [
+   "db_0013",
+   "Elevação de pernas deitada com throw assistido",
+   "Elevação de pernas deitada com arremesso assistido"
+  ],
+  [
+   "db_1714",
+   "Alongamento de bruços rectus femoris assistido",
+   "Alongamento de bruços reto femoral assistido"
+  ],
+  [
+   "db_1716",
+   "Alongamento sentado pectoralis major assistido",
+   "Alongamento sentado peitoral maior assistido na bola suíça"
+  ],
+  [
+   "db_1712",
+   "Alongamento lateral deitado adductor assistido",
+   "Alongamento lateral deitado adutor assistido"
+  ],
+  [
+   "db_0019",
+   "Mergulho tríceps na máquina (kneeling)",
+   "Mergulho tríceps na máquina (ajoelhado)"
+  ],
+  [
+   "db_2364",
+   "Mergulho pegada aberta peito na máquina (kneeling)",
+   "Mergulho pegada aberta peito na máquina (ajoelhado)"
+  ],
+  [
+   "db_1405",
+   "Alongamento costas pec",
+   "Alongamento costas peitoral"
+  ],
+  [
+   "db_0020",
+   "Balance board",
+   "Prancha de equilíbrio"
+  ],
+  [
+   "db_0972",
+   "Abdominal bicycle com elástico",
+   "Abdominal bicicleta com elástico"
+  ],
+  [
+   "db_3117",
+   "Puxada fixed costas pegada fechada com elástico",
+   "Puxada fixo costas pegada fechada com elástico"
+  ],
+  [
+   "db_3116",
+   "Puxada fixed costas pegada supinada com elástico",
+   "Puxada fixo costas pegada supinada com elástico"
+  ],
+  [
+   "db_1408",
+   "Quadril lift com elástico",
+   "Elevação de quadril com elástico"
+  ],
+  [
+   "db_0992",
+   "Abdominal completo push com elástico",
+   "Abdominal completo empurrando com elástico"
+  ],
+  [
+   "db_1003",
+   "Remada squat com elástico",
+   "Remada agachamento com elástico"
+  ],
+  [
+   "db_0029",
+   "Agachamento frontal clean-grip com barra",
+   "Agachamento frontal (pegada de clean) com barra"
+  ],
+  [
+   "db_0035",
+   "Tríceps declinado pegada fechada até skull com barra",
+   "Press declinado pegada fechada até testa com barra"
+  ],
+  [
+   "db_0045",
+   "Supino guillotine com barra",
+   "Supino guilhotina com barra"
+  ],
+  [
+   "db_0058",
+   "Deitado lifting com barra (no quadril)",
+   "Deitado elevação com barra (no quadril)"
+  ],
+  [
+   "db_0060",
+   "Extensão de tríceps deitada skull crusher com barra",
+   "Tríceps testa com barra"
+  ],
+  [
+   "db_0063",
+   "Agachamento fechado stance com barra",
+   "Agachamento com postura fechada com barra"
+  ],
+  [
+   "db_1751",
+   "Tríceps pin com barra",
+   "Press com pinos com barra"
+  ],
+  [
+   "db_0074",
+   "Puxada rack com barra",
+   "Rack pull com barra"
+  ],
+  [
+   "db_0080",
+   "Rosca invertida com barra",
+   "Rosca inversa com barra"
+  ],
+  [
+   "db_2798",
+   "Agachamento com salto step posterior lunge com barra",
+   "Agachamento com salto step posterior avanço com barra"
+  ],
+  [
+   "db_0111",
+   "Elevação de panturrilha em pé rocking perna com barra",
+   "Elevação de panturrilha em pé balançando perna com barra"
+  ],
+  [
+   "db_0115",
+   "Stiff perna good morning com barra",
+   "Bom dia com barra pernas estendidas"
+  ],
+  [
+   "db_3212",
+   "Basic ponta do pé toque (masculino)",
+   "Básico ponta do pé toque (masculino)"
+  ],
+  [
+   "db_0128",
+   "Battling ropes com corda",
+   "Cordas de batalha"
+  ],
+  [
+   "db_0129",
+   "Mergulho no banco (joelhos bent)",
+   "Mergulho no banco (joelhos flexionados)"
+  ],
+  [
+   "db_3168",
+   "Remada squatting",
+   "Remada agachado"
+  ],
+  [
+   "db_3167",
+   "Remada squatting (com toalha)",
+   "Remada agachado (com toalha)"
+  ],
+  [
+   "db_1374",
+   "Salto caixa com unilateral stabilization",
+   "Salto caixa com unilateral estabilização"
+  ],
+  [
+   "db_0870",
+   "Butt-ups",
+   "Elevação de quadril"
+  ],
+  [
+   "db_1722",
+   "Extensão de tríceps alta pulley acima da cabeça na polia",
+   "Extensão de tríceps alta polia acima da cabeça"
+  ],
+  [
+   "db_0167",
+   "Remada alta na polia (kneeling)",
+   "Remada alta na polia (ajoelhado)"
+  ],
+  [
+   "db_1263",
+   "Crucifixo unilateral na polia",
+   "Crucifixo unilateral na polia na bola suíça"
+  ],
+  [
+   "db_1264",
+   "Crucifixo unilateral inclinado na polia",
+   "Crucifixo unilateral inclinado na polia na bola suíça"
+  ],
+  [
+   "db_1266",
+   "Supino unilateral inclinado na polia",
+   "Supino unilateral inclinado na polia na bola suíça"
+  ],
+  [
+   "db_1267",
+   "Supino unilateral na polia",
+   "Supino unilateral na polia na bola suíça"
+  ],
+  [
+   "db_0193",
+   "Remada unilateral reta costas alta na polia (kneeling)",
+   "Remada unilateral reta costas alta na polia (ajoelhado)"
+  ],
+  [
+   "db_1723",
+   "Tríceps pulley unilateral tríceps na polia",
+   "Tríceps pulley unilateral na polia"
+  ],
+  [
+   "db_1637",
+   "Rosca acima da cabeça na polia",
+   "Rosca acima da cabeça na polia na bola suíça"
+  ],
+  [
+   "db_1319",
+   "Remada palma rotational na polia",
+   "Remada palma rotacional na polia"
+  ],
+  [
+   "db_1268",
+   "Supino na polia",
+   "Supino na polia na bola suíça"
+  ],
+  [
+   "db_1638",
+   "Puxada bíceps curl na polia",
+   "Puxada bíceps rosca na polia"
+  ],
+  [
+   "db_0199",
+   "Tríceps pulley v2 na polia (straight braço)",
+   "Tríceps pulley v2 na polia (reto braço)"
+  ],
+  [
+   "db_0202",
+   "Remada posterior deltoide na polia (stirrups)",
+   "Remada posterior deltoide na polia (estribos)"
+  ],
+  [
+   "db_2406",
+   "Tríceps pulley pegada supinada tríceps na polia (sz-bar) (com braço blaster)",
+   "Tríceps pulley pegada supinada na polia (sz-bar) (com braço blaster)"
+  ],
+  [
+   "db_1322",
+   "Extensão corda inclinada no banco row na polia",
+   "Extensão corda inclinada no banco remada na polia"
+  ],
+  [
+   "db_1724",
+   "Extensão de tríceps corda alta pulley acima da cabeça na polia",
+   "Extensão de tríceps corda alta polia acima da cabeça"
+  ],
+  [
+   "db_0222",
+   "Lateral bend na polia",
+   "Flexão lateral na polia"
+  ],
+  [
+   "db_1717",
+   "Remada squat na polia (com corda)",
+   "Remada agachamento na polia (com corda)"
+  ],
+  [
+   "db_1644",
+   "Rosca squatting na polia",
+   "Rosca agachado na polia"
+  ],
+  [
+   "db_0230",
+   "Em pé lift na polia",
+   "Elevação na polia em pé"
+  ],
+  [
+   "db_0236",
+   "Remada em pé twist na polia (barra V)",
+   "Remada em pé rotação na polia (barra V)"
+  ],
+  [
+   "db_0241",
+   "Tríceps pulley tríceps na polia (barra V)",
+   "Tríceps pulley na polia (barra V)"
+  ],
+  [
+   "db_2405",
+   "Tríceps pulley tríceps na polia (barra V) (com braço blaster)",
+   "Tríceps pulley na polia (barra V) (com braço blaster)"
+  ],
+  [
+   "db_1728",
+   "Tríceps coice com os dois braços tríceps na polia",
+   "Tríceps coice com os dois braços na polia"
+  ],
+  [
+   "db_1407",
+   "Alongamento panturrilha push com mãos contra na parede",
+   "Alongamento panturrilha empurrando com mãos contra na parede"
+  ],
+  [
+   "db_1548",
+   "Alongamento cadeira perna extended",
+   "Alongamento de perna estendida na cadeira"
+  ],
+  [
+   "db_0258",
+   "Flexão de braço clock",
+   "Flexão em relógio"
+  ],
+  [
+   "db_0260",
+   "Cocoons",
+   "Abdominal casulo"
+  ],
+  [
+   "db_0262",
+   "Abdominal cross corpo",
+   "Abdominal cruzado"
+  ],
+  [
+   "db_0267",
+   "Abdominal (mãos overhead)",
+   "Abdominal com mãos acima da cabeça"
+  ],
+  [
+   "db_0271",
+   "Abdominal na bola suíça (na bola suíça)",
+   "Abdominal na bola suíça"
+  ],
+  [
+   "db_0276",
+   "Dead bug",
+   "Inseto morto"
+  ],
+  [
+   "db_0284",
+   "Elevação de panturrilha donkey",
+   "Elevação de panturrilha burrinho"
+  ],
+  [
+   "db_1649",
+   "Rosca bíceps alternada com perna raised com halteres",
+   "Rosca bíceps alternada com perna elevada com halteres na bola suíça"
+  ],
+  [
+   "db_1650",
+   "Rosca bíceps alternada sentada com halteres",
+   "Rosca bíceps alternada sentada com halteres na bola suíça"
+  ],
+  [
+   "db_1652",
+   "Rosca bíceps com perna raised com halteres",
+   "Rosca bíceps com perna elevada com halteres na bola suíça"
+  ],
+  [
+   "db_1653",
+   "Rosca bíceps com stork stance com halteres",
+   "Rosca bíceps com cegonha base com halteres"
+  ],
+  [
+   "db_1655",
+   "Rosca bíceps squat com halteres",
+   "Rosca bíceps agachamento com halteres"
+  ],
+  [
+   "db_1656",
+   "Rosca bíceps v sit com halteres",
+   "Rosca bíceps v sentado com halteres"
+  ],
+  [
+   "db_0298",
+   "Rosca martelo cross corpo com halteres",
+   "Rosca martelo cruzada com halteres"
+  ],
+  [
+   "db_1657",
+   "Rosca martelo cross corpo v2 com halteres",
+   "Rosca martelo cruzado corpo v2 com halteres"
+  ],
+  [
+   "db_0299",
+   "Desenvolvimento cuban com halteres",
+   "Press cubano com halteres"
+  ],
+  [
+   "db_2136",
+   "Desenvolvimento cuban v2 com halteres",
+   "Press cubano v2 com halteres"
+  ],
+  [
+   "db_0307",
+   "Crucifixo declinado twist com halteres",
+   "Crucifixo declinado rotação com halteres"
+  ],
+  [
+   "db_1277",
+   "Crucifixo com halteres",
+   "Crucifixo com halteres na bola suíça"
+  ],
+  [
+   "db_1732",
+   "Extensão de tríceps à frente lunge com halteres",
+   "Extensão de tríceps à frente avanço com halteres"
+  ],
+  [
+   "db_1659",
+   "Rosca martelo com halteres",
+   "Rosca martelo com halteres na bola suíça"
+  ],
+  [
+   "db_1278",
+   "Crucifixo inclinado com halteres",
+   "Crucifixo inclinado com halteres na bola suíça"
+  ],
+  [
+   "db_1618",
+   "Tríceps inclinado martelo com halteres",
+   "Tríceps inclinado martelo com halteres na bola suíça"
+  ],
+  [
+   "db_1280",
+   "Crucifixo inclinado unilateral com halteres",
+   "Crucifixo inclinado unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1620",
+   "Tríceps inclinado unilateral martelo com halteres",
+   "Tríceps inclinado unilateral martelo com halteres na bola suíça"
+  ],
+  [
+   "db_1282",
+   "Supino inclinado unilateral com halteres",
+   "Supino inclinado unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1283",
+   "Supino inclinado com halteres",
+   "Supino inclinado com halteres na bola suíça"
+  ],
+  [
+   "db_1734",
+   "Tríceps coice com halteres",
+   "Tríceps coice com halteres na bola suíça"
+  ],
+  [
+   "db_1660",
+   "Rosca bíceps ajoelhada com halteres",
+   "Rosca bíceps ajoelhada com halteres na bola suíça"
+  ],
+  [
+   "db_1658",
+   "Rosca bíceps lunge com halteres",
+   "Rosca bíceps avanço com halteres"
+  ],
+  [
+   "db_0341",
+   "Deitado unilateral deltoid posterior com halteres",
+   "Deitado unilateral deltoide posterior com halteres"
+  ],
+  [
+   "db_0347",
+   "Deitado pronation com halteres",
+   "Pronação com halteres deitado"
+  ],
+  [
+   "db_2705",
+   "Deitado pronation no chão com halteres",
+   "Deitado pronação no chão com halteres"
+  ],
+  [
+   "db_1284",
+   "Pullover deitado com halteres",
+   "Pullover deitado com halteres na bola suíça"
+  ],
+  [
+   "db_0349",
+   "Deitado supination com halteres",
+   "Supinação com halteres deitado lateral"
+  ],
+  [
+   "db_2706",
+   "Deitado supination no chão com halteres",
+   "Deitado supinação no chão com halteres"
+  ],
+  [
+   "db_1286",
+   "Crucifixo unilateral peito com halteres",
+   "Crucifixo unilateral peito com halteres na bola suíça"
+  ],
+  [
+   "db_1288",
+   "Crucifixo unilateral com halteres",
+   "Crucifixo unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1736",
+   "Tríceps francês unilateral com halteres",
+   "Tríceps francês unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1621",
+   "Tríceps unilateral martelo com halteres",
+   "Tríceps unilateral martelo com halteres na bola suíça"
+  ],
+  [
+   "db_1290",
+   "Supino unilateral com halteres",
+   "Supino unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1291",
+   "Pullover unilateral com halteres",
+   "Pullover unilateral com halteres na bola suíça"
+  ],
+  [
+   "db_1668",
+   "Rosca bíceps unilateral sentada com halteres",
+   "Rosca bíceps unilateral sentada com halteres na bola suíça"
+  ],
+  [
+   "db_1329",
+   "Remada palma rotational curvada com halteres",
+   "Remada palma rotacional curvada com halteres"
+  ],
+  [
+   "db_1673",
+   "Rosca Scott com halteres",
+   "Rosca Scott com halteres na bola suíça"
+  ],
+  [
+   "db_1293",
+   "Supino com halteres",
+   "Supino com halteres na bola suíça"
+  ],
+  [
+   "db_1294",
+   "Extensão pullover quadril com halteres",
+   "Extensão pullover quadril com halteres na bola suíça"
+  ],
+  [
+   "db_1295",
+   "Pullover com halteres",
+   "Pullover com halteres na bola suíça"
+  ],
+  [
+   "db_0377",
+   "Posterior deltoide row ombro com halteres",
+   "Posterior deltoide remada ombro com halteres"
+  ],
+  [
+   "db_1676",
+   "Rosca martelo sentada alternada com halteres",
+   "Rosca martelo sentada alternada com halteres na bola suíça"
+  ],
+  [
+   "db_3547",
+   "Desenvolvimento sentado bíceps curl com halteres",
+   "Desenvolvimento sentado bíceps rosca com halteres"
+  ],
+  [
+   "db_1679",
+   "Rosca bíceps sentada unilateral com perna raised com halteres",
+   "Rosca bíceps sentada unilateral com perna elevada com halteres na bola suíça"
+  ],
+  [
+   "db_0407",
+   "Lateral bend com halteres",
+   "Inclinação lateral com halteres"
+  ],
+  [
+   "db_1739",
+   "Tríceps coice em pé alternado tríceps com halteres",
+   "Tríceps coice em pé alternado com halteres"
+  ],
+  [
+   "db_2143",
+   "Em pé em volta world com halteres",
+   "Em pé em volta mundo com halteres"
+  ],
+  [
+   "db_1684",
+   "Rosca bíceps step unilateral balance com halteres",
+   "Rosca bíceps step unilateral equilíbrio com halteres"
+  ],
+  [
+   "db_1742",
+   "Tríceps coice tríceps com stork stance com halteres",
+   "Tríceps coice com stork stance com halteres"
+  ],
+  [
+   "db_1772",
+   "Flexão de braço cotovelo lift - invertida",
+   "Flexão de braço cotovelo elevação - invertida"
+  ],
+  [
+   "db_0443",
+   "Elbow-to-knee",
+   "Cotovelo no joelho"
+  ],
+  [
+   "db_1333",
+   "Extensão lombar com braços extended na bola suíça",
+   "Extensão lombar com braços estendida na bola suíça"
+  ],
+  [
+   "db_1338",
+   "Hug na bola suíça",
+   "Abraço na bola suíça"
+  ],
+  [
+   "db_1382",
+   "Elevação de panturrilha na parede com halteres",
+   "Elevação de panturrilha na parede com halteres na bola suíça"
+  ],
+  [
+   "db_3241",
+   "Elevação de panturrilha na parede com halteres (tennis bola entre ankles)",
+   "Elevação de panturrilha na parede com halteres (tênis bola entre tornozelos)"
+  ],
+  [
+   "db_3240",
+   "Elevação de panturrilha na parede com halteres (tennis bola entre joelhos)",
+   "Elevação de panturrilha na parede com halteres (tênis bola entre joelhos)"
+  ],
+  [
+   "db_1746",
+   "Extensão de tríceps de costas com halteres",
+   "Extensão de tríceps de costas com halteres na bola suíça"
+  ],
+  [
+   "db_1747",
+   "Tríceps francês com barra W",
+   "Tríceps francês com barra W na bola suíça"
+  ],
+  [
+   "db_0456",
+   "Abdominal completo flexion perna (bent joelho)",
+   "Abdominal completo flexão perna (flexionado joelho)"
+  ],
+  [
+   "db_0457",
+   "Abdominal completo flexion perna (straight braço)",
+   "Abdominal completo flexão perna (reto braço)"
+  ],
+  [
+   "db_0458",
+   "Crucifixo no chão com barra (com barbell)",
+   "Crucifixo no chão com barra"
+  ],
+  [
+   "db_0459",
+   "Flutter chutes",
+   "Chutes alternados"
+  ],
+  [
+   "db_3218",
+   "Mãos clasped circular ponta do pé toque (masculino)",
+   "Mãos entrelaçadas circular ponta do pé toque (masculino)"
+  ],
+  [
+   "db_0484",
+   "Elevação quadril (bent joelho)",
+   "Elevação de quadril com joelhos flexionados"
+  ],
+  [
+   "db_0492",
+   "Flexão de braço inclinada depth com salto",
+   "Salto em profundidade com flexão inclinada"
+  ],
+  [
+   "db_3011",
+   "Flexão de braço inclinada scapula",
+   "Flexão de braço inclinada escápula"
+  ],
+  [
+   "db_0498",
+   "Remada invertida com straps",
+   "Remada invertida com alças"
+  ],
+  [
+   "db_1297",
+   "Isométrico peito squeeze",
+   "Isométrico peito contração"
+  ],
+  [
+   "db_0500",
+   "Isométrico wipers",
+   "Isométrico limpador de para-brisa"
+  ],
+  [
+   "db_0507",
+   "Abdominal completo jackknife",
+   "Abdominal canivete"
+  ],
+  [
+   "db_0521",
+   "Remada alternada renegade com kettlebell",
+   "Remada renegada alternada com kettlebell"
+  ],
+  [
+   "db_0531",
+   "Supino extended amplitude unilateral no chão com kettlebell",
+   "Pressão de kettlebell no chão com amplitude estendida unilateral"
+  ],
+  [
+   "db_0536",
+   "Avanço pass por baixo com kettlebell",
+   "Afundo com passagem de kettlebell"
+  ],
+  [
+   "db_0540",
+   "Push press unilateral com kettlebell",
+   "Desenvolvimento com impulso de kettlebell de um braço"
+  ],
+  [
+   "db_0547",
+   "Desenvolvimento seesaw com kettlebell",
+   "Press alternado com kettlebell"
+  ],
+  [
+   "db_0548",
+   "Puxada sumô alta com kettlebell",
+   "High pull sumô com kettlebell"
+  ],
+  [
+   "db_0570",
+   "Puxada perna em flat no banco",
+   "Puxada de joelho no banco plano"
+  ],
+  [
+   "db_0580",
+   "Encolhimento gripless na máquina",
+   "Encolhimento sem pegada na máquina"
+  ],
+  [
+   "db_1439",
+   "Encolhimento gripless v2 na máquina",
+   "Encolhimento sem pegada v2 na máquina"
+  ],
+  [
+   "db_0585",
+   "Cadeira extensora na máquina",
+   "Cadeira extensora"
+  ],
+  [
+   "db_0586",
+   "Flexão de pernas deitada na máquina",
+   "Mesa flexora"
+  ],
+  [
+   "db_0599",
+   "Flexão de pernas sentada na máquina",
+   "Cadeira flexora"
+  ],
+  [
+   "db_0607",
+   "Extensão de tríceps na máquina",
+   "Tríceps na máquina"
+  ],
+  [
+   "db_1688",
+   "Rotação de tronco lunge",
+   "Rotação de tronco avanço"
+  ],
+  [
+   "db_0620",
+   "Elevação de pernas deitada flat no banco",
+   "Elevação de pernas no banco plano"
+  ],
+  [
+   "db_0624",
+   "Marcha sit (na parede)",
+   "Marcha sentado (na parede)"
+  ],
+  [
+   "db_1421",
+   "Flexão de braço modified até inferior braços",
+   "Flexão de braço modificado até inferior braços"
+  ],
+  [
+   "db_0635",
+   "Oblíquo crunches no chão",
+   "Abdominais oblíquos no chão"
+  ],
+  [
+   "db_0650",
+   "Pull-in na bola suíça (na bola suíça)",
+   "Pull-in na bola suíça"
+  ],
+  [
+   "db_1689",
+   "Puxada push",
+   "Puxada empurrando"
+  ],
+  [
+   "db_0655",
+   "Flexão de braço na bola suíça (na bola suíça)",
+   "Flexão de braço na bola suíça"
+  ],
+  [
+   "db_0656",
+   "Flexão de braço na bola suíça (na bola suíça)",
+   "Flexão de braço na bola suíça"
+  ],
+  [
+   "db_0664",
+   "Flexão de braço até lateral plank",
+   "Flexão para prancha lateral"
+  ],
+  [
+   "db_0669",
+   "Alongamento posterior deltoid",
+   "Alongamento posterior deltoide"
+  ],
+  [
+   "db_0675",
+   "Hiperextensão invertida na bola suíça (na bola suíça)",
+   "Hiperextensão invertida na bola suíça"
+  ],
+  [
+   "db_3663",
+   "Prancha invertida com perna lift",
+   "Prancha invertida com perna elevação"
+  ],
+  [
+   "db_0677",
+   "Mergulho ring",
+   "Mergulho nas argolas"
+  ],
+  [
+   "db_2571",
+   "Alongamento rocking sapo",
+   "Alongamento balançando sapo"
+  ],
+  [
+   "db_0680",
+   "Corda climb",
+   "Escalada de corda"
+  ],
+  [
+   "db_3012",
+   "Mergulho scapula",
+   "Mergulho escápula"
+  ],
+  [
+   "db_3021",
+   "Flexão de braço scapula",
+   "Flexão de braço escápula"
+  ],
+  [
+   "db_0688",
+   "Barra fixa scapular",
+   "Puxada escapular"
+  ],
+  [
+   "db_2567",
+   "Alongamento sentado piriformis",
+   "Alongamento sentado piriforme"
+  ],
+  [
+   "db_0776",
+   "Arranco pull com barra",
+   "Puxada de arranco com barra"
+  ],
+  [
+   "db_0777",
+   "Spell caster com halteres",
+   "Lançador de feitiço com halteres"
+  ],
+  [
+   "db_1363",
+   "Alongamento spine",
+   "Alongamento coluna"
+  ],
+  [
+   "db_2329",
+   "Rotação de tronco spine",
+   "Rotação de tronco coluna"
+  ],
+  [
+   "db_0786",
+   "Agachamento jerk com barra",
+   "Arremesso em agachamento com barra"
+  ],
+  [
+   "db_1686",
+   "Rotação de tronco squat até acima da cabeça alcance",
+   "Rotação de tronco agachamento até acima da cabeça alcance"
+  ],
+  [
+   "db_3298",
+   "Planche straddle",
+   "Planche afastado"
+  ],
+  [
+   "db_2459",
+   "Tire flip com pneu",
+   "Virada de pneu"
+  ],
+  [
+   "db_0816",
+   "Tríceps tríceps",
+   "Tríceps press (peso corporal)"
+  ],
+  [
+   "db_1466",
+   "Rotação de tronco quadril lift",
+   "Rotação de tronco quadril elevação"
+  ],
+  [
+   "db_1460",
+   "Avanço walking",
+   "Afundo caminhando corporal"
+  ],
+  [
+   "db_2987",
+   "Barra fixa supinada pegada fechada no dip cage com peso",
+   "Barra fixa supinada pegada fechada no mergulho gaiola com peso"
+  ],
+  [
+   "db_0850",
+   "Lateral bend com peso (na bola suíça)",
+   "Flexão lateral com peso (na bola suíça)"
+  ],
+  [
+   "db_0854",
+   "Em pé mão squeeze com peso",
+   "Em pé mão contração com peso"
+  ]
+ ]
+}
