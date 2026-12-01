@@ -1,3 +1,15 @@
+StrTracker exercise library (data/exercises.json) — sources and licenses
+===========================================================================
+1. hasaneyldrm/exercises-dataset — exercise names/muscles/equipment only (MIT, full text below). No media used.
+2. yuhonas/free-exercise-db — exercise names/muscles/equipment (The Unlicense, public domain). No media used.
+   https://github.com/yuhonas/free-exercise-db
+3. gugeldev/exercicios-bd-ptbr — Portuguese (pt-BR) translation of free-exercise-db, used for Portuguese names and aliases
+   (CC0 1.0 Universal, public domain). https://github.com/gugeldev/exercicios-bd-ptbr
+4. exercemus/exercises — a handful of exercise aliases (MIT code; aliases are short names).
+Other Portuguese names are rule-based translations; aliases (gym vocabulary) were written for StrTracker.
+
+---------------------------------------------------------------------------
+hasaneyldrm/exercises-dataset license:
 MIT License
 
 Copyright (c) 2026 Hasan Emir Yıldırım

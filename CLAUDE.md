@@ -1,0 +1,94 @@
+# StrTracker — instruções para o Claude
+
+StrTracker é um PWA de acompanhamento de **sobrecarga progressiva** na academia. O objetivo é ser o melhor app desse tipo.
+Ele está publicado no GitHub Pages: https://mannysouzabr.github.io/StrTracker/ (o deploy sai da branch `main`).
+Fala com o dono em **português**. O código e os comentários podem ficar em PT. Os eventos de analytics são sempre em inglês.
+
+## Regras que valem para toda mudança
+1. **Interface bilíngue, sempre.** Todo texto visível passa por `t(key, vars)`. Cada linha da tabela `STR` é `[en, pt]`.
+   - Nunca escreva texto solto no HTML ou no JS.
+   - Para plural use `tn(key, n, vars)`; ela busca a variante `key_1` quando existir.
+   - Datas e números formatados via `fmtDate`, `fmtKg` e `fmtNum`, que seguem o idioma.
+   - Rode `python3 tests/i18n_check.py`: precisa dar `bad rows []`.
+2. **Avaliadores falam inglês.** O onboarding começa pelo seletor de idioma, então não mexa nessa ordem.
+3. **Sem build.** O app inteiro é um único `index.html` em JS puro, mais `sw.js`, `manifest.webmanifest`, `icons/` e `data/`.
+   - Não introduza bundler, framework ou dependências de runtime.
+4. **Os dados do usuário são sagrados.**
+   - Ficam no `localStorage`, chave `liftmap:v1`. O nome antigo é proposital e não deve mudar.
+   - `S.version` fica **1**: clientes antigos rejeitam outras versões e sobrescreveriam os dados.
+   - Mudanças de esquema sobem `S.schema` (hoje **2**). Elas precisam de migração idempotente em `migrate()`, que roda no load, no restore do Drive e no import.
+   - IDs de exercício da biblioteca (`db_*` e `fe_*`) **nunca** mudam nem somem, porque o histórico aponta para eles.
+   - Os nomes em inglês da biblioteca também não mudam.
+5. **Toda versão nova** sobe `APP_VERSION` no `index.html` **e** `CACHE` no `sw.js`. Sem isso, os celulares ficam presos na versão antiga.
+6. **Revisão antes de publicar.** Use um agente revisor independente (Opus, esforço alto). Ele lê o diff, roda os testes e tenta quebrar os fluxos novos antes de cada release. Corrija o que ele achar.
+7. Commit e push só quando o dono pedir. Push na `main` publica o site.
+
+## Arquitetura (index.html)
+- **Estado:** `S = { version:1, schema:2, user, exercises, workouts, sessions, cardio, settings }`.
+  - `save()` grava e incrementa `dataRev`; `historyFor()` é memoizado em cima dele.
+  - O rascunho do treino em andamento fica em `liftmap:draft`.
+- **Sessão (v3).** Cada entrada tem a forma `{exerciseId, log:[{load, reps, rir?}], target?:{lo,hi}}`.
+  - Os campos `load/sets/reps` são um espelho legado (`syncLegacy`/`legacyOf`), mantido para clientes antigos.
+- **Progressão:**
+  - `progress(hist, ex, item, refDate)` é uma função pura. Ela faz dupla progressão dentro da faixa de reps e leva em conta o RIR (alvo 2).
+  - Os incrementos dependem do equipamento (`baseIncrement`), com um passo aprendido do histórico (`incrementFor`).
+  - Tipos de sugestão: `up`, `up_big`, `up_easy`, `same`, `complete_sets`, `repeat_miss`, `drop`, `gap`, `estimate`, `first`, `reps`, `reps_top`.
+  - O wrapper é `suggestFor()`.
+  - O self-test fica na rota `#selftest` (`runSelfTest()`).
+- **Modal de treino** (`openSession`/`openSessionInner`):
+  - Placeholders mostram a sugestão; um campo vazio vale o placeholder.
+  - A carga digitada é copiada para as séries de baixo.
+  - Cada série tem ✓ e faixa de RIR, mais botões ±série.
+  - Há um painel para séries não marcadas.
+  - O rascunho é persistido com debounce.
+  - `modalCloseGuard` impede perder um treino em andamento.
+  - Ao abrir um treino novo com rascunho existente, o app pergunta se retoma ou descarta.
+- **Biblioteca de exercícios** (`data/exercises.json`):
+  - Formato: `{equipment:{key:[en,pt]}, exercises:[{id, n:[en,pt], p, s, q, a?, c?, h?, r?}]}`.
+  - `a` = apelidos, `c` = stretch/plyo, `h` = oculto (duplicata, mantido só por causa de IDs antigos), `r` = exercício "principal" (desempate na busca).
+  - Carrega sob demanda: `loadLibrary()` busca `?v=APP_VERSION`.
+  - `refreshLibraryNames()` atualiza os nomes salvos de exercícios da biblioteca.
+- **Busca:** `fold()` + `queryTokens()` + `matchScore()`, sem acento e por prefixo de palavra, com níveis nome → apelido → equipamento.
+  - Desempate: principal → equipamento comum → nome curto.
+- **Seletor de exercício** (`openPicker`, camada `#layer2` sobre o modal):
+  - Fluxo: região → exercício, com busca.
+  - "+ Criar …" abre o formulário de exercício personalizado (`renderPickerCreate`/`pickerCreateSave`). Nele o equipamento é obrigatório.
+- **Backup:** Google Drive via GIS token client, escopo `drive.file`. Também dá para exportar e importar arquivo.
+- **Analytics:** PostHog (o `phc_` público já está no HTML, em `window.STRTRACKER_POSTHOG`).
+  - Todo evento passa por `track()`, com nomes `object_verb` em snake_case e inglês.
+  - `identify` só acontece quando o usuário tem nome.
+  - Propriedades de pessoa saem via `syncPersonProps()`.
+  - Ao criar evento ou propriedade, siga o padrão e inclua payloads úteis para HogQL.
+- O client_id do Google também é público e está no HTML (`window.STRTRACKER_GOOGLE`).
+
+## Testes
+- Instalar: `pip install playwright`. Use o Chrome em `/usr/bin/google-chrome` ou a variável `CHROME=…`; senão, rode `playwright install chromium`.
+- Rodar tudo: `tests/run_all.sh`.
+- Suítes:
+  - `t10`: self-test de progressão e migração.
+  - `t11`: registro série a série, rascunho e paridade de migração com a v2.2 (`tests/fixtures/index_v22.html`).
+  - `t12`: busca e criação de exercício.
+  - `t13`: toque duplo e exercícios de peso corporal.
+  - `t6`: bilíngue, Drive simulado e offline.
+  - `t9`: seletor, repetir treino, consistência e cardio.
+  - `t7`: chamadas de pessoa no PostHog.
+  - `i18n_check`: chaves e linhas da tabela `STR`.
+- Screenshots e cópias do site vão para `tests/out/` (ignorado pelo git). **Olhe as screenshots em 390px** depois de mudar a interface.
+
+## Biblioteca de exercícios (tools/library)
+- Para regerar: `tools/library/fetch_sources.sh && python3 tools/library/build.py`. Isso escreve `data/exercises.json` e `report.json`.
+- Fontes:
+  - Base v3.0 (`base_exercises_v30.json`, do hasaneyldrm/exercises-dataset, MIT).
+  - yuhonas/free-exercise-db (Unlicense).
+  - gugeldev/exercicios-bd-ptbr (CC0, nomes PT-BR).
+  - exercemus (apelidos).
+  - Créditos em `data/EXERCISES-DATA-LICENSE.txt` e na string `lib_credit`.
+- Regras do build (não afrouxar sem motivo):
+  - A deduplicação é estrita e um para um.
+  - Só renomeia em PT um exercício `db_*` se o nome antigo tinha inglês **e** o novo passa em `ptbr_ok`.
+  - Colisões entre duas entradas da base viram `h:1`.
+  - Os apelidos de gíria (`SLANG`) têm guarda por região (`GUARD`/`NOT_FOR`).
+- Pendências conhecidas: cerca de 300 nomes PT antigos ainda têm palavras em inglês (variações raras). Não há mídia (fotos e vídeos).
+
+## Roadmap (ideias combinadas, ainda não feitas)
+Séries de aquecimento, timer de descanso, calculadora de anilhas, RIR alvo por exercício do treino, alternar RPE/RIR, menu por série (copiar/apagar), superséries, programas/periodização, sincronização na nuvem, fotos dos exercícios.

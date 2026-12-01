@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StrTracker">
+<title>StrTracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     CONFIG — tokens públicos por design (só escrevem / só autorizam a origem)
+     PostHog: Settings → Project → Project token (phc_…)
+     Google:  Google Cloud → Google Auth platform → Clients (….apps.googleusercontent.com)
+     ============================================================ -->
+<script>
+  window.STRTRACKER_POSTHOG = {
+    token: 'phc_qHBmQqgv5bYj5Z2j37ms8Xysu6GMgR4veqbkENs82mLU',
+    api_host: 'https://us.i.posthog.com',
+  };
+  window.STRTRACKER_GOOGLE = {
+    client_id: '294725222718-dntaqgk0ofaa76f9uj28674ar2qtuqa2.apps.googleusercontent.com',
+  };
+</script>
+<script>
+  (function () {
+    var cfg = window.STRTRACKER_POSTHOG;
+    window.STRTRACKER_PH_ENABLED = !!(cfg && cfg.token && cfg.token.indexOf('phc_COLE') !== 0);
+    if (!window.STRTRACKER_PH_ENABLED) return;
+    // Snippet oficial do PostHog (carrega o posthog-js do CDN deles e enfileira chamadas até carregar)
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init(cfg.token, {
+      api_host: cfg.api_host,
+      defaults: '2026-01-30',
+      person_profiles: 'identified_only',
+      capture_exceptions: true,
+      session_recording: { maskAllInputs: false },
+    });
+  })();
+</script>
+
+<style>
+  :root{
+    --bg:#111317; --surface:#181b21; --surface-2:#1f232a; --line:#2a2f37; --line-2:#363c46;
+    --ink:#eef0f3; --ink-2:#a9b0bb; --ink-3:#737b88;
+    --accent:#ff8a3d; --accent-ink:#1a0f06; --accent-soft:rgba(255,138,61,.14);
+    --good:#4cc38a; --danger:#ef5f5f;
+    --muscle:#2b3038; --muscle-hover:#3a414c;
+    --h1:#4a2e1c; --h2:#7a3f17; --h3:#b4561a; --h4:#e8752a; --h5:#ffb07a;
+    --radius:14px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;letter-spacing:-.01em}
+  .app{max-width:960px;margin:0 auto;padding:calc(12px + var(--safe-t)) 16px calc(96px + var(--safe-b))}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font:800 16px Archivo,system-ui,sans-serif}
+  .brand h1{font-size:20px;font-weight:800}
+  .brand small{display:block;color:var(--ink-3);font-size:12px;margin-top:-2px}
+  @media(max-width:480px){.brand small{display:none}}
+  .ss-head{display:flex;align-items:flex-start;gap:8px}.ss-head div{flex:1;min-width:0}
+  .ph-pill{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;color:var(--ink-2)}
+  .ph-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+  .ph-pill.on .dot{background:var(--good)}
+
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(17,19,23,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+  nav.tabs .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+  nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;color:var(--ink-3);text-decoration:none;font-size:11.5px;font-weight:600}
+  nav.tabs a svg{width:22px;height:22px}
+  nav.tabs a.active{color:var(--accent);background:var(--accent-soft)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+  .section-title h2{font-size:22px}
+  @media(max-width:480px){.section-title h2{font-size:19px}.seg button{padding:5px 8px}}
+  .muted{color:var(--ink-2)} .faint{color:var(--ink-3)}
+  .grid{display:grid;gap:12px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .spacer{flex:1}
+
+  .btn{border:1px solid var(--line-2);background:var(--surface-2);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{border-color:var(--ink-3)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--danger);border-color:rgba(239,95,95,.4);background:transparent}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+  .btn.icon{padding:6px 8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);font-size:13px;cursor:pointer;user-select:none}
+  .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .chip.sec.on{background:rgba(255,176,122,.08);border-color:#8a5a3a;color:#ffc59c}
+  .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+  .tag.pr{background:rgba(76,195,138,.12);border-color:rgba(76,195,138,.4);color:var(--good)}
+
+  input[type=text],input[type=number],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  label.f{display:grid;gap:6px;font-size:13px;color:var(--ink-2);font-weight:500}
+
+  /* ---------- mapa ---------- */
+  .map-layout{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:820px){.map-layout{grid-template-columns:1.1fr 1fr}}
+  .bodies{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start}
+  .bodies figure{margin:0;text-align:center}
+  .bodies figcaption{font-size:12px;color:var(--ink-3);margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
+  .bodies svg{width:100%;max-height:440px}
+  .body-base{fill:#1c2026}
+  .m{fill:var(--muscle);stroke:var(--bg);stroke-width:1.6;cursor:pointer;transition:fill .15s}
+  .m:hover{filter:brightness(1.35)}
+  .m.sel{stroke:var(--ink);stroke-width:2}
+  .m[data-h="1"]{fill:var(--h1)} .m[data-h="2"]{fill:var(--h2)} .m[data-h="3"]{fill:var(--h3)} .m[data-h="4"]{fill:var(--h4)} .m[data-h="5"]{fill:var(--h5)}
+  .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);justify-content:center;margin-top:8px}
+  .legend .scale{display:flex;gap:2px}
+  .legend .scale i{width:18px;height:10px;border-radius:3px;display:block}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:3px}
+  .seg button{white-space:nowrap;border:0;background:transparent;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600}
+  .seg button.on{background:var(--surface-2);color:var(--ink)}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font:800 22px Archivo,system-ui,sans-serif}
+  .stat span{font-size:12px;color:var(--ink-3)}
+
+  .ex-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .ex-row:first-child{border-top:0}
+  .ex-row .name{font-weight:600}
+  .ex-row .meta{font-size:12.5px;color:var(--ink-3)}
+  .ex-row .load{font:700 16px Archivo,system-ui,sans-serif;white-space:nowrap}
+  .clickable{cursor:pointer}
+  .clickable:hover .name{color:var(--accent)}
+
+  /* ---------- treinos ---------- */
+  .wk{display:grid;gap:8px}
+  .wk-head{display:flex;align-items:center;gap:10px}
+  .wk-head h3{font-size:17px}
+  .wk-items{display:grid;gap:4px;font-size:13.5px}
+  .wk-items div{display:flex;justify-content:space-between;gap:8px;color:var(--ink-2)}
+  .wk-items b{color:var(--ink);font-weight:600}
+
+  /* ---------- modal ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+  @media(min-width:700px){.scrim{align-items:center}}
+  .modal{background:var(--surface);border:1px solid var(--line-2);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--safe-b))}
+  @media(min-width:700px){.modal{border-radius:18px}}
+  .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .modal-head h2{font-size:20px;flex:1}
+  .modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;position:sticky;bottom:-18px;background:var(--surface);padding:10px 0 0}
+  .set-row{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .set-inputs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+  .stepper{display:flex;align-items:stretch}
+  .stepper input{border-radius:0;text-align:center;min-width:0}
+  .stepper button{border:1px solid var(--line-2);background:var(--bg);padding:0 10px;cursor:pointer;font-weight:700}
+  .stepper button:first-child{border-radius:10px 0 0 10px;border-right:0}
+  .stepper button:last-child{border-radius:0 10px 10px 0;border-left:0}
+  .mini{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+
+  /* ---------- gráfico ---------- */
+  .chart-wrap{position:relative}
+  .chart-wrap svg{width:100%;height:auto;display:block}
+  .tip{position:absolute;pointer-events:none;background:#0b0c0f;border:1px solid var(--line-2);border-radius:8px;padding:6px 9px;font-size:12.5px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+  .tip b{font-family:Archivo}
+  table.hist{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.hist th{color:var(--ink-3);font-weight:500;text-align:left;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.hist td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  table.hist td.num{font-variant-numeric:tabular-nums}
+
+  /* ---------- toast / debug ---------- */
+  .toast{position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translateX(-50%);background:#0b0c0f;border:1px solid var(--line-2);padding:10px 16px;border-radius:12px;z-index:60;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .celebrate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none}
+  .celebrate .burst{background:var(--accent);color:var(--accent-ink);padding:22px 28px;border-radius:20px;text-align:center;font-family:Archivo;animation:pop .5s ease-out;box-shadow:0 20px 60px rgba(255,138,61,.35)}
+  .celebrate .burst b{display:block;font-size:30px;font-weight:800}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  .dbg-ev{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;border-top:1px solid var(--line);padding:8px 0}
+  .dbg-ev b{color:var(--accent)}
+  .dbg-ev pre{margin:4px 0 0;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+  .empty{text-align:center;padding:28px 16px;color:var(--ink-2)}
+  .empty h3{color:var(--ink);margin-bottom:6px}
+  .hide{display:none!important}
+</style>
+<style>
+  .lang-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lang-seg button{border:1px solid var(--line-2);background:var(--surface-2);border-radius:14px;padding:16px 12px;cursor:pointer;text-align:center;font-weight:700;font-size:16px}
+  .lang-seg button span{display:block;font-size:26px;margin-bottom:4px}
+  .lang-seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  @media(max-width:420px){ #phPillText{display:none} }
+  :root{ --cardio:#3fb6e8; --cardio-ink:#03141c; }
+  #layer2 .scrim{z-index:50}
+  .pk-regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+  .pk-regions button{border:1px solid var(--line-2);background:var(--surface-2);border-radius:10px;padding:9px 10px;cursor:pointer;text-align:left;font-weight:600;font-size:13.5px}
+  .pk-regions button small{display:block;font-weight:500;color:var(--ink-3);font-size:11.5px}
+  .pk-regions button:hover{border-color:var(--accent)}
+  .pk-bodies{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:340px;margin:0 auto 12px}
+  .pk-bodies svg{width:100%;max-height:230px}
+  .pk-item{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+  .pk-item:hover{background:var(--surface-2)}
+  .pk-item .name{font-weight:600} .pk-item .meta{font-size:12px;color:var(--ink-3)}
+  .pk-item .plus{margin-left:auto;color:var(--accent);font-weight:800;font-size:20px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal .wd{font-size:11px;color:var(--ink-3);text-align:center;text-transform:uppercase;padding-bottom:2px}
+  .day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;font-weight:600;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink-2)}
+  .day.s{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .day.c{background:var(--cardio);color:var(--cardio-ink);border-color:transparent}
+  .day.b{background:linear-gradient(135deg,var(--accent) 0 50%,var(--cardio) 50% 100%);color:#0b0c0f;border-color:transparent}
+  .day.today{outline:2px solid var(--ink);outline-offset:1px}
+  .day.future{opacity:.45;cursor:default}
+  .day.blank{visibility:hidden}
+  .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+  .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .goalbar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+  .goalbar span{display:block;height:100%;background:var(--good);border-radius:99px}
+  .ctypes{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">ST</div>
+      <div><h1>StrTracker</h1><small data-i18n="app_tagline"></small></div>
+    </div>
+    <div class="row" style="flex-wrap:nowrap;gap:6px">
+      <button class="ph-pill" id="langBtn" data-action="toggle-lang" data-i18n-title="lang_btn_title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="langBtnText">EN</span></button>
+      <button class="ph-pill" id="cloudBtn" data-action="open-backup" data-i18n-title="backup_btn_title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.4 4.5 4.5 0 0 0 7 18Z"/></svg><span class="dot" id="cloudDot"></span></button>
+      <button class="ph-pill" id="phPill" data-action="open-debug" data-i18n-title="ph_btn_title"><span class="dot"></span><span id="phPillText">PostHog</span></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs">
+  <div class="inner">
+    <a href="#mapa" data-tab="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3"/><path d="M7 9.5h10M12 9v6M12 15l-3 6M12 15l3 6M7 9.5l-2 5M17 9.5l2 5"/></svg><span data-i18n="nav_map"></span></a>
+    <a href="#treinos" data-tab="treinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg><span data-i18n="nav_workouts"></span></a>
+    <a href="#historico" data-tab="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span data-i18n="nav_progress"></span></a>
+    <a href="#consistencia" data-tab="consistencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2.4"/></svg><span data-i18n="nav_consistency"></span></a>
+    <a href="#exercicios" data-tab="exercicios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span data-i18n="nav_exercises"></span></a>
+  </div>
+</nav>
+
+<div id="layer"></div>
+<div id="layer2"></div>
+
+<script>
+/* =================================================================
+   StrTracker — app de uma página, sem build, dados no localStorage.
+   Seções: 0) i18n  1) dados  2) analytics  2b) Google Drive  3) cálculos
+           4) mapa SVG  5) views  6) modais  7) rotas/eventos
+
+   REGRA DE I18N: todo texto visível passa por t('chave'). Cada chave em
+   STR tem SEMPRE [inglês, português] — uma mudança nova só entra com os dois.
+   Eventos e propriedades do PostHog ficam em inglês, independentes da UI.
+   ================================================================= */
+const APP_VERSION = '2.2.0';
+const STORE_KEY = 'liftmap:v1';   // nome antigo de propósito: trocar apagaria os dados já salvos
+
+/* ---------------- 0) I18N ---------------- */
+const STR = {
+  // geral / cabeçalho / navegação
+  app_tagline:      ['strength progress by muscle group', 'progressão de carga por grupo muscular'],
+  nav_map:          ['Map', 'Mapa'],
+  nav_workouts:     ['Workouts', 'Treinos'],
+  nav_progress:     ['Progress', 'Progresso'],
+  nav_exercises:    ['Exercises', 'Exercícios'],
+  ph_on:            ['PostHog on', 'PostHog ativo'],
+  ph_off:           ['PostHog off', 'PostHog off'],
+  backup_btn_title: ['Google Drive backup', 'Backup no Google Drive'],
+  ph_btn_title:     ['Events sent to PostHog', 'Eventos enviados ao PostHog'],
+  lang_btn_title:   ['Change language (EN/PT)', 'Mudar idioma (EN/PT)'],
+  close:            ['Close', 'Fechar'],
+  cancel:           ['Cancel', 'Cancelar'],
+  confirm:          ['Confirm', 'Confirmar'],
+  del:              ['Delete', 'Excluir'],
+  edit:             ['Edit', 'Editar'],
+  save:             ['Save', 'Salvar'],
+  remove:           ['Remove', 'Remover'],
+  move_up:          ['Move up', 'Subir'],
+  move_down:        ['Move down', 'Descer'],
+  continue:         ['Continue', 'Continuar'],
+  skip:             ['Skip', 'Pular'],
+  not_now:          ['Not now', 'Agora não'],
+  loading:          ['loading…', 'carregando…'],
+  language:         ['Language', 'Idioma'],
+  // mapa
+  map_title:        ['Training map', 'Mapa de treino'],
+  period:           ['Period', 'Período'],
+  days:             ['{n} days', '{n} dias'],
+  band_label:       ['Reps', 'Faixa'],
+  band_aria:        ['Rep range', 'Faixa de repetições'],
+  band_all:         ['All', 'Todas'],
+  band_suffix:      [' · {b} reps', ' · {b} reps'],
+  front:            ['Front', 'Frente'],
+  back:             ['Back', 'Costas'],
+  front_aria:       ['Body — front view', 'Corpo — vista frontal'],
+  back_aria:        ['Body — back view', 'Corpo — vista posterior'],
+  fewer_sets:       ['fewer sets', 'menos séries'],
+  more_sets:        ['more sets', 'mais séries'],
+  stat_workouts_7d: ['workouts (7d)', 'treinos (7d)'],
+  stat_sets:        ['sets ({d}d{b})', 'séries ({d}d{b})'],
+  stat_prs:         ['records ({d}d{b})', 'recordes ({d}d{b})'],
+  tap_muscle:       ['Tap a muscle', 'Toque num músculo'],
+  tap_muscle_body:  ['See the exercises for that area, your current load and your record.', 'Veja os exercícios daquela região, sua carga atual e o recorde.'],
+  muscle_tooltip:   ['{m}: {n} sets in {d} days{b}', '{m}: {n} séries em {d} dias{b}'],
+  start_here:       ['Start here', 'Comece por aqui'],
+  start_here_body:  ['Build a workout with your exercises and current loads, or load 8 weeks of sample data to explore the app.', 'Monte um treino com seus exercícios e cargas atuais, ou carregue 8 semanas de exemplo para explorar o app.'],
+  create_workout_btn:['+ Create workout', '+ Criar treino'],
+  restore_drive:    ['Restore from Google Drive', 'Restaurar do Google Drive'],
+  sample_data:      ['Sample data', 'Dados de exemplo'],
+  sets_tag:         ['{n} sets · {d}d', '{n} séries · {d}d'],
+  no_ex_mapped:     ['No exercises mapped.', 'Nenhum exercício mapeado.'],
+  add_ex_for:       ['+ Exercise for {m}', '+ Exercício para {m}'],
+  primary:          ['primary', 'principal'],
+  secondary:        ['secondary', 'secundário'],
+  last_on:          [' · last {d} · {sr}', ' · último {d} · {sr}'],
+  no_records:       [' · no logs yet', ' · sem registros'],
+  no_records_band:  [' · no logs at {b}', ' · sem registros em {b}'],
+  record_x:         ['record {x}', 'recorde {x}'],
+  at_record:        ['at record', 'no recorde'],
+  // treinos
+  saved_workouts:   ['Saved workouts', 'Treinos salvos'],
+  new_workout_btn:  ['+ New workout', '+ Novo treino'],
+  no_workouts:      ['No workouts yet', 'Nenhum treino ainda'],
+  no_workouts_body: ['Create a workout (e.g. “Day A — Legs”) with exercises, sets, reps and load.', 'Crie um treino (ex.: “Treino A — Pernas”) com exercícios, séries, repetições e carga.'],
+  last_done:        ['last: {d}', 'último: {d}'],
+  never_done:       ['never done', 'nunca executado'],
+  log_workout:      ['Log workout', 'Registrar treino'],
+  log_quick:        ['Log a one-off workout', 'Registrar treino avulso'],
+  // progresso
+  progress_title:   ['Progress', 'Progresso'],
+  by_exercise:      ['Progress by exercise', 'Evolução por exercício'],
+  logs_since:       ['{n} logs · since {d}', '{n} registros · desde {d}'],
+  sessions:         ['Sessions', 'Sessões'],
+  no_sessions:      ['No sessions logged', 'Sem sessões registradas'],
+  no_sessions_body: ['Log a workout to start your strength log.', 'Registre um treino para começar o seu log de força.'],
+  one_off:          ['One-off workout', 'Treino avulso'],
+  see_all_sessions: ['See all {n} sessions', 'Ver todas as {n} sessões'],
+  // exercícios / ajustes
+  exercises_title:  ['Exercises', 'Exercícios'],
+  new_exercise_btn: ['+ New exercise', '+ Novo exercício'],
+  search_ex:        ['Search exercises…', 'Buscar exercício…'],
+  your_data:        ['Your data', 'Seus dados'],
+  data_local:       ['Your data is stored in this browser{mem}. Back it up now and then.', 'Os dados ficam salvos neste navegador{mem}. Faça backup de vez em quando.'],
+  mem_only:         [' (storage unavailable — data lives only in this tab)', ' (armazenamento indisponível — dados só nesta aba)'],
+  your_name_label:  ['Your name (identifies you in PostHog)', 'Seu nome (identifica você no PostHog)'],
+  name_ph:          ['e.g. Alex', 'ex.: Lucas'],
+  export_json:      ['Export backup (.json)', 'Exportar backup (.json)'],
+  import_json:      ['Import backup', 'Importar backup'],
+  load_sample:      ['Load sample data', 'Carregar dados de exemplo'],
+  delete_all:       ['Delete everything', 'Apagar tudo'],
+  // modais: treino
+  edit_workout:     ['Edit workout', 'Editar treino'],
+  new_workout:      ['New workout', 'Novo treino'],
+  workout_name:     ['Workout name', 'Nome do treino'],
+  workout_name_ph:  ['e.g. Day A — Legs', 'ex.: Treino A — Pernas'],
+  exercises_l:      ['Exercises', 'Exercícios'],
+  add_first_ex:     ['Add your first exercise below.', 'Adicione o primeiro exercício abaixo.'],
+  load_kg:          ['Load (kg)', 'Carga (kg)'],
+  sets_l:           ['Sets', 'Séries'],
+  reps_l:           ['Reps', 'Reps'],
+  save_workout:     ['Save workout', 'Salvar treino'],
+  name_workout:     ['Give the workout a name', 'Dê um nome ao treino'],
+  add_one_ex:       ['Add at least one exercise', 'Adicione pelo menos um exercício'],
+  workout_saved:    ['Workout saved', 'Treino salvo'],
+  confirm_del_wk:   ['Delete the workout “{n}”? Your session history is kept.', 'Excluir o treino “{n}”? O histórico de sessões é mantido.'],
+  // modais: sessão
+  edit_session:     ['Edit session', 'Editar sessão'],
+  date:             ['Date', 'Data'],
+  prev_entry:       ['previous: {sr} · {kg} · ', 'anterior: {sr} · {kg} · '],
+  add_done_ex:      ['Add the exercises you did.', 'Adicione os exercícios que você fez.'],
+  update_tpl:       ['Update the saved workout with these loads', 'Atualizar as cargas do treino salvo com estes valores'],
+  finish_workout:   ['Finish workout', 'Concluir treino'],
+  session_updated:  ['Session updated', 'Sessão atualizada'],
+  pr_toast:         ['{b}-rep record on {n}: {kg}', 'Recorde {b} reps em {n}: {kg}'],
+  pr_burst:         ['🏆 New record · {b} reps', '🏆 Novo recorde · {b} reps'],
+  workout_logged:   ['Workout logged 💪', 'Treino registrado 💪'],
+  confirm_del_ss:   ['Delete this session from your history?', 'Excluir esta sessão do histórico?'],
+  hint_first:       ['range <b>{b}</b> · first log in this range', 'faixa <b>{b}</b> · primeiro registro nesta faixa'],
+  hint_rec:         ['range <b>{b}</b> · record {kg}', 'faixa <b>{b}</b> · recorde {kg}'],
+  new_record:       ['new record 🏆', 'novo recorde 🏆'],
+  // modais: exercício
+  current_load:     ['current load', 'carga atual'],
+  top_load:         ['heaviest', 'maior carga'],
+  est_1rm:          ['estimated 1RM', '1RM estimado'],
+  rec_by_band:      ['Records by rep range', 'Recordes por faixa de repetições'],
+  th_range:         ['Range', 'Faixa'],
+  th_record:        ['Record', 'Recorde'],
+  th_date:          ['Date', 'Data'],
+  th_e1rm:          ['Est. 1RM', '1RM est.'],
+  th_load:          ['Load', 'Carga'],
+  th_setsreps:      ['Sets × reps', 'Séries × reps'],
+  chart_load:       ['Load per session (kg)', 'Carga por sessão (kg)'],
+  chart_e1rm:       ['Estimated 1RM — Epley (kg)', '1RM estimado — Epley (kg)'],
+  chart_aria:       ['Progress chart', 'Gráfico de progressão'],
+  seg_load:         ['Load', 'Carga'],
+  seg_e1rm:         ['Est. 1RM', '1RM est.'],
+  history:          ['History', 'Histórico'],
+  no_logs:          ['No logs yet', 'Sem registros ainda'],
+  no_logs_body:     ['Log this exercise to start tracking your progress.', 'Registre este exercício para começar a acompanhar a progressão.'],
+  edit_exercise:    ['Edit exercise', 'Editar exercício'],
+  log_now:          ['Log now', 'Registrar agora'],
+  new_exercise:     ['New exercise', 'Novo exercício'],
+  name:             ['Name', 'Nome'],
+  ex_name_ph:       ['e.g. Hack squat', 'ex.: Hack squat'],
+  primary_muscles:  ['Primary muscles', 'Músculos principais'],
+  secondary_muscles:['Secondary muscles', 'Músculos secundários'],
+  secondary_note:   ['(count as half a set on the map)', '(contam meia série no mapa)'],
+  name_exercise:    ['Give the exercise a name', 'Dê um nome ao exercício'],
+  pick_primary:     ['Pick at least one primary muscle', 'Escolha pelo menos um músculo principal'],
+  exercise_saved:   ['Exercise saved', 'Exercício salvo'],
+  confirm_del_ex:   ['Delete “{n}”? Its past logs will no longer show.', 'Excluir “{n}”? Registros antigos deste exercício deixam de aparecer.'],
+  // onboarding
+  ob_lang_title:    ['Choose your language', 'Escolha seu idioma'],
+  ob_lang_sub:      ['You can switch anytime with the globe button at the top.', 'Você pode trocar a qualquer momento no botão de globo no topo.'],
+  ob_welcome:       ['Welcome to StrTracker', 'Bem-vindo ao StrTracker'],
+  ob_pitch:         ['Log your loads, see which muscles you trained and track your strength over time.', 'Registre suas cargas, veja quais músculos você treinou e acompanhe sua força ao longo do tempo.'],
+  ob_name_q:        ['What should we call you?', 'Como podemos te chamar?'],
+  ob_name_ph:       ['Your name', 'Seu nome'],
+  ob_name_note:     ['Your workouts stay on this device. Your name personalizes the app and identifies your usage in product analytics.', 'Seus treinos ficam neste aparelho. O nome serve para personalizar o app e identificar seu uso nas métricas do produto.'],
+  ob_hi:            ['Let’s go, {n}! 💪', 'Bora, {n}! 💪'],
+  ob_how:           ['How do you want to start?', 'Como quer começar?'],
+  ob_create:        ['Create my first workout', 'Criar meu primeiro treino'],
+  ob_create_sub:    ['E.g. Day A — Legs, with exercises, sets and your current load', 'Ex.: Treino A — Pernas, com exercícios, séries e carga atual'],
+  ob_restore_sub:   ['I already used StrTracker on another device', 'Já usava o StrTracker em outro aparelho'],
+  ob_demo:          ['Explore with sample data', 'Explorar com dados de exemplo'],
+  ob_demo_sub:      ['8 weeks of sample workouts to see the map and charts', '8 semanas de treinos fictícios para ver o mapa e os gráficos'],
+  // debug PostHog
+  dbg_title:        ['PostHog events', 'Eventos do PostHog'],
+  dbg_on:           ['Connected. The events below were sent from this tab — check <b>Activity</b> in PostHog.', 'Conectado. Os eventos abaixo foram enviados nesta aba — confira em <b>Activity</b> no PostHog.'],
+  dbg_off:          ['PostHog is <b>not configured</b>: paste the project token at the top of index.html. Events below stay in this panel only.', 'PostHog <b>não configurado</b>: cole o token do projeto no topo do index.html. Os eventos abaixo ficam só neste painel.'],
+  dbg_empty:        ['No events yet. Use the app and come back.', 'Nenhum evento ainda. Use o app e volte aqui.'],
+  // dados
+  import_ok:        ['Backup imported', 'Backup importado'],
+  invalid_file:     ['Invalid file', 'Arquivo inválido'],
+  demo_loaded:      ['8 weeks of sample data loaded', '8 semanas de exemplo carregadas'],
+  demo_a:           ['Day A — Legs', 'Treino A — Pernas'],
+  demo_b:           ['Day B — Chest & triceps', 'Treino B — Peito e tríceps'],
+  demo_c:           ['Day C — Back & biceps', 'Treino C — Costas e bíceps'],
+  hello:            ['Hi, {n}!', 'Olá, {n}!'],
+  name_removed:     ['Name removed', 'Nome removido'],
+  confirm_reset:    ['Delete all workouts, sessions and custom exercises from this browser?', 'Apagar todos os treinos, sessões e exercícios personalizados deste navegador?'],
+  // Google Drive
+  g_fail:           ['Couldn’t connect to Google', 'Não foi possível conectar ao Google'],
+  popup_blocked:    ['Pop-up blocked or closed', 'Pop-up bloqueado ou fechado'],
+  drive_not_cfg:    ['Drive backup isn’t configured', 'Backup no Drive não configurado'],
+  g_offline:        ['No connection to Google', 'Sem conexão com o Google'],
+  g_loading:        ['Loading Google… try again', 'Carregando Google… tente de novo'],
+  backup_saved:     ['Backup saved to Google Drive ☁️', 'Backup salvo no Google Drive ☁️'],
+  g_expired:        ['Google session expired — tap again', 'Sessão do Google expirou — toque de novo'],
+  backup_fail:      ['Couldn’t save to Drive', 'Falha ao salvar no Drive'],
+  no_backup:        ['No StrTracker backup in this Google Drive', 'Nenhum backup do StrTracker neste Google Drive'],
+  restore_title:    ['Restore from Google Drive', 'Restaurar do Google Drive'],
+  st_sessions:      ['sessions', 'sessões'],
+  st_workouts:      ['workouts', 'treinos'],
+  st_custom:        ['your exercises', 'exercícios seus'],
+  backup_from:      ['Backup from <b>{w}</b>.', 'Backup de <b>{w}</b>.'],
+  will_replace:     [' This device has <b>{n} sessions</b>, which will be <b>replaced</b>.', ' Este aparelho tem <b>{n} sessões</b>, que serão <b>substituídas</b>.'],
+  restore_here:     ['Restore on this device', 'Restaurar neste aparelho'],
+  restored:         ['Data restored ✅', 'Dados restaurados ✅'],
+  restore_fail:     ['Couldn’t read the backup', 'Falha ao ler o backup'],
+  drive_title:      ['Google Drive backup', 'Backup no Google Drive'],
+  drive_not_cfg_body:['Not configured yet. Paste the Google Cloud Client ID at the top of <code>index.html</code> (the guide walks you through it).', 'Ainda não configurado. Cole o Client ID do Google Cloud no topo do <code>index.html</code> (o guia explica o passo a passo).'],
+  syncing:          ['syncing…', 'sincronizando…'],
+  connected:        ['connected', 'conectado'],
+  disconnected:     ['disconnected', 'desconectado'],
+  last_backup:      ['Last backup: <b>{w}</b>.', 'Último backup: <b>{w}</b>.'],
+  no_backup_yet:    ['No backup yet.', 'Nenhum backup ainda.'],
+  pending_backup:   ['New workouts not backed up yet.', 'Há treinos novos sem backup.'],
+  drive_explain:    [' The file lives in your Drive as “{f}”; to switch devices, open StrTracker on the new one and tap Restore.', ' O arquivo fica no seu Drive como “{f}”; para trocar de aparelho, abra o StrTracker no novo e toque em Restaurar.'],
+  save_drive_now:   ['Save to Drive now', 'Salvar no Drive agora'],
+  restore_short:    ['Restore from Drive', 'Restaurar do Drive'],
+  auto_backup:      ['auto backup after each workout', 'backup automático após cada treino'],
+  backup_title:     ['Backup', 'Backup'],
+  // seletor de exercícios / biblioteca
+  nav_consistency:  ['Consistency', 'Consistência'],
+  picker_add:       ['Add exercise', 'Adicionar exercício'],
+  picker_swap:      ['Swap exercise', 'Trocar exercício'],
+  picker_browse:    ['Exercise library', 'Biblioteca de exercícios'],
+  pick_region:      ['Choose a muscle region', 'Escolha a região muscular'],
+  pick_region_sub:  ['Tap the body map or a region below — or search everything.', 'Toque no mapa ou numa região abaixo — ou busque em tudo.'],
+  search_all:       ['Search all exercises…', 'Buscar em todos os exercícios…'],
+  search_region:    ['Search in {m}…', 'Buscar em {m}…'],
+  regions:          ['Regions', 'Regiões'],
+  eq_all:           ['All', 'Todos'],
+  your_ex:          ['Your exercises', 'Seus exercícios'],
+  library:          ['Library', 'Biblioteca'],
+  show_more:        ['Show more ({n})', 'Mostrar mais ({n})'],
+  no_results:       ['No exercises found.', 'Nenhum exercício encontrado.'],
+  lib_loading:      ['Loading library…', 'Carregando biblioteca…'],
+  lib_failed:       ['Library unavailable right now — showing your exercises only.', 'Biblioteca indisponível agora — mostrando só seus exercícios.'],
+  lib_credit:       ['Exercise data: exercises-dataset by Hasan Emir Yıldırım (MIT).', 'Dados de exercícios: exercises-dataset, de Hasan Emir Yıldırım (MIT).'],
+  lib_pt_note:      ['', 'Nomes da biblioteca traduzidos automaticamente; o original em inglês aparece abaixo de cada um.'],
+  n_exercises:      ['{n} exercises', '{n} exercícios'],
+  add_exercise_btn: ['+ Add exercise', '+ Adicionar exercício'],
+  swap:             ['Swap', 'Trocar'],
+  browse_library:   ['Browse library', 'Explorar biblioteca'],
+  // repetir sessão
+  repeat:           ['Repeat', 'Repetir'],
+  repeat_title:     ['Repeat: {n}', 'Repetir: {n}'],
+  repeat_note:      ['Copied from {d} — adjust loads and reps, then finish.', 'Copiado de {d} — ajuste cargas e reps e conclua.'],
+  // consistência + cardio
+  consistency_title:['Consistency', 'Consistência'],
+  log_cardio_btn:   ['+ Cardio', '+ Cardio'],
+  streak_weeks:     ['week streak', 'semanas seguidas'],
+  this_week_goal:   ['active days this week (goal {g})', 'dias ativos na semana (meta {g})'],
+  active_in_month:  ['active days in {m}', 'dias ativos em {m}'],
+  weekly_goal:      ['Weekly goal', 'Meta semanal'],
+  weekly_goal_sub:  ['Active days per week (strength or cardio) to keep your streak going.', 'Dias ativos por semana (força ou cardio) para manter a sequência.'],
+  days_per_week:    ['{n} days / week', '{n} dias / semana'],
+  strength:         ['Strength', 'Força'],
+  cardio:           ['Cardio', 'Cardio'],
+  both:             ['Both', 'Ambos'],
+  prev_month:       ['Previous month', 'Mês anterior'],
+  next_month:       ['Next month', 'Próximo mês'],
+  recent_cardio:    ['Recent cardio', 'Cardio recente'],
+  no_cardio:        ['No cardio logged yet. Runs, rides and swims show up on the calendar in blue.', 'Nenhum cardio registrado ainda. Corridas, pedaladas e natação aparecem no calendário em azul.'],
+  cardio_new:       ['Log cardio', 'Registrar cardio'],
+  cardio_edit:      ['Edit cardio', 'Editar cardio'],
+  cardio_type:      ['Type', 'Tipo'],
+  duration_min:     ['Duration (min)', 'Duração (min)'],
+  distance_km:      ['Distance (km, optional)', 'Distância (km, opcional)'],
+  intensity:        ['Intensity', 'Intensidade'],
+  int_light:        ['Light', 'Leve'],
+  int_moderate:     ['Moderate', 'Moderada'],
+  int_hard:         ['Hard', 'Intensa'],
+  notes:            ['Notes (optional)', 'Notas (opcional)'],
+  cardio_saved:     ['Cardio logged 🏃', 'Cardio registrado 🏃'],
+  cardio_need_min:  ['Enter the duration', 'Informe a duração'],
+  confirm_del_cardio:['Delete this cardio session?', 'Excluir esta sessão de cardio?'],
+  day_empty:        ['Nothing logged on this day.', 'Nada registrado neste dia.'],
+  strength_day:     ['+ Strength workout', '+ Treino de força'],
+  rest:             ['rest', 'descanso'],
+  ct_run:           ['Run', 'Corrida'],
+  ct_bike:          ['Bike', 'Bike'],
+  ct_walk:          ['Walk', 'Caminhada'],
+  ct_swim:          ['Swim', 'Natação'],
+  ct_row:           ['Rowing', 'Remo'],
+  ct_elliptical:    ['Elliptical', 'Elíptico'],
+  ct_stairs:        ['Stairs', 'Escada'],
+  ct_hiit:          ['HIIT', 'HIIT'],
+  ct_other:         ['Other', 'Outro'],
+  export_file:      ['Export .json file', 'Exportar arquivo .json'],
+};
+const LANGS = ['en', 'pt'];
+const LOCALES = { en:'en-US', pt:'pt-BR' };
+let LANG = 'en';
+function t(key, vars){
+  const row = STR[key];
+  let s = row ? (row[LANGS.indexOf(LANG)] ?? row[0]) : key;
+  if(vars) s = s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
+  return s;
+}
+const L = () => LOCALES[LANG];
+const defaultLang = () => ((navigator.language || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en');
+function applyStatic(){
+  document.documentElement.lang = L();
+  document.title = 'StrTracker — ' + t('app_tagline');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
+  document.getElementById('langBtnText').textContent = LANG.toUpperCase();
+  const ph = PH(); document.getElementById('phPillText').textContent = ph ? t('ph_on') : t('ph_off');
+}
+
+/* ---------------- 1) DADOS ---------------- */
+// [id-chave, inglês, português]
+const MUSCLES = {
+  chest:['Chest','Peito'], shoulders:['Shoulders','Ombros'], biceps:['Biceps','Bíceps'], forearms:['Forearms','Antebraços'],
+  abs:['Abs','Abdômen'], obliques:['Obliques','Oblíquos'], quads:['Quads','Quadríceps'], adductors:['Adductors','Adutores'],
+  calves:['Calves','Panturrilhas'], traps:['Traps','Trapézio'], back:['Back (lats)','Costas (dorsais)'], triceps:['Triceps','Tríceps'],
+  lower_back:['Lower back','Lombar'], glutes:['Glutes','Glúteos'], hamstrings:['Hamstrings','Posteriores de coxa'],
+};
+const MUSCLE_ORDER = ['chest','shoulders','biceps','triceps','forearms','traps','back','lower_back','abs','obliques','glutes','quads','adductors','hamstrings','calves'];
+const mName = k => MUSCLES[k][LANGS.indexOf(LANG)];
+
+// [português (gera o id, não mude), inglês, principais, secundários, equipamento]
+const DEFAULT_EXERCISES = [
+  ['Supino reto (barra)', 'Barbell bench press', ['chest'], ['shoulders','triceps'], 'barbell'],
+  ['Supino inclinado (halteres)', 'Incline dumbbell press', ['chest','shoulders'], ['triceps'], 'dumbbell'],
+  ['Crucifixo / peck deck', 'Chest fly / pec deck', ['chest'], [], 'leverage machine'],
+  ['Desenvolvimento (halteres)', 'Dumbbell shoulder press', ['shoulders'], ['triceps'], 'dumbbell'],
+  ['Elevação lateral', 'Lateral raise', ['shoulders'], [], 'dumbbell'],
+  ['Puxada frontal (pulldown)', 'Lat pulldown', ['back'], ['biceps'], 'cable'],
+  ['Remada baixa (cabo)', 'Seated cable row', ['back'], ['biceps','traps'], 'cable'],
+  ['Remada curvada (barra)', 'Barbell bent-over row', ['back'], ['biceps','lower_back'], 'barbell'],
+  ['Barra fixa', 'Pull-up', ['back'], ['biceps'], 'body weight'],
+  ['Encolhimento', 'Shrug', ['traps'], [], 'dumbbell'],
+  ['Rosca direta', 'Barbell curl', ['biceps'], ['forearms'], 'barbell'],
+  ['Rosca martelo', 'Hammer curl', ['biceps','forearms'], [], 'dumbbell'],
+  ['Tríceps corda (polia)', 'Cable rope pushdown', ['triceps'], [], 'cable'],
+  ['Tríceps testa', 'Skull crusher', ['triceps'], [], 'ez barbell'],
+  ['Agachamento livre', 'Back squat', ['quads','glutes'], ['hamstrings','lower_back','adductors'], 'barbell'],
+  ['Leg press 45°', '45° leg press', ['quads','glutes'], ['hamstrings','adductors'], 'sled machine'],
+  ['Cadeira extensora', 'Leg extension', ['quads'], [], 'leverage machine'],
+  ['Mesa flexora', 'Lying leg curl', ['hamstrings'], ['calves'], 'leverage machine'],
+  ['Stiff', 'Stiff-leg deadlift', ['hamstrings','glutes'], ['lower_back'], 'barbell'],
+  ['Levantamento terra', 'Deadlift', ['lower_back','glutes','hamstrings'], ['traps','quads','forearms','back'], 'barbell'],
+  ['Cadeira adutora', 'Hip adduction machine', ['adductors'], [], 'leverage machine'],
+  ['Elevação pélvica (hip thrust)', 'Hip thrust', ['glutes'], ['hamstrings'], 'barbell'],
+  ['Panturrilha em pé', 'Standing calf raise', ['calves'], [], 'leverage machine'],
+  ['Abdominal na polia', 'Cable crunch', ['abs'], ['obliques'], 'cable'],
+  ['Prancha', 'Plank', ['abs'], ['obliques','lower_back'], 'body weight'],
+];
+
+const uid = (p='id') => p + '_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+const EX_NAMES = Object.fromEntries(DEFAULT_EXERCISES.map(([pt,en]) => ['ex_'+slug(pt), [en, pt]]));
+const EX_EQUIP = Object.fromEntries(DEFAULT_EXERCISES.map(([pt,en,p,sc,q]) => ['ex_'+slug(pt), q]));
+// biblioteca (source:'library') guarda nome EN + PT; padrões vêm de EX_NAMES; personalizados usam o nome digitado
+const exName = e => !e ? '?' : e.source === 'library' ? (LANG === 'pt' ? (e.namePt || e.name) : e.name) : (!e.custom && EX_NAMES[e.id] ? EX_NAMES[e.id][LANGS.indexOf(LANG)] : e.name);
+const exNameEn = e => !e ? null : e.source === 'library' ? e.name : (!e.custom && EX_NAMES[e.id] ? EX_NAMES[e.id][0] : e.name);   // analytics: sempre em inglês
+const exSource = e => !e ? null : e.source === 'library' ? 'library' : e.custom ? 'custom' : 'default';
+// datas LOCAIS (toISOString usaria UTC e, à noite no Brasil, já seria 'amanhã')
+const localISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const todayISO = () => localISO();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtNum = n => (Math.round(n*10)/10).toLocaleString(L());
+const fmtKg = n => fmtNum(n) + ' kg';
+const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString(L(),{day:'2-digit',month:'short'});
+const fmtDateLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString(L(),{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+const fmtDateTime = ms => new Date(ms).toLocaleString(L(), { dateStyle:'medium', timeStyle:'short' });
+
+function freshState(){
+  return {
+    version:1,
+    user:{ id: uid('u'), name:'' },
+    exercises: DEFAULT_EXERCISES.map(([pt,en,p,s,q]) => ({ id:'ex_'+slug(pt), name:pt, primary:p, secondary:s, equipment:q, custom:false })),
+    cardio: [],     // {id, date, type, minutes, km|null, intensity, notes}
+    workouts: [],
+    sessions: [],   // {id, date, workoutId|null, startedAt, finishedAt, entries:[{exerciseId, load, reps, sets}]}
+  };
+}
+let memoryOnly = false;
+function migrate(s){
+  if(!Array.isArray(s.cardio)) s.cardio = [];
+  (s.exercises||[]).forEach(e => { if(!e.equipment && EX_EQUIP[e.id]) e.equipment = EX_EQUIP[e.id]; });
+  s.settings = { autoBackup:true, lastBackupAt:null, driveFileId:null, driveConnectedOnce:false, backupPending:false,
+    onboarded: !!((s.sessions && s.sessions.length) || (s.user && s.user.name)), lang: defaultLang(), weeklyGoal:3, ...(s.settings||{}) };
+  if(!LANGS.includes(s.settings.lang)) s.settings.lang = 'en';
+  return s;
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.version===1) return migrate(s); }
+  }catch(e){ memoryOnly = true; }
+  return migrate(freshState());
+}
+let S = load();
+LANG = S.settings.lang;
+function save(){ if(memoryOnly) return; try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ memoryOnly = true; } }
+
+const exById = id => S.exercises.find(e => e.id === id);
+const wkById = id => S.workouts.find(w => w.id === id);
+// treinos de exemplo guardam nameKey e seguem o idioma até o usuário renomear
+const wkName = w => w ? (w.nameKey && STR[w.nameKey] ? t(w.nameKey) : w.name) : '';
+
+/* ---------------- 2) ANALYTICS (PostHog) ----------------
+   Toda captura passa por track(): nomes objeto_verbo em inglês, painel de
+   debug local, e nada quebra se o PostHog não estiver configurado. */
+const PH = () => (window.STRTRACKER_PH_ENABLED && window.posthog) ? window.posthog : null;
+const eventLog = [];
+function track(event, props={}){
+  eventLog.unshift({ event, props, at:new Date().toLocaleTimeString(L()) });
+  if(eventLog.length > 60) eventLog.pop();
+  const ph = PH(); if(ph) ph.capture(event, props);
+  if(document.getElementById('dbgList')) renderDebugList();
+}
+function syncPersonProps(){
+  // Só para quem já se identificou: no modo identified_only, setPersonProperties CRIA um perfil
+  // de pessoa — chamá-la para um usuário anônimo transformaria todos os eventos dele em identificados.
+  const ph = PH(); if(!ph || !S.user.name) return;
+  ph.setPersonProperties({
+    workouts_count: S.workouts.length,
+    sessions_count: S.sessions.length,
+    custom_exercises_count: S.exercises.filter(e=>e.custom).length,
+    cardio_count: S.cardio.length,
+    weekly_goal: S.settings.weeklyGoal,
+    last_session_date: S.sessions.length ? S.sessions[S.sessions.length-1].date : null,
+    preferred_language: LANG,
+  });
+}
+/* Identidade: o distinct_id é S.user.id (aleatório, gerado no 1º uso e levado no backup).
+   O nome é só uma PROPRIEDADE da pessoa — dois "Lucas" continuam sendo duas pessoas. */
+function identifyUser(){
+  const ph = PH(); if(!ph || !S.user.name) return;
+  ph.identify(S.user.id, { name:S.user.name, preferred_language:LANG }, { first_seen_app_version: APP_VERSION });
+  syncPersonProps();
+}
+function initAnalytics(){
+  const ph = PH();
+  document.getElementById('phPill').classList.toggle('on', !!ph);
+  if(!ph) return;
+  ph.register({ app_name:'StrTracker', app_version: APP_VERSION, storage_mode: memoryOnly ? 'memory' : 'localStorage', ui_language: LANG });
+  identifyUser();
+  ph.onFeatureFlags(() => { flags.prCelebration = !!ph.isFeatureEnabled('pr-celebration'); });
+}
+const flags = { prCelebration:false };
+function setLang(lang, source){
+  if(!LANGS.includes(lang)) return;
+  const prev = LANG; LANG = lang; S.settings.lang = lang; save();
+  applyStatic();
+  const ph = PH(); if(ph){ ph.register({ ui_language: LANG }); if(S.user.name) syncPersonProps(); }
+  if(source !== 'onboarding_preview' && (prev !== lang || source === 'onboarding')) track('language_changed', { language:lang, previous_language:prev, source });
+}
+
+/* ---------------- 2b) BACKUP NO GOOGLE DRIVE ----------------
+   Google Identity Services (token model) + Drive API v3, escopo drive.file:
+   o app só enxerga os arquivos que ele mesmo criou no Drive do usuário.
+   A marca appProperties { liftmap:'backup' } fica com o nome antigo para achar backups já feitos. */
+const GCFG = window.STRTRACKER_GOOGLE || {};
+const DRIVE_ENABLED = !!(GCFG.client_id && GCFG.client_id.indexOf('COLE') !== 0);
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const BACKUP_NAME = 'StrTracker — backup.json';
+const drive = { token:null, expiresAt:0, client:null, busy:false, pending:null };
+
+function loadGIS(){
+  if(!DRIVE_ENABLED || window.google?.accounts?.oauth2) return initTokenClient();
+  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+  s.onload = initTokenClient; s.onerror = () => { drive.loadError = true; };
+  document.head.appendChild(s);
+}
+function initTokenClient(){
+  if(!window.google?.accounts?.oauth2 || drive.client) return;
+  drive.client = google.accounts.oauth2.initTokenClient({
+    client_id: GCFG.client_id, scope: DRIVE_SCOPE,
+    callback: resp => {
+      const job = drive.pending; drive.pending = null;
+      if(resp.error){ track('drive_auth_failed', { error: resp.error }); toast(t('g_fail')); return; }
+      drive.token = resp.access_token; drive.expiresAt = Date.now() + (resp.expires_in - 60) * 1000;
+      if(!S.settings.driveConnectedOnce){ S.settings.driveConnectedOnce = true; save(); track('drive_connected'); }
+      job && job();
+    },
+    error_callback: err => { drive.pending = null; track('drive_auth_failed', { error: err?.type || 'popup' }); if(err?.type !== 'popup_closed') toast(t('popup_blocked')); },
+  });
+}
+const driveTokenValid = () => drive.token && Date.now() < drive.expiresAt;
+// Chame SEMPRE a partir de um clique: o Google abre um pop-up de consentimento.
+function withDrive(job){
+  if(!DRIVE_ENABLED){ toast(t('drive_not_cfg')); return; }
+  if(driveTokenValid()) return job();
+  if(!drive.client){ toast(drive.loadError ? t('g_offline') : t('g_loading')); loadGIS(); return; }
+  drive.pending = job;
+  drive.client.requestAccessToken({ prompt: S.settings.driveConnectedOnce ? '' : 'consent' });
+}
+async function gapi(path, opts={}){
+  const r = await fetch('https://www.googleapis.com' + path, { ...opts, headers:{ Authorization:'Bearer ' + drive.token, ...(opts.headers||{}) } });
+  if(r.status === 401){ drive.token = null; throw new Error('auth'); }
+  if(!r.ok) throw new Error('http_' + r.status);
+  return r.status === 204 ? null : (opts.raw ? r.text() : r.json());
+}
+async function findBackupFile(){
+  const q = encodeURIComponent("appProperties has { key='liftmap' and value='backup' } and trashed=false");
+  const res = await gapi(`/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime,size)`);
+  return res.files && res.files[0] || null;
+}
+function backupPayload(){ return JSON.stringify({ ...S, exportedAt:new Date().toISOString(), appVersion:APP_VERSION }); }
+async function uploadBackup(trigger){
+  if(drive.busy) return; drive.busy = true; renderDriveStatus();
+  const body = backupPayload();
+  try{
+    let file = S.settings.driveFileId ? { id:S.settings.driveFileId } : await findBackupFile();
+    if(file){
+      try{ await gapi(`/upload/drive/v3/files/${file.id}?uploadType=media`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body }); }
+      catch(e){ if(e.message !== 'http_404') throw e; file = null; }   // arquivo apagado no Drive → cria de novo
+    }
+    if(!file){
+      const boundary = 'strtracker' + Date.now();
+      const meta = { name:BACKUP_NAME, mimeType:'application/json', appProperties:{ liftmap:'backup' } };
+      const multipart = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`;
+      file = await gapi('/upload/drive/v3/files?uploadType=multipart&fields=id', { method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body:multipart });
+    }
+    S.settings.driveFileId = file.id; S.settings.lastBackupAt = Date.now(); S.settings.backupPending = false; save();
+    track('backup_uploaded', { trigger, sessions_count:S.sessions.length, workouts_count:S.workouts.length, size_kb: Math.round(body.length/1024) });
+    if(trigger === 'manual') toast(t('backup_saved'));
+  }catch(e){
+    track('backup_failed', { trigger, stage:'upload', error:e.message });
+    if(trigger === 'manual') toast(e.message === 'auth' ? t('g_expired') : t('backup_fail'));
+    else { S.settings.backupPending = true; save(); }
+  }finally{ drive.busy = false; renderDriveStatus(); }
+}
+async function startRestore(){
+  drive.busy = true; renderDriveStatus();
+  try{
+    const file = await findBackupFile();
+    if(!file){ track('backup_restore_viewed', { found:false }); toast(t('no_backup')); return; }
+    const d = JSON.parse(await gapi(`/drive/v3/files/${file.id}?alt=media`, { raw:true }));
+    if(!d || d.version !== 1 || !Array.isArray(d.sessions)) throw new Error('format');
+    track('backup_restore_viewed', { found:true, backup_sessions:d.sessions.length, local_sessions:S.sessions.length });
+    const when = fmtDateTime(Date.parse(d.exportedAt || file.modifiedTime));
+    openModal(`<div class="modal-head"><h2>${t('restore_title')}</h2><button class="btn icon ghost" data-action="close" aria-label="${t('close')}">✕</button></div>
+      <div class="stat-row" style="margin-bottom:12px"><div class="stat"><b>${d.sessions.length}</b><span>${t('st_sessions')}</span></div><div class="stat"><b>${d.workouts.length}</b><span>${t('st_workouts')}</span></div><div class="stat"><b>${d.exercises.filter(e=>e.custom).length}</b><span>${t('st_custom')}</span></div></div>
+      <p class="muted">${t('backup_from', { w:when })}${S.sessions.length ? t('will_replace', { n:S.sessions.length }) : ''}</p>
+      <div class="modal-foot"><button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="doRestore">${t('restore_here')}</button></div>`,
+      m => m.querySelector('#doRestore').onclick = () => {
+        const settings = { ...S.settings, driveFileId:file.id, lastBackupAt:Date.parse(d.exportedAt || file.modifiedTime) || Date.now(), lang:LANG, onboarded:true };
+        delete d.exportedAt; delete d.appVersion;
+        S = migrate(d); S.settings = { ...S.settings, ...settings }; save();
+        // mesmo user.id do backup → o PostHog junta este aparelho à mesma pessoa
+        identifyUser(); syncPersonProps();
+        track('backup_restored', { sessions_count:S.sessions.length, workouts_count:S.workouts.length });
+        closeModal(); toast(t('restored')); location.hash = '#mapa'; route();
+      });
+  }catch(e){
+    track('backup_failed', { trigger:'manual', stage:'restore', error:e.message });
+    toast(e.message === 'auth' ? t('g_expired') : t('restore_fail'));
+  }finally{ drive.busy = false; renderDriveStatus(); }
+}
+function autoBackupAfterChange(){
+  if(!DRIVE_ENABLED || !S.settings.autoBackup || !S.settings.driveFileId) return;
+  if(driveTokenValid()) uploadBackup('auto');
+  else { S.settings.backupPending = true; save(); renderDriveStatus(); }   // sem token: lembra de salvar no próximo toque
+}
+function driveCard(){
+  if(!DRIVE_ENABLED) return `<div class="card" style="margin-top:16px"><div class="mini" style="margin-bottom:8px">${t('drive_title')}</div>
+    <p class="muted" style="margin:0">${t('drive_not_cfg_body')}</p></div>`;
+  return `<div class="card drive-card" style="margin-top:16px">${driveCardInner()}</div>`;
+}
+function driveCardInner(){
+  const st = S.settings;
+  return `<div class="row" style="margin-bottom:8px"><div class="mini" style="flex:1">${t('drive_title')}</div>
+      <span class="tag ${driveTokenValid()?'pr':''}">${drive.busy ? t('syncing') : driveTokenValid() ? t('connected') : t('disconnected')}</span></div>
+    <p class="muted" style="margin:0 0 10px">${st.lastBackupAt ? t('last_backup', { w:fmtDateTime(st.lastBackupAt) }) : t('no_backup_yet')}${st.backupPending ? ` <span style="color:var(--accent)">${t('pending_backup')}</span>` : ''}${t('drive_explain', { f:BACKUP_NAME })}</p>
+    <div class="row">
+      <button class="btn sm primary" data-action="drive-backup" ${drive.busy?'disabled':''}>${t('save_drive_now')}</button>
+      <button class="btn sm" data-action="drive-restore" ${drive.busy?'disabled':''}>${t('restore_short')}</button>
+      <label class="row" style="font-size:13px;color:var(--ink-2);cursor:pointer;gap:6px"><input type="checkbox" data-action="drive-auto" ${st.autoBackup?'checked':''} style="width:auto"> ${t('auto_backup')}</label>
+    </div>`;
+}
+function renderDriveStatus(){
+  document.querySelectorAll('.drive-card').forEach(c => c.innerHTML = driveCardInner());
+  const dot = document.getElementById('cloudDot'); if(!dot) return;
+  dot.style.background = !DRIVE_ENABLED ? 'var(--ink-3)' : S.settings.backupPending ? 'var(--accent)' : S.settings.lastBackupAt ? 'var(--good)' : 'var(--ink-3)';
+}
+function openBackup(){
+  openModal(`<div class="modal-head"><h2>${t('backup_title')}</h2><button class="btn icon ghost" data-action="close" aria-label="${t('close')}">✕</button></div>
+    ${DRIVE_ENABLED ? `<div class="drive-card">${driveCardInner()}</div>` : driveCard().replace('margin-top:16px','')}
+    <div class="row" style="margin-top:16px"><button class="btn sm ghost" data-action="export">${t('export_file')}</button></div>`);
+  track('backup_panel_opened', { drive_enabled:DRIVE_ENABLED, has_backup: !!S.settings.lastBackupAt });
+}
+
+/* ---------------- 3) CÁLCULOS ---------------- */
+const e1rm = (load, reps) => reps <= 1 ? load : load * (1 + reps/30);  // fórmula de Epley
+function sortedSessions(){ return [...S.sessions].sort((a,b) => a.date.localeCompare(b.date) || (a.startedAt||0)-(b.startedAt||0)); }
+function historyFor(exId){
+  const out = [];
+  for(const s of sortedSessions()) for(const e of s.entries) if(e.exerciseId === exId) out.push({ ...e, date:s.date, sessionId:s.id });
+  return out;
+}
+function lastEntry(exId){ const h = historyFor(exId); return h[h.length-1] || null; }
+function bestLoad(exId, exceptSessionId){
+  let best = 0; for(const h of historyFor(exId)) if(h.sessionId !== exceptSessionId) best = Math.max(best, +h.load||0); return best;
+}
+/* Faixas de repetição: cada registro cai numa faixa pelo nº de reps da série. */
+const REP_BANDS = [
+  { id:'max',    name:['Max','Máximo'],             short:'1RM',  min:1,  max:1 },
+  { id:'low',    name:['Low volume','Baixo volume'], short:'2–5',  min:2,  max:5 },
+  { id:'midlow', name:['Mid-low','Médio-baixo'],     short:'6–8',  min:6,  max:8 },
+  { id:'normal', name:['Normal','Normal'],           short:'9–12', min:9,  max:12 },
+  { id:'high',   name:['High volume','Alto volume'], short:'13+',  min:13, max:Infinity },
+];
+const bandName = b => b.name[LANGS.indexOf(LANG)];
+const bandOf = reps => REP_BANDS.find(b => +reps >= b.min && +reps <= b.max) || REP_BANDS[REP_BANDS.length-1];
+const bandById = id => REP_BANDS.find(b => b.id === id);
+const inBand = (e, band) => !band || band === 'all' || bandOf(e.reps).id === band;
+function bestByBand(exId, exceptSessionId){
+  const out = {};
+  for(const h of historyFor(exId)){ if(h.sessionId === exceptSessionId) continue;
+    const b = bandOf(h.reps).id; if(!out[b] || +h.load > out[b].load || (+h.load === out[b].load && +h.reps > out[b].reps)) out[b] = { load:+h.load, reps:+h.reps, date:h.date }; }
+  return out;
+}
+function bandChips(exId, focus){
+  const bb = bestByBand(exId);
+  return REP_BANDS.filter(b => bb[b.id]).map(b => `<span class="tag" style="${focus===b.id?'border-color:var(--accent);color:var(--accent)':''}">${b.short} · ${fmtKg(bb[b.id].load)}</span>`).join(' ');
+}
+function muscleVolume(days, band='all'){
+  const since = new Date(); since.setDate(since.getDate() - days + 1);
+  const sinceISO = localISO(since);
+  const vol = {}; MUSCLE_ORDER.forEach(m => vol[m] = 0);
+  for(const s of S.sessions){ if(s.date < sinceISO) continue;
+    for(const e of s.entries){ const ex = exById(e.exerciseId); if(!ex || !inBand(e, band)) continue;
+      const sets = +e.sets||0;   // séries efetivas por músculo (primário = 1, secundário = 0,5)
+      ex.primary.forEach(m => vol[m] += sets);
+      ex.secondary.forEach(m => vol[m] += sets*0.5);
+    } }
+  return vol;
+}
+function heatLevel(v, max){ if(!v) return 0; const r = v/max; return r>.8?5 : r>.6?4 : r>.4?3 : r>.2?2 : 1; }
+// recorde = carga acima do melhor anterior DO MESMO exercício NA MESMA faixa de reps
+function countPRs(days, band='all'){
+  const since = new Date(); since.setDate(since.getDate()-days+1); const sinceISO = localISO(since);
+  const best = {}; let n = 0;
+  for(const s of sortedSessions()) for(const e of s.entries){
+    const key = e.exerciseId + '|' + bandOf(e.reps).id, prev = best[key];
+    if(prev !== undefined && +e.load > prev && s.date >= sinceISO && inBand(e, band)) n++;
+    best[key] = Math.max(prev ?? 0, +e.load||0);
+  }
+  return n;
+}
+
+/* ---------------- 4) MAPA CORPORAL (SVG) ----------------
+   viewBox 200x372; cada músculo é desenhado no lado esquerdo e espelhado. */
+const mirror = d => `<g transform="translate(200,0) scale(-1,1)">${d}</g>`;
+function muscleShape(key, inner){ return `<g class="m-group" data-m="${key}">${inner}${mirror(inner)}</g>`; }
+function bodyBase(){
+  return `
+  <g class="body-base">
+    <ellipse cx="100" cy="30" rx="17" ry="21"/>
+    <rect x="91" y="48" width="18" height="16" rx="5"/>
+    <path d="M64 66 Q100 56 136 66 L142 100 Q136 140 128 176 L72 176 Q64 140 58 100 Z"/>
+    <path d="M72 172 L100 180 L128 172 L130 250 L120 352 L106 352 L102 260 L98 260 L94 352 L80 352 L70 250 Z"/>
+    <path d="M56 88 Q44 120 42 176 L52 178 Q60 130 66 96 Z"/><path d="M144 88 Q156 120 158 176 L148 178 Q140 130 134 96 Z"/>
+    <ellipse cx="46" cy="186" rx="7" ry="11"/><ellipse cx="154" cy="186" rx="7" ry="11"/>
+    <ellipse cx="86" cy="360" rx="10" ry="7"/><ellipse cx="114" cy="360" rx="10" ry="7"/>
+  </g>`;
+}
+function frontSVG(){
+  return `<svg viewBox="0 0 200 372" role="img" data-view="front" aria-label="${t('front_aria')}">${bodyBase()}
+    ${muscleShape('shoulders', `<path class="m" data-m="shoulders" d="M64 68 Q52 70 50 86 Q52 98 58 100 Q64 84 76 74 Z"/>`)}
+    ${muscleShape('chest', `<path class="m" data-m="chest" d="M99 70 L80 72 Q68 80 66 96 Q76 110 99 104 Z"/>`)}
+    ${muscleShape('biceps', `<path class="m" data-m="biceps" d="M56 102 Q50 116 50 134 L60 136 Q66 118 66 104 Z"/>`)}
+    ${muscleShape('forearms', `<path class="m" data-m="forearms" d="M49 138 Q44 156 44 176 L52 177 Q58 158 60 140 Z"/>`)}
+    ${muscleShape('abs', `<path class="m" data-m="abs" d="M99 108 L88 110 Q86 140 90 166 L99 168 Z"/>`)}
+    ${muscleShape('obliques', `<path class="m" data-m="obliques" d="M85 110 Q74 112 70 120 Q74 148 76 170 L88 170 Q83 140 85 110 Z"/>`)}
+    ${muscleShape('quads', `<path class="m" data-m="quads" d="M74 180 Q68 214 72 256 L84 262 Q92 246 94 222 Q92 196 86 182 Z"/>`)}
+    ${muscleShape('adductors', `<path class="m" data-m="adductors" d="M89 184 Q96 200 97 230 L99 232 L99 186 Z"/>`)}
+    ${muscleShape('calves', `<path class="m" data-m="calves" d="M76 272 Q72 300 80 340 L88 340 Q94 300 90 272 Z"/>`)}
+  </svg>`;
+}
+function backSVG(){
+  return `<svg viewBox="0 0 200 372" role="img" data-view="back" aria-label="${t('back_aria')}">${bodyBase()}
+    ${muscleShape('traps', `<path class="m" data-m="traps" d="M99 54 L90 62 Q80 66 74 72 Q88 78 99 100 Z"/>`)}
+    ${muscleShape('shoulders', `<path class="m" data-m="shoulders" d="M64 68 Q52 70 50 86 Q52 98 58 100 Q64 84 72 74 Z"/>`)}
+    ${muscleShape('back', `<path class="m" data-m="back" d="M98 104 Q86 80 74 76 Q66 84 66 98 Q72 124 90 140 L98 140 Z"/>`)}
+    ${muscleShape('triceps', `<path class="m" data-m="triceps" d="M56 102 Q50 116 50 134 L60 136 Q66 118 66 104 Z"/>`)}
+    ${muscleShape('forearms', `<path class="m" data-m="forearms" d="M49 138 Q44 156 44 176 L52 177 Q58 158 60 140 Z"/>`)}
+    ${muscleShape('lower_back', `<path class="m" data-m="lower_back" d="M99 144 L88 144 Q86 156 88 170 L99 170 Z"/>`)}
+    ${muscleShape('glutes', `<path class="m" data-m="glutes" d="M99 174 L80 172 Q70 180 72 198 Q82 212 99 206 Z"/>`)}
+    ${muscleShape('hamstrings', `<path class="m" data-m="hamstrings" d="M74 210 Q70 236 74 262 L86 264 Q94 240 96 212 Z"/>`)}
+    ${muscleShape('calves', `<path class="m" data-m="calves" d="M76 270 Q70 290 76 318 Q84 330 90 318 Q94 292 90 270 Z"/>`)}
+  </svg>`;
+}
+
+/* ---------------- 5) VIEWS ---------------- */
+const ui = { range:7, selected:null, band:'all' };
+const $view = () => document.getElementById('view');
+const bandSuffix = band => band === 'all' ? '' : t('band_suffix', { b:bandById(band).short });
+
+function viewMapa(){
+  const vol = muscleVolume(ui.range, ui.band);
+  const max = Math.max(1, ...Object.values(vol));
+  const bs = bandSuffix(ui.band);
+  const weekSessions = S.sessions.filter(s => { const d=new Date(); d.setDate(d.getDate()-6); return s.date >= localISO(d); });
+  const prs = countPRs(ui.range, ui.band);
+  const sel = ui.selected;
+  $view().innerHTML = `
+    <div class="section-title"><h2>${t('map_title')}</h2>
+      <div class="seg" role="tablist" aria-label="${t('period')}">
+        ${[7,30,90].map(d=>`<button class="${ui.range===d?'on':''}" data-action="range" data-days="${d}">${t('days',{n:d})}</button>`).join('')}
+      </div>
+    </div>
+    ${S.sessions.length===0 ? onboardingCard() : ''}
+    <div class="row" style="margin:-2px 0 12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px" role="tablist" aria-label="${t('band_aria')}">
+      <span class="mini" style="white-space:nowrap">${t('band_label')}</span>
+      <span class="chip ${ui.band==='all'?'on':''}" data-action="band" data-band="all">${t('band_all')}</span>
+      ${REP_BANDS.map(b=>`<span class="chip ${ui.band===b.id?'on':''}" data-action="band" data-band="${b.id}" title="${bandName(b)}" style="white-space:nowrap">${b.short}</span>`).join('')}
+    </div>
+    <div class="map-layout">
+      <div class="card">
+        <div class="bodies"><figure>${frontSVG()}<figcaption>${t('front')}</figcaption></figure><figure>${backSVG()}<figcaption>${t('back')}</figcaption></figure></div>
+        <div class="legend"><span>${t('fewer_sets')}</span><span class="scale">${[0,1,2,3,4,5].map(i=>`<i style="background:var(${i?'--h'+i:'--muscle'})"></i>`).join('')}</span><span>${t('more_sets')}</span></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="stat-row">
+          <div class="stat"><b>${weekSessions.length}</b><span>${t('stat_workouts_7d')}</span></div>
+          <div class="stat"><b>${Math.round(Object.values(vol).reduce((a,b)=>a+b,0))}</b><span>${t('stat_sets',{d:ui.range,b:bs})}</span></div>
+          <div class="stat"><b>${prs}</b><span>${t('stat_prs',{d:ui.range,b:bs})}</span></div>
+        </div>
+        <div class="card" id="musclePanel">${sel ? musclePanel(sel, vol[sel]) : `
+          <div class="empty" style="padding:16px 8px"><h3>${t('tap_muscle')}</h3>${t('tap_muscle_body')}</div>`}
+        </div>
+      </div>
+    </div>`;
+  document.querySelectorAll('.m').forEach(el => {
+    const m = el.dataset.m; el.dataset.h = heatLevel(vol[m], max);
+    if(m === sel) el.classList.add('sel');
+    el.innerHTML = `<title>${t('muscle_tooltip', { m:mName(m), n:fmtNum(vol[m]), d:ui.range, b:bs })}</title>`;
+  });
+}
+function onboardingCard(){
+  return `<div class="card" style="margin-bottom:12px;border-color:var(--accent)">
+    <div class="row"><div style="flex:1;min-width:220px"><h3 style="font-size:17px;margin-bottom:4px">${t('start_here')}</h3>
+      <span class="muted">${t('start_here_body')}</span></div>
+      <button class="btn primary" data-action="new-workout">${t('create_workout_btn')}</button>
+      ${DRIVE_ENABLED ? `<button class="btn" data-action="drive-restore">${t('restore_drive')}</button>` : ''}
+      <button class="btn" data-action="demo">${t('sample_data')}</button></div></div>`;
+}
+function musclePanel(m, v){
+  const list = S.exercises.filter(e => e.primary.includes(m) || e.secondary.includes(m))
+    .sort((a,b) => (b.primary.includes(m)-a.primary.includes(m)) || ((lastEntry(b.id)?1:0)-(lastEntry(a.id)?1:0)));
+  return `<div class="row" style="margin-bottom:6px"><h3 style="font-size:18px;flex:1">${mName(m)}</h3><span class="tag">${t('sets_tag',{n:fmtNum(v||0),d:ui.range})}${ui.band==='all'?'':' · '+bandById(ui.band).short}</span></div>
+    <div>${list.map(e => exRow(e, e.primary.includes(m), ui.band, true)).join('') || `<p class="faint">${t('no_ex_mapped')}</p>`}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-action="new-exercise" data-muscle="${m}">${t('add_ex_for',{m:mName(m).toLowerCase()})}</button></div>`;
+}
+function exRow(e, isPrimary=true, band='all', showBands=false){
+  const hist = historyFor(e.id).filter(x => inBand(x, band));
+  const last = hist[hist.length-1] || null, best = hist.reduce((a,x)=>Math.max(a,+x.load||0),0);
+  const chips = showBands ? bandChips(e.id, band) : '';
+  return `<div class="ex-row clickable" data-action="open-exercise" data-id="${e.id}">
+    <div style="flex:1;min-width:0"><div class="name">${esc(exName(e))}</div>
+      <div class="meta">${isPrimary?t('primary'):t('secondary')}${last ? t('last_on',{d:fmtDate(last.date), sr:`${last.sets}×${last.reps}`}) : (band==='all' ? t('no_records') : t('no_records_band',{b:bandById(band).short}))}</div>
+      ${chips?`<div class="row" style="gap:4px;margin-top:5px">${chips}</div>`:''}</div>
+    ${last?`<div style="text-align:right"><div class="load">${fmtKg(last.load)}</div>${best>last.load?`<div class="meta">${t('record_x',{x:fmtKg(best)})}</div>`:(best?`<span class="tag pr">${t('at_record')}</span>`:'')}</div>`:''}
+  </div>`;
+}
+
+function viewTreinos(){
+  $view().innerHTML = `
+    <div class="section-title"><h2>${t('saved_workouts')}</h2><button class="btn primary" data-action="new-workout">${t('new_workout_btn')}</button></div>
+    ${S.workouts.length===0 ? `<div class="card empty"><h3>${t('no_workouts')}</h3>${t('no_workouts_body')}<div style="margin-top:12px"><button class="btn primary" data-action="new-workout">${t('create_workout_btn')}</button></div></div>` : ''}
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      ${S.workouts.map(w => {
+        const last = sortedSessions().filter(s=>s.workoutId===w.id).pop();
+        const muscles = [...new Set(w.items.flatMap(i => exById(i.exerciseId)?.primary || []))];
+        return `<div class="card wk">
+          <div class="wk-head"><h3 style="flex:1">${esc(wkName(w))}</h3><button class="btn sm ghost" data-action="edit-workout" data-id="${w.id}">${t('edit')}</button></div>
+          <div class="row">${muscles.slice(0,5).map(m=>`<span class="tag">${mName(m)}</span>`).join('')}</div>
+          <div class="wk-items">${w.items.map(i => { const ex = exById(i.exerciseId); return ex ? `<div><span>${esc(exName(ex))}</span><b>${i.sets}×${i.reps} · ${fmtKg(i.load)}</b></div>` : ''; }).join('')}</div>
+          <div class="row" style="margin-top:4px"><span class="faint" style="font-size:12.5px">${last?t('last_done',{d:fmtDate(last.date)}):t('never_done')}</span><span class="spacer"></span>
+            <button class="btn primary sm" data-action="start-session" data-id="${w.id}">${t('log_workout')}</button></div>
+        </div>`; }).join('')}
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn sm ghost" data-action="start-session" data-id="">${t('log_quick')}</button></div>`;
+}
+
+function viewHistorico(){
+  const used = [...new Set(S.sessions.flatMap(s=>s.entries.map(e=>e.exerciseId)))].map(exById).filter(Boolean);
+  const allSessions = sortedSessions().reverse(); const sessions = allSessions.slice(0, ui.showAll ? undefined : 12);
+  $view().innerHTML = `
+    <div class="section-title"><h2>${t('progress_title')}</h2></div>
+    ${used.length ? `<div class="card" style="margin-bottom:12px"><div class="mini" style="margin-bottom:8px">${t('by_exercise')}</div>
+      <div class="grid">${used.sort((a,b)=>exName(a).localeCompare(exName(b), L())).map(e => {
+        const h = historyFor(e.id), first = h[0], last = h[h.length-1];
+        const delta = first && first.load ? Math.round((last.load-first.load)/first.load*100) : 0;
+        return `<div class="ex-row clickable" data-action="open-exercise" data-id="${e.id}"><div style="flex:1"><div class="name">${esc(exName(e))}</div>
+          <div class="meta">${t('logs_since',{n:h.length, d:fmtDate(first.date)})}</div></div>
+          ${sparkline(h.map(x=>+x.load))}
+          <div style="text-align:right;min-width:86px"><div class="load">${fmtKg(last.load)}</div><div class="meta" style="color:${delta>0?'var(--good)':'var(--ink-3)'}">${delta>0?'+':''}${delta}%</div></div></div>`; }).join('')}</div></div>` : ''}
+    <div class="mini" style="margin:4px 0 8px">${t('sessions')}</div>
+    ${sessions.length===0 ? `<div class="card empty"><h3>${t('no_sessions')}</h3>${t('no_sessions_body')}</div>` : ''}
+    <div class="grid">${sessions.map(s => `<div class="card">
+      <div class="ss-head"><div><b>${esc(s.workoutId && wkById(s.workoutId) ? wkName(wkById(s.workoutId)) : t('one_off'))}</b><div class="faint" style="font-size:12.5px">${fmtDateLong(s.date)}</div></div>
+        <button class="btn sm ghost" data-action="repeat-session" data-id="${s.id}">↻ ${t('repeat')}</button><button class="btn sm ghost" data-action="edit-session" data-id="${s.id}">${t('edit')}</button></div>
+      <div class="wk-items" style="margin-top:8px">${s.entries.map(e=>{const ex=exById(e.exerciseId);return ex?`<div><span>${esc(exName(ex))}</span><b>${e.sets}×${e.reps} · ${fmtKg(e.load)}</b></div>`:''}).join('')}</div>
+    </div>`).join('')}</div>
+    ${allSessions.length > sessions.length ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-action="show-all">${t('see_all_sessions',{n:allSessions.length})}</button></div>` : ''}`;
+}
+function sparkline(vals){
+  if(vals.length < 2) return '<svg width="80" height="28"></svg>';
+  const w=80,h=28,p=3, mn=Math.min(...vals), mx=Math.max(...vals), r=(mx-mn)||1;
+  const pts = vals.map((v,i)=>[p+i*(w-2*p)/(vals.length-1), h-p-(v-mn)/r*(h-2*p)]);
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(q=>q.join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="2.5" fill="var(--accent)"/></svg>`;
+}
+
+function viewExercicios(){
+  const q = (ui.exQuery||'').toLowerCase();
+  $view().innerHTML = `
+    <div class="section-title"><h2>${t('exercises_title')}</h2><div class="row" style="flex-wrap:nowrap"><button class="btn" data-action="browse-library">${t('browse_library')}</button><button class="btn primary" data-action="new-exercise">${t('new_exercise_btn')}</button></div></div>
+    <div style="margin-bottom:12px"><input type="text" id="exSearch" placeholder="${t('search_ex')}" value="${esc(ui.exQuery||'')}"></div>
+    <div class="grid">${MUSCLE_ORDER.map(m => {
+      const list = S.exercises.filter(e => e.primary[0]===m && (exName(e).toLowerCase().includes(q) || (exNameEn(e)||'').toLowerCase().includes(q)));
+      return list.length ? `<div class="card"><div class="mini" style="margin-bottom:4px">${mName(m)}</div>${list.map(e=>exRow(e)).join('')}</div>` : '';
+    }).join('')}</div>
+    <div class="card" style="margin-top:16px"><div class="mini" style="margin-bottom:8px">${t('your_data')}</div>
+      <p class="muted" style="margin:0 0 10px">${t('data_local',{mem: memoryOnly ? t('mem_only') : ''})}</p>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:200px">${t('your_name_label')}
+          <div class="row" style="flex-wrap:nowrap"><input type="text" id="userName" value="${esc(S.user.name)}" placeholder="${t('name_ph')}"><button class="btn" data-action="save-name">${t('save')}</button></div></label>
+        <div class="f"><span style="font-size:13px;color:var(--ink-2);font-weight:500">${t('language')}</span>
+          <div class="seg">${LANGS.map(l=>`<button class="${LANG===l?'on':''}" data-action="set-lang" data-lang="${l}">${l==='en'?'English':'Português'}</button>`).join('')}</div></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" data-action="export">${t('export_json')}</button>
+        <label class="btn sm" style="cursor:pointer">${t('import_json')}<input type="file" accept="application/json" id="importFile" class="hide"></label>
+        <button class="btn sm" data-action="demo">${t('load_sample')}</button>
+        <span class="spacer"></span>
+        <button class="btn sm danger" data-action="reset">${t('delete_all')}</button>
+      </div></div>
+    ${driveCard()}`;
+  const inp = document.getElementById('exSearch');
+  inp.addEventListener('input', () => { ui.exQuery = inp.value; const pos = inp.selectionStart; viewExercicios(); const n = document.getElementById('exSearch'); n.focus(); n.setSelectionRange(pos,pos); });
+  document.getElementById('importFile').addEventListener('change', importBackup);
+}
+
+/* ---------------- 6) MODAIS ---------------- */
+const layer = () => document.getElementById('layer');
+let modalRerender = null;   // permite redesenhar o modal aberto ao trocar de idioma
+function openModal(html, onMount){
+  layer().innerHTML = `<div class="scrim" data-action="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.body.style.overflow = 'hidden';
+  modalRerender = null;
+  onMount && onMount(layer().querySelector('.modal'));
+}
+function closeModal(){ layer().innerHTML = ''; document.body.style.overflow = ''; modalRerender = null; releaseWakeLock(); }
+const closeBtn = () => `<button class="btn icon ghost" data-action="close" aria-label="${t('close')}">✕</button>`;
+/* Mantém a tela ligada enquanto você registra o treino (Screen Wake Lock API) */
+let wakeLock = null;
+async function keepScreenOn(){ try{ if('wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); } }catch(e){} }
+function releaseWakeLock(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null; }
+function confirmBox(msg, okLabel, onOk){
+  openModal(`<div class="modal-head"><h2>${t('confirm')}</h2></div><p class="muted">${msg}</p>
+    <div class="modal-foot"><button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn danger" id="okBtn">${okLabel}</button></div>`,
+    m => m.querySelector('#okBtn').onclick = () => { closeModal(); onOk(); });
+}
+function toast(msg){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const el = document.createElement('div'); el.className='toast'; el.textContent = msg; document.body.appendChild(el); setTimeout(()=>el.remove(), 2400); }
+function celebrate(pr){
+  const c = document.createElement('div'); c.className = 'celebrate';
+  c.innerHTML = `<div class="burst">${t('pr_burst',{b:pr.band.short})}<b>${esc(pr.name)}</b>${fmtKg(pr.previous)} → ${fmtKg(pr.load)}</div>`;
+  document.body.appendChild(c); setTimeout(()=>c.remove(), 2600);
+}
+function stepper(name, value, step){
+  return `<div class="stepper"><button type="button" data-step="-${step}" data-for="${name}">−</button><input type="number" inputmode="decimal" step="any" min="0" name="${name}" value="${value}"><button type="button" data-step="${step}" data-for="${name}">+</button></div>`;
+}
+
+/* ---- editor de treino ---- */
+function openWorkoutEditor(id){
+  const existing = id ? wkById(id) : null;
+  const draft = existing ? JSON.parse(JSON.stringify(existing)) : { id:uid('wk'), name:'', items:[] };
+  if(existing && existing.nameKey) draft.name = wkName(existing);
+  let pull = () => {};
+  const render = (m) => {
+    m.innerHTML = `<div class="modal-head"><h2>${existing?t('edit_workout'):t('new_workout')}</h2>${closeBtn()}</div>
+      <label class="f">${t('workout_name')}<input type="text" id="wkName" value="${esc(draft.name)}" placeholder="${t('workout_name_ph')}"></label>
+      <div class="mini" style="margin:16px 0 8px">${t('exercises_l')}</div>
+      <div class="grid" id="wkItems">${draft.items.map((it,i) => `<div class="set-row" data-i="${i}">
+        <div class="row" style="flex-wrap:nowrap"><b style="flex:1;min-width:0">${esc(exName(exById(it.exerciseId)))}</b><button class="btn sm ghost" data-swap="${i}">${t('swap')}</button>
+          <button class="btn icon sm ghost" data-move="-1" data-i="${i}" aria-label="${t('move_up')}">↑</button><button class="btn icon sm ghost" data-move="1" data-i="${i}" aria-label="${t('move_down')}">↓</button><button class="btn icon sm danger" data-remove="${i}" aria-label="${t('remove')}">✕</button></div>
+        <div class="set-inputs"><label class="f">${t('load_kg')}${stepper('load_'+i, it.load, 2.5)}</label><label class="f">${t('sets_l')}<input type="number" min="1" data-f="sets" value="${it.sets}"></label><label class="f">${t('reps_l')}<input type="number" min="1" data-f="reps" value="${it.reps}"></label></div>
+      </div>`).join('') || `<p class="faint" style="margin:0">${t('add_first_ex')}</p>`}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="addExBtn">${t('add_exercise_btn')}</button></div>
+      <div class="modal-foot">${existing?`<button class="btn danger" id="delWk">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveWk">${t('save_workout')}</button></div>`;
+    pull = () => {
+      draft.name = m.querySelector('#wkName').value.trim();
+      m.querySelectorAll('#wkItems .set-row').forEach(row => { const it = draft.items[+row.dataset.i];
+        it.load = +row.querySelector(`[name=load_${row.dataset.i}]`).value || 0;
+        it.sets = +row.querySelector('[data-f=sets]').value || 1; it.reps = +row.querySelector('[data-f=reps]').value || 1; });
+    };
+    m.querySelector('#addExBtn').onclick = () => { pull(); openPicker({ context:'workout_editor', onPick: exId => { const last = lastEntry(exId);
+      draft.items.push({ exerciseId:exId, sets: last?.sets||3, reps: last?.reps||10, load: last?.load||0 }); render(m); } }); };
+    m.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => { pull(); const i = +b.dataset.swap;
+      openPicker({ context:'workout_editor_swap', title:t('picker_swap'), onPick: exId => { draft.items[i].exerciseId = exId; render(m); } }); });
+    m.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { pull(); draft.items.splice(+b.dataset.remove,1); render(m); });
+    m.querySelectorAll('[data-move]').forEach(b => b.onclick = () => { pull(); const i=+b.dataset.i, j=i+(+b.dataset.move); if(j<0||j>=draft.items.length) return; [draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]]; render(m); });
+    m.querySelector('#saveWk').onclick = () => { pull();
+      if(!draft.name){ m.querySelector('#wkName').focus(); toast(t('name_workout')); return; }
+      if(!draft.items.length){ toast(t('add_one_ex')); return; }
+      if(existing && existing.nameKey && draft.name !== t(existing.nameKey)){ delete existing.nameKey; delete draft.nameKey; }   // renomeado: vira nome do usuário
+      if(existing){ Object.assign(existing, draft); track('workout_updated', { workout_id:draft.id, exercise_count:draft.items.length }); }
+      else { draft.createdAt = Date.now(); S.workouts.push(draft); track('workout_created', { workout_id:draft.id, exercise_count:draft.items.length, muscle_groups:[...new Set(draft.items.flatMap(i=>exById(i.exerciseId)?.primary||[]))] }); }
+      save(); syncPersonProps(); closeModal(); toast(t('workout_saved')); route(); autoBackupAfterChange(); };
+    if(existing) m.querySelector('#delWk').onclick = () => confirmBox(t('confirm_del_wk',{n:esc(wkName(existing))}), t('del'), () => {
+      S.workouts = S.workouts.filter(w=>w.id!==existing.id); save(); syncPersonProps(); track('workout_deleted', { workout_id:existing.id }); route(); });
+  };
+  openModal('', render);
+  modalRerender = m => { const before = draft.name; pull(); if(existing && existing.nameKey && draft.name === before) draft.name = wkName(existing); render(m); };
+  track('workout_editor_opened', { mode: existing ? 'edit' : 'create' });
+}
+
+/* ---- registrar / editar sessão ---- */
+function openSession({ workoutId=null, sessionId=null, exerciseId=null, repeatFrom=null, date=null, source='workout' }={}){
+  const existing = sessionId ? S.sessions.find(s=>s.id===sessionId) : null;
+  const src = repeatFrom ? S.sessions.find(s=>s.id===repeatFrom) : null;
+  if(src && !workoutId && src.workoutId && wkById(src.workoutId)) workoutId = src.workoutId;
+  const wk = workoutId ? wkById(workoutId) : null;
+  let draft;
+  if(existing) draft = JSON.parse(JSON.stringify(existing));
+  else if(src){   // repetir: copia exercícios, séries, reps e cargas da sessão escolhida para hoje
+    draft = { id:uid('ss'), date: date || todayISO(), workoutId: wk ? wk.id : null, startedAt:Date.now(), repeatedFrom: src.id,
+      entries: src.entries.filter(e => exById(e.exerciseId)).map(e => ({ exerciseId:e.exerciseId, load:e.load, sets:e.sets, reps:e.reps })) };
+    track('session_repeated', { from_session_id: src.id, days_since: Math.round((Date.parse(todayISO()) - Date.parse(src.date)) / 864e5), exercise_count: draft.entries.length, workout_id: draft.workoutId });
+    track('session_started', { source:'repeat', workout_id: draft.workoutId, planned_exercise_count: draft.entries.length });
+    source = 'repeat';
+  }
+  else {
+    const items = wk ? wk.items : (exerciseId ? [{ exerciseId }] : []);
+    draft = { id:uid('ss'), date: date || todayISO(), workoutId:wk?wk.id:null, startedAt:Date.now(),
+      entries: items.map(it => { const last = lastEntry(it.exerciseId);
+        return { exerciseId:it.exerciseId, load: it.load ?? last?.load ?? 0, sets: it.sets ?? last?.sets ?? 3, reps: it.reps ?? last?.reps ?? 10 }; }) };
+    track('session_started', { source, workout_id: draft.workoutId, planned_exercise_count: draft.entries.length });
+  }
+  let pull = () => {};
+  const render = (m) => {
+    const title = existing ? t('edit_session') : src ? t('repeat_title', { n: wk ? wkName(wk) : t('one_off') }) : (wk ? wkName(wk) : t('one_off'));
+    m.innerHTML = `<div class="modal-head"><h2>${esc(title)}</h2>${closeBtn()}</div>
+      ${src && !existing ? `<p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${t('repeat_note', { d: fmtDateLong(src.date) })}</p>` : ''}
+      <label class="f" style="max-width:200px">${t('date')}<input type="date" id="ssDate" value="${draft.date}"></label>
+      <div class="grid" id="ssItems" style="margin-top:14px">${draft.entries.map((e,i) => { const ex = exById(e.exerciseId); const last = lastEntry(e.exerciseId);
+        return `<div class="set-row" data-i="${i}">
+          <div class="row" style="flex-wrap:nowrap"><b style="flex:1">${esc(exName(ex))}</b><button class="btn icon sm danger" data-remove="${i}" aria-label="${t('remove')}">✕</button></div>
+          <div class="faint" style="font-size:12.5px;margin-top:-4px">${last && !existing ? t('prev_entry',{sr:`${last.sets}×${last.reps}`, kg:fmtKg(last.load)}) : ''}<span data-hint="${i}">${sessionHint(e, draft.id)}</span></div>
+          <div class="set-inputs"><label class="f">${t('load_kg')}${stepper('load_'+i, e.load, 2.5)}</label><label class="f">${t('sets_l')}<input type="number" min="1" data-f="sets" value="${e.sets}"></label><label class="f">${t('reps_l')}<input type="number" min="1" data-f="reps" value="${e.reps}"></label></div>
+        </div>`; }).join('') || `<p class="faint" style="margin:0">${t('add_done_ex')}</p>`}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="addExBtn">${t('add_exercise_btn')}</button></div>
+      ${wk && !existing ? `<label class="row" style="margin-top:14px;font-size:13.5px;color:var(--ink-2);cursor:pointer"><input type="checkbox" id="updTpl" ${draft.updTpl===false?'':'checked'} style="width:auto"> ${t('update_tpl')}</label>`:''}
+      <div class="modal-foot">${existing?`<button class="btn danger" id="delSs">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveSs">${existing?t('save'):t('finish_workout')}</button></div>`;
+    m.querySelectorAll('#ssItems .set-row').forEach(row => {
+      const upd = () => { const i = +row.dataset.i, e = { ...draft.entries[i], load: +row.querySelector(`[name=load_${i}]`).value || 0, reps: +row.querySelector('[data-f=reps]').value || 1 };
+        row.querySelector('[data-hint]').innerHTML = sessionHint(e, draft.id); };
+      row.addEventListener('input', upd); row.addEventListener('click', ev => { if(ev.target.closest('[data-step]')) setTimeout(upd, 0); });
+    });
+    pull = () => { draft.date = m.querySelector('#ssDate').value || todayISO();
+      const u = m.querySelector('#updTpl'); if(u) draft.updTpl = u.checked;
+      m.querySelectorAll('#ssItems .set-row').forEach(row => { const e = draft.entries[+row.dataset.i];
+        e.load = +row.querySelector(`[name=load_${row.dataset.i}]`).value || 0; e.sets = +row.querySelector('[data-f=sets]').value || 1; e.reps = +row.querySelector('[data-f=reps]').value || 1; }); };
+    m.querySelector('#addExBtn').onclick = () => { pull(); openPicker({ context:'session', onPick: exId => { const last = lastEntry(exId);
+      draft.entries.push({ exerciseId:exId, load:last?.load||0, sets:last?.sets||3, reps:last?.reps||10 }); render(m); } }); };
+    m.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { pull(); draft.entries.splice(+b.dataset.remove,1); render(m); });
+    m.querySelector('#saveSs').onclick = () => { pull();
+      const updTpl = draft.updTpl !== false && !!wk && !existing; delete draft.updTpl;
+      if(!draft.entries.length){ toast(t('add_one_ex')); return; }
+      if(existing){ Object.assign(existing, draft); save(); track('session_updated', { session_id:draft.id, exercise_count:draft.entries.length, exercises: draft.entries.map(e => exercisePayload(e)) }); closeModal(); toast(t('session_updated')); route(); autoBackupAfterChange(); return; }
+      // recordes por faixa: compara com o melhor histórico ANTES de salvar
+      const prs = draft.entries.map(e => { const band = bandOf(e.reps), prev = bestByBand(e.exerciseId)[band.id], ex = exById(e.exerciseId);
+        return (prev && prev.load > 0 && e.load > prev.load) ? { exerciseId:e.exerciseId, name:exName(ex), nameEn:exNameEn(ex), load:e.load, reps:e.reps, previous:prev.load, band, allTime: e.load > bestLoad(e.exerciseId) } : null; }).filter(Boolean);
+      const prIdSet = new Set(prs.map(p => p.exerciseId));
+      draft.finishedAt = Date.now(); S.sessions.push(draft);
+      if(updTpl){ wk.items.forEach(it => { const e = draft.entries.find(x=>x.exerciseId===it.exerciseId); if(e){ it.load=e.load; it.sets=e.sets; it.reps=e.reps; } }); }
+      save(); syncPersonProps();
+      const volume = draft.entries.reduce((a,e)=>a+e.load*e.sets*e.reps,0);
+      track('session_completed', { session_id:draft.id, workout_id:draft.workoutId, source, exercise_count:draft.entries.length,
+        total_sets:draft.entries.reduce((a,e)=>a+e.sets,0), total_volume_kg:Math.round(volume), pr_count:prs.length,
+        duration_min: Math.round((draft.finishedAt-draft.startedAt)/60000), template_updated: updTpl,
+        session_date: draft.date, muscle_groups: [...new Set(draft.entries.flatMap(e => exById(e.exerciseId)?.primary || []))],
+        exercises: draft.entries.map(e => exercisePayload(e, prIdSet)) });
+      // um evento por exercício: permite Trends/breakdowns por exercício sem precisar de SQL
+      draft.entries.forEach(e => track('exercise_logged', { session_id:draft.id, workout_id:draft.workoutId, source, session_date:draft.date, ...exercisePayload(e, prIdSet) }));
+      prs.forEach(p => track('personal_record_set', { exercise_id:p.exerciseId, exercise_name:p.nameEn, load_kg:p.load, reps:p.reps, previous_kg:p.previous,
+        rep_range:p.band.id, rep_range_label:p.band.short, is_all_time_best:p.allTime, improvement_pct: Math.round((p.load-p.previous)/p.previous*1000)/10 }));
+      closeModal(); route();
+      if(prs.length){ if(flags.prCelebration) celebrate(prs[0]); else toast(t('pr_toast',{b:prs[0].band.short, n:prs[0].name, kg:fmtKg(prs[0].load)})); }
+      else toast(t('workout_logged'));
+      autoBackupAfterChange();
+    };
+    if(existing) m.querySelector('#delSs').onclick = () => confirmBox(t('confirm_del_ss'), t('del'), () => {
+      S.sessions = S.sessions.filter(s=>s.id!==existing.id); save(); syncPersonProps(); track('session_deleted', { session_id:existing.id }); route(); });
+  };
+  openModal('', render);
+  modalRerender = m => { pull(); render(m); };
+  if(!existing) keepScreenOn();
+}
+/* Payload por exercício para o PostHog (nomes em inglês; números como número, para somar/maximizar em SQL).
+   Vai como array `exercises` no session_completed/updated e como um evento exercise_logged por exercício. */
+function exercisePayload(e, prIds){
+  const ex = exById(e.exerciseId), band = bandOf(e.reps);
+  return { exercise_id:e.exerciseId, exercise_name:exNameEn(ex), exercise_source:exSource(ex),
+    primary_muscle:(ex && ex.primary[0]) || null, muscles:ex ? ex.primary : [], secondary_muscles:ex ? ex.secondary : [], equipment:(ex && ex.equipment) || null,
+    sets:+e.sets, reps:+e.reps, load_kg:+e.load, volume_kg:Math.round(e.load*e.sets*e.reps), est_1rm_kg:Math.round(e1rm(+e.load,+e.reps)*10)/10,
+    rep_range:band.id, rep_range_label:band.short, is_pr: !!(prIds && prIds.has(e.exerciseId)) };
+}
+function sessionHint(e, sessionId){
+  const band = bandOf(e.reps), prev = bestByBand(e.exerciseId, sessionId)[band.id];
+  if(!prev) return t('hint_first',{b:band.short});
+  const beat = +e.load > prev.load;
+  return t('hint_rec',{b:band.short, kg:fmtKg(prev.load)}) + (beat ? ` · <span style="color:var(--good);font-weight:600">${t('new_record')}</span>` : '');
+}
+
+/* ---- exercício: detalhe + gráfico ---- */
+function openExercise(id){
+  const ex = exById(id); if(!ex) return;
+  const h = historyFor(id);
+  let metric = 'load', band = 'all';
+  const render = (m) => {
+    const best = bestLoad(id), bb = bestByBand(id);
+    const hb = h.filter(x => inBand(x, band));
+    m.innerHTML = `<div class="modal-head"><h2>${esc(exName(ex))}</h2>${closeBtn()}</div>
+      <div class="row" style="margin-bottom:12px">${ex.primary.map(x=>`<span class="tag" style="border-color:var(--accent);color:var(--accent)">${mName(x)}</span>`).join('')}${ex.secondary.map(x=>`<span class="tag">${mName(x)}</span>`).join('')}</div>
+      ${h.length ? `
+      <div class="stat-row" style="margin-bottom:12px"><div class="stat"><b>${fmtKg(h[h.length-1].load)}</b><span>${t('current_load')}</span></div><div class="stat"><b>${fmtKg(best)}</b><span>${t('top_load')}</span></div><div class="stat"><b>${fmtKg(Math.max(...h.map(x=>e1rm(+x.load,+x.reps))))}</b><span>${t('est_1rm')}</span></div></div>
+      <div class="mini" style="margin:4px 0 6px">${t('rec_by_band')}</div>
+      <table class="hist" style="margin-bottom:14px"><thead><tr><th>${t('th_range')}</th><th>${t('th_record')}</th><th>${t('reps_l')}</th><th>${t('th_date')}</th><th>${t('th_e1rm')}</th></tr></thead><tbody>
+        ${REP_BANDS.map(b => { const r = bb[b.id]; return `<tr${r?' class="clickable" data-band="'+b.id+'"':''} style="${band===b.id?'background:var(--accent-soft)':''}${r?';cursor:pointer':''}"><td><b>${b.short}</b> <span class="faint">${bandName(b).toLowerCase()}</span></td>
+          ${r ? `<td class="num"><b>${fmtKg(r.load)}</b></td><td class="num">${r.reps}</td><td>${fmtDate(r.date)}</td><td class="num faint">${fmtKg(e1rm(r.load,r.reps))}</td>` : '<td class="faint" colspan="4">—</td>'}</tr>`; }).join('')}
+      </tbody></table>
+      <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto"><span class="chip ${band==='all'?'on':''}" data-band="all">${t('band_all')}</span>${REP_BANDS.filter(b=>bb[b.id]).map(b=>`<span class="chip ${band===b.id?'on':''}" data-band="${b.id}" style="white-space:nowrap">${b.short}</span>`).join('')}</div>
+      <div class="row" style="margin-bottom:6px"><span class="mini" style="flex:1">${metric==='load'?t('chart_load'):t('chart_e1rm')}${bandSuffix(band)}</span>
+        <div class="seg"><button class="${metric==='load'?'on':''}" data-metric="load">${t('seg_load')}</button><button class="${metric==='e1rm'?'on':''}" data-metric="e1rm">${t('seg_e1rm')}</button></div></div>
+      <div class="chart-wrap" id="chart">${lineChart(hb.map(x=>({ date:x.date, v: metric==='load' ? +x.load : Math.round(e1rm(+x.load,+x.reps)*10)/10, label:`${x.sets}×${x.reps}` })))}<div class="tip" id="tip"></div></div>
+      <div class="mini" style="margin:16px 0 4px">${t('history')}</div>
+      <table class="hist"><thead><tr><th>${t('th_date')}</th><th>${t('th_load')}</th><th>${t('th_setsreps')}</th><th>${t('th_e1rm')}</th></tr></thead><tbody>
+        ${[...h].reverse().map(x=>`<tr><td>${fmtDate(x.date)}</td><td class="num">${fmtKg(x.load)}</td><td class="num">${x.sets}×${x.reps}</td><td class="num faint">${fmtKg(e1rm(+x.load,+x.reps))}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><h3>${t('no_logs')}</h3>${t('no_logs_body')}</div>`}
+      <div class="modal-foot">${ex.custom?`<button class="btn ghost" id="editEx">${t('edit_exercise')}</button><span class="spacer"></span>`:''}<button class="btn primary" id="logEx">${t('log_now')}</button></div>`;
+    m.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => { metric = b.dataset.metric; track('progress_metric_changed', { metric, exercise_id:id }); render(m); });
+    m.querySelectorAll('[data-band]').forEach(b => b.onclick = () => { band = (band === b.dataset.band && band !== 'all') ? 'all' : b.dataset.band; track('rep_range_filter_changed', { context:'exercise', rep_range:band, exercise_id:id }); render(m); });
+    m.querySelector('#logEx').onclick = () => { closeModal(); openSession({ exerciseId:id, source:'exercise_detail' }); };
+    if(ex.custom) m.querySelector('#editEx').onclick = () => { closeModal(); openExerciseEditor(id); };
+    bindChart(m);
+  };
+  openModal('', render);
+  modalRerender = render;
+  track('exercise_progress_viewed', { exercise_id:id, exercise_name:exNameEn(ex), data_points:h.length, primary_muscles:ex.primary });
+}
+function lineChart(pts){
+  const W=560, H=220, L0=44, R=14, T=14, B=28;
+  const vals = pts.map(p=>p.v), mn0 = Math.min(...vals), mx0 = Math.max(...vals);
+  const pad = Math.max(2.5, (mx0-mn0)*0.15); const mn = Math.max(0, Math.floor((mn0-pad)/5)*5), mx = Math.ceil((mx0+pad)/5)*5;
+  const x = i => pts.length===1 ? (L0+W-R)/2 : L0 + i*(W-L0-R)/(pts.length-1);
+  const y = v => T + (1-(v-mn)/((mx-mn)||1))*(H-T-B);
+  const ticks = 4; const grid = Array.from({length:ticks+1},(_,i)=> mn + i*(mx-mn)/ticks);
+  const xl = pts.length<=6 ? pts.map((_,i)=>i) : [0, Math.floor((pts.length-1)/2), pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('chart_aria')}">
+    ${grid.map(g=>`<line x1="${L0}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-width="1"/><text x="${L0-8}" y="${y(g)+4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${Math.round(g)}</text>`).join('')}
+    ${xl.map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="${pts.length===1?'middle':i===0?'start':i===pts.length-1?'end':'middle'}" font-size="11" fill="var(--ink-3)">${fmtDate(pts[i].date)}</text>`).join('')}
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>`${x(i)},${y(p.v)}`).join(' ')}"/>
+    <line id="xhair" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" stroke-dasharray="3 3" opacity="0"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`).join('')}
+    <text x="${x(pts.length-1)}" y="${y(pts[pts.length-1].v)-10}" text-anchor="${pts.length>1?'end':'middle'}" font-size="12" font-weight="700" fill="var(--ink)">${fmtKg(pts[pts.length-1].v)}</text>
+    ${pts.map((p,i)=>{ const w=(W-L0-R)/Math.max(1,pts.length-1); return `<rect class="hit" data-i="${i}" data-x="${x(i)}" data-y="${y(p.v)}" data-t="${fmtDate(p.date)}|${fmtKg(p.v)}|${p.label}" x="${x(i)-w/2}" y="${T}" width="${w}" height="${H-T-B}" fill="transparent"/>`; }).join('')}
+  </svg>`;
+}
+function bindChart(m){
+  const wrap = m.querySelector('#chart'); if(!wrap) return; const svg = wrap.querySelector('svg'), tip = wrap.querySelector('#tip'), xh = svg.querySelector('#xhair');
+  const show = r => { const sc = svg.getBoundingClientRect().width / 560; const [d,v,l] = r.dataset.t.split('|');
+    tip.innerHTML = `<b>${v}</b> · ${l}<br><span class="faint">${d}</span>`; const tw = tip.offsetWidth || 120, cw = wrap.clientWidth; tip.style.left = Math.min(cw - tw/2, Math.max(tw/2, +r.dataset.x*sc))+'px'; tip.style.top = (+r.dataset.y*sc)+'px'; tip.style.opacity = 1;
+    xh.setAttribute('x1', r.dataset.x); xh.setAttribute('x2', r.dataset.x); xh.setAttribute('opacity', .6); };
+  svg.querySelectorAll('.hit').forEach(r => { r.addEventListener('mouseenter', () => show(r)); r.addEventListener('touchstart', () => show(r), {passive:true}); });
+  svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; xh.setAttribute('opacity', 0); });
+}
+
+/* ---- criar / editar exercício ---- */
+function openExerciseEditor(id, presetMuscle){
+  const existing = id ? exById(id) : null;
+  const draft = existing ? JSON.parse(JSON.stringify(existing)) : { id:uid('ex'), name:'', primary: presetMuscle?[presetMuscle]:[], secondary:[], custom:true };
+  let nameEl = null;
+  const render = (m) => {
+    m.innerHTML = `<div class="modal-head"><h2>${existing?t('edit_exercise'):t('new_exercise')}</h2>${closeBtn()}</div>
+      <label class="f">${t('name')}<input type="text" id="exName" value="${esc(draft.name)}" placeholder="${t('ex_name_ph')}"></label>
+      <div class="mini" style="margin:16px 0 8px">${t('primary_muscles')}</div>
+      <div class="row">${MUSCLE_ORDER.map(k=>`<span class="chip ${draft.primary.includes(k)?'on':''}" data-p="${k}">${mName(k)}</span>`).join('')}</div>
+      <div class="mini" style="margin:16px 0 8px">${t('secondary_muscles')} <span style="text-transform:none;letter-spacing:0">${t('secondary_note')}</span></div>
+      <div class="row">${MUSCLE_ORDER.map(k=>`<span class="chip sec ${draft.secondary.includes(k)?'on':''}" data-s="${k}">${mName(k)}</span>`).join('')}</div>
+      <div class="modal-foot">${existing?`<button class="btn danger" id="delEx">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveEx">${t('save')}</button></div>`;
+    nameEl = m.querySelector('#exName');
+    m.querySelectorAll('[data-p]').forEach(c => c.onclick = () => { draft.name = nameEl.value; const k=c.dataset.p; draft.primary = draft.primary.includes(k)?draft.primary.filter(x=>x!==k):[...draft.primary,k]; draft.secondary = draft.secondary.filter(x=>x!==k); render(m); });
+    m.querySelectorAll('[data-s]').forEach(c => c.onclick = () => { draft.name = nameEl.value; const k=c.dataset.s; draft.secondary = draft.secondary.includes(k)?draft.secondary.filter(x=>x!==k):[...draft.secondary,k]; draft.primary = draft.primary.filter(x=>x!==k); render(m); });
+    m.querySelector('#saveEx').onclick = () => { draft.name = nameEl.value.trim();
+      if(!draft.name){ nameEl.focus(); toast(t('name_exercise')); return; }
+      if(!draft.primary.length){ toast(t('pick_primary')); return; }
+      if(existing){ Object.assign(existing, draft); track('exercise_updated', { exercise_id:draft.id }); }
+      else { S.exercises.push(draft); track('exercise_created', { exercise_id:draft.id, exercise_name:draft.name, primary_muscles:draft.primary, secondary_muscles:draft.secondary, from_muscle_map: !!presetMuscle }); }
+      save(); syncPersonProps(); closeModal(); toast(t('exercise_saved')); route(); };
+    if(existing) m.querySelector('#delEx').onclick = () => confirmBox(t('confirm_del_ex',{n:esc(existing.name)}), t('del'), () => {
+      S.exercises = S.exercises.filter(e=>e.id!==existing.id); S.workouts.forEach(w => w.items = w.items.filter(i=>i.exerciseId!==existing.id)); save(); route(); });
+  };
+  openModal('', render);
+  modalRerender = m => { if(nameEl) draft.name = nameEl.value; render(m); };
+}
+
+/* ---- onboarding da primeira sessão: idioma → nome → como começar ---- */
+function openOnboarding(){
+  track('onboarding_started', { default_language: LANG });
+  let step = 0;
+  const startLang = LANG;
+  const finish = (next) => {
+    S.settings.onboarded = true; save();
+    track('onboarding_completed', { has_name: !!S.user.name, next_step: next, language: LANG });
+    closeModal();
+    if(next === 'create_workout') openWorkoutEditor();
+    else if(next === 'demo') loadDemo();
+    else if(next === 'restore') withDrive(startRestore);
+  };
+  const render = (m) => {
+    if(step === 0){
+      m.innerHTML = `<div style="text-align:center;padding:8px 4px 0">
+          <div class="brand-mark" style="width:56px;height:56px;font-size:22px;margin:0 auto 14px;border-radius:16px">ST</div>
+          <h2 style="font-size:24px;margin-bottom:6px">${t('ob_lang_title')}</h2>
+          <p class="muted" style="margin:0 0 18px">${t('ob_lang_sub')}</p></div>
+        <div class="lang-seg" role="radiogroup" aria-label="${t('language')}">
+          <button role="radio" aria-checked="${LANG==='en'}" class="${LANG==='en'?'on':''}" data-ob-lang="en"><span>🇺🇸</span>English</button>
+          <button role="radio" aria-checked="${LANG==='pt'}" class="${LANG==='pt'?'on':''}" data-ob-lang="pt"><span>🇧🇷</span>Português</button>
+        </div>
+        <div class="modal-foot"><button class="btn primary" id="obLangNext">${t('continue')}</button></div>`;
+      m.querySelectorAll('[data-ob-lang]').forEach(b => b.onclick = () => { setLang(b.dataset.obLang, 'onboarding_preview'); route(); render(m); });
+      m.querySelector('#obLangNext').onclick = () => {
+        track('onboarding_language_step_completed', { language: LANG, changed_from_default: LANG !== startLang });
+        setLang(LANG, 'onboarding'); step = 1; render(m);
+      };
+    } else if(step === 1){
+      m.innerHTML = `<div style="text-align:center;padding:8px 4px 0">
+          <div class="brand-mark" style="width:56px;height:56px;font-size:22px;margin:0 auto 14px;border-radius:16px">ST</div>
+          <h2 style="font-size:24px;margin-bottom:6px">${t('ob_welcome')}</h2>
+          <p class="muted" style="margin:0 0 18px">${t('ob_pitch')}</p></div>
+        <label class="f">${t('ob_name_q')}<input type="text" id="obName" placeholder="${t('ob_name_ph')}" autocomplete="given-name" maxlength="40" value="${esc(S.user.name)}"></label>
+        <p class="faint" style="font-size:12.5px;margin:8px 0 0">${t('ob_name_note')}</p>
+        <div class="modal-foot"><button class="btn ghost" id="obSkip">${t('skip')}</button><button class="btn primary" id="obNext">${t('continue')}</button></div>`;
+      const inp = m.querySelector('#obName'); setTimeout(() => inp.focus(), 50);
+      const next = (skipped) => {
+        const n = skipped ? '' : inp.value.trim();
+        if(n){ S.user.name = n; save(); identifyUser(); }
+        track('onboarding_name_step_completed', { skipped: !n });
+        step = 2; render(m);
+      };
+      m.querySelector('#obNext').onclick = () => next(false);
+      m.querySelector('#obSkip').onclick = () => next(true);
+      inp.addEventListener('keydown', e => { if(e.key === 'Enter') next(false); });
+    } else {
+      const opt = (id, title, sub, primary) => `<button class="btn ${primary?'primary':''}" data-ob="${id}" style="width:100%;justify-content:flex-start;padding:14px;text-align:left;white-space:normal"><span><b style="display:block">${title}</b><span style="font-weight:500;font-size:13px;opacity:.8">${sub}</span></span></button>`;
+      m.innerHTML = `<div class="modal-head"><h2>${S.user.name ? t('ob_hi',{n:esc(S.user.name)}) : t('ob_how')}</h2></div>
+        <div class="grid">
+          ${opt('create_workout', t('ob_create'), t('ob_create_sub'), true)}
+          ${DRIVE_ENABLED ? opt('restore', t('restore_drive'), t('ob_restore_sub')) : ''}
+          ${opt('demo', t('ob_demo'), t('ob_demo_sub'))}
+        </div>
+        <div class="modal-foot"><button class="btn ghost" data-ob="explore">${t('not_now')}</button></div>`;
+      m.querySelectorAll('[data-ob]').forEach(b => b.onclick = () => finish(b.dataset.ob));
+    }
+  };
+  openModal('', render);
+  modalRerender = render;
+}
+
+/* ---- debug PostHog ---- */
+function openDebug(){
+  const render = (m) => {
+    const ph = PH();
+    m.innerHTML = `<div class="modal-head"><h2>${t('dbg_title')}</h2>${closeBtn()}</div>
+      <p class="muted" style="margin-top:0">${ph ? t('dbg_on') : t('dbg_off')}</p>
+      ${ph ? `<div class="row" style="margin-bottom:8px"><span class="tag">distinct_id: ${esc(String((ph.get_distinct_id && ph.get_distinct_id()) || t('loading')))}</span><span class="tag">flag pr-celebration: ${flags.prCelebration?'on':'off'}</span><span class="tag">ui_language: ${LANG}</span></div>` : ''}
+      <div id="dbgList"></div>`;
+    renderDebugList();
+  };
+  openModal('', render);
+  modalRerender = render;
+}
+function renderDebugList(){
+  const el = document.getElementById('dbgList'); if(!el) return;
+  el.innerHTML = eventLog.length ? eventLog.map(e=>`<div class="dbg-ev"><span class="faint">${e.at}</span> <b>${esc(e.event)}</b><pre>${esc(JSON.stringify(e.props))}</pre></div>`).join('') : `<p class="faint">${t('dbg_empty')}</p>`;
+}
+
+
+/* ---- biblioteca de exercícios (data/exercises.json, gerado do exercises-dataset — só dados, MIT) ---- */
+const LIB = { list:null, equipment:{}, loading:null, failed:false };
+function loadLibrary(){
+  if(LIB.list) return Promise.resolve(LIB.list);
+  if(LIB.loading) return LIB.loading;
+  const t0 = performance.now();
+  LIB.loading = fetch('data/exercises.json').then(r => { if(!r.ok) throw new Error('http_' + r.status); return r.json(); })
+    .then(d => { LIB.list = d.exercises || []; LIB.equipment = d.equipment || {}; LIB.failed = false;
+      track('exercise_library_loaded', { count:LIB.list.length, ms:Math.round(performance.now() - t0) }); return LIB.list; })
+    .catch(e => { LIB.failed = true; LIB.loading = null; track('exercise_library_failed', { error:String(e.message || e) }); return null; });
+  return LIB.loading;
+}
+const EQ_FALLBACK = { 'body weight':['Body weight','Peso corporal'], dumbbell:['Dumbbell','Halteres'], cable:['Cable','Polia'], barbell:['Barbell','Barra'],
+  'leverage machine':['Machine','Máquina'], 'sled machine':['Sled machine','Máquina sled'], 'ez barbell':['EZ bar','Barra W'], band:['Band','Elástico'],
+  'smith machine':['Smith machine','Smith'], kettlebell:['Kettlebell','Kettlebell'] };
+const eqName = q => { const r = LIB.equipment[q] || EQ_FALLBACK[q]; return r ? r[LANGS.indexOf(LANG)] : (q || ''); };
+// garante que um exercício da biblioteca exista em S.exercises (assim histórico e backup funcionam offline)
+function ensureExercise(id){
+  let e = exById(id); if(e) return e;
+  const x = LIB.list && LIB.list.find(y => y.id === id); if(!x) return null;
+  e = { id:x.id, name:x.n[0], namePt:x.n[1], primary:x.p, secondary:x.s, equipment:x.q, custom:false, source:'library' };
+  S.exercises.push(e); save(); return e;
+}
+
+/* ---- seletor: região muscular → exercício (camada sobre o modal aberto) ---- */
+const layer2 = () => document.getElementById('layer2');
+let picker = null;
+function openPicker({ context, onPick, title }){
+  picker = { context, onPick, title: title || (context === 'browse' ? t('picker_browse') : t('picker_add')), region:null, q:'', eq:'all', limit:40, method:null };
+  track('exercise_picker_opened', { context });
+  renderPicker();
+  if(!LIB.list) loadLibrary().then(() => { if(picker) renderPicker(); });
+}
+function closePicker(){ picker = null; layer2().innerHTML = ''; }
+function pickerData(){
+  const p = picker, q = p.q.trim().toLowerCase();
+  const match = e => !q || exName(e).toLowerCase().includes(q) || (exNameEn(e)||'').toLowerCase().includes(q);
+  const inRegion = (pr, sc) => !p.region || pr.includes(p.region) || sc.includes(p.region);
+  const eqOk = q2 => p.eq === 'all' || q2 === p.eq;
+  const localAll = S.exercises.filter(e => inRegion(e.primary, e.secondary) && match(e));
+  const localNames = new Set(S.exercises.map(e => (exNameEn(e)||'').toLowerCase()));
+  const libAll = (LIB.list || []).filter(x => !exById(x.id) && !localNames.has(x.n[0].toLowerCase()) && inRegion(x.p, x.s)
+    && (!q || x.n[0].toLowerCase().includes(q) || x.n[1].toLowerCase().includes(q)));
+  const eqCount = {};
+  localAll.forEach(e => { if(e.equipment) eqCount[e.equipment] = (eqCount[e.equipment]||0) + 1; });
+  libAll.forEach(x => { eqCount[x.q] = (eqCount[x.q]||0) + 1; });
+  const rank = (pr) => (p.region && pr.includes(p.region)) ? 0 : 1;
+  const local = localAll.filter(e => eqOk(e.equipment)).sort((a,b) => (rank(a.primary)-rank(b.primary)) || ((lastEntry(b.id)?1:0)-(lastEntry(a.id)?1:0)) || exName(a).localeCompare(exName(b), L()));
+  const stretch = x => /stretch/i.test(x.n[0]) ? 1 : 0;   // alongamentos vão para o fim
+  const lib = libAll.filter(x => eqOk(x.q)).sort((a,b) => (rank(a.p)-rank(b.p)) || (stretch(a)-stretch(b)) || a.n[LANGS.indexOf(LANG)].localeCompare(b.n[LANGS.indexOf(LANG)], L()));
+  const eqs = Object.entries(eqCount).sort((a,b) => b[1]-a[1]).slice(0, 9).map(([k]) => k);
+  return { local, lib, eqs };
+}
+function regionCounts(){
+  const c = {}; MUSCLE_ORDER.forEach(m => c[m] = 0);
+  const add = (pr, sc) => { new Set([...pr, ...sc]).forEach(m => { if(c[m] !== undefined) c[m]++; }); };
+  S.exercises.forEach(e => add(e.primary, e.secondary));
+  (LIB.list || []).forEach(x => { if(!exById(x.id)) add(x.p, x.s); });
+  return c;
+}
+function pkItem(id, name, sub, enName){
+  return `<div class="pk-item" data-pk-pick="${id}" role="button" tabindex="0"><div style="min-width:0"><div class="name">${esc(name)}</div>
+    ${enName && LANG === 'pt' ? `<div class="meta" style="font-style:italic">${esc(enName)}</div>` : ''}<div class="meta">${sub}</div></div><span class="plus" aria-hidden="true">+</span></div>`;
+}
+function renderPickerList(){
+  const el = document.getElementById('pkList'); if(!el || !picker) return;
+  const p = picker;
+  if(!p.region && !p.q.trim()){ el.innerHTML = ''; return; }
+  const { local, lib, eqs } = pickerData();
+  const musc = pr => pr.map(mName).join(', ');
+  const libShown = lib.slice(0, p.limit);
+  el.innerHTML = `
+    ${eqs.length > 1 ? `<div class="row" style="gap:6px;margin:2px 0 10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px">
+      <span class="chip ${p.eq==='all'?'on':''}" data-pk-eq="all">${t('eq_all')}</span>${eqs.map(q => `<span class="chip ${p.eq===q?'on':''}" data-pk-eq="${esc(q)}" style="white-space:nowrap">${esc(eqName(q))}</span>`).join('')}</div>` : ''}
+    ${local.length ? `<div class="mini" style="margin:4px 0 2px">${t('your_ex')} · ${local.length}</div>${local.map(e => pkItem(e.id, exName(e), [eqName(e.equipment), musc(e.primary)].filter(Boolean).join(' · '), e.source === 'library' ? e.name : '')).join('')}` : ''}
+    <div class="mini" style="margin:14px 0 2px">${t('library')} · ${LIB.list ? lib.length : '…'}</div>
+    ${!LIB.list ? `<p class="faint" style="margin:6px 0">${LIB.failed ? t('lib_failed') : t('lib_loading')}</p>` :
+      libShown.map(x => pkItem(x.id, x.n[LANGS.indexOf(LANG)], [eqName(x.q), musc(x.p)].join(' · '), x.n[0])).join('') || `<p class="faint" style="margin:6px 0">${t('no_results')}</p>`}
+    ${lib.length > libShown.length ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-pk-more>${t('show_more', { n: lib.length - libShown.length })}</button></div>` : ''}
+    ${!local.length && LIB.list && !lib.length ? '' : ''}`;
+}
+function renderPicker(){
+  if(!picker) return;
+  const p = picker, counts = regionCounts();
+  const regionView = !p.region && !p.q.trim();
+  layer2().innerHTML = `<div class="scrim" data-pk-scrim><div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">${p.region ? `<button class="btn sm ghost" data-pk-back>← ${t('regions')}</button>` : ''}<h2>${p.region ? esc(mName(p.region)) : esc(p.title)}</h2><button class="btn icon ghost" data-pk-close aria-label="${t('close')}">✕</button></div>
+    <input type="text" id="pkSearch" placeholder="${p.region ? t('search_region', { m: mName(p.region).toLowerCase() }) : t('search_all')}" value="${esc(p.q)}" autocomplete="off">
+    <div id="pkRegions" style="${regionView ? '' : 'display:none'}">
+      <h3 style="font-size:16px;margin:14px 0 2px">${t('pick_region')}</h3><p class="muted" style="margin:0 0 10px;font-size:13.5px">${t('pick_region_sub')}</p>
+      <div class="pk-bodies">${frontSVG()}${backSVG()}</div>
+      <div class="pk-regions">${MUSCLE_ORDER.map(m => `<button data-pk-region="${m}">${mName(m)}<small>${t('n_exercises', { n: counts[m] })}</small></button>`).join('')}</div>
+    </div>
+    <div id="pkList" style="margin-top:12px"></div>
+    <p class="faint" style="font-size:11.5px;margin:16px 0 0">${LANG === 'pt' ? t('lib_pt_note') + ' ' : ''}${t('lib_credit')}</p>
+  </div></div>`;
+  renderPickerList();
+  const inp = document.getElementById('pkSearch');
+  let tmr = null;
+  inp.addEventListener('input', () => {
+    p.q = inp.value; p.limit = 40;
+    document.getElementById('pkRegions').style.display = (!p.region && !p.q.trim()) ? '' : 'none';
+    renderPickerList();
+    clearTimeout(tmr); tmr = setTimeout(() => { if(p.q.trim()) track('exercise_searched', { context:p.context, query_length:p.q.trim().length, region:p.region }); }, 800);
+  });
+  if(window.innerWidth > 700) setTimeout(() => inp.focus(), 30);
+}
+function pickerSelectRegion(m, method){
+  picker.region = m; picker.eq = 'all'; picker.limit = 40; picker.method = method;
+  track('exercise_region_selected', { context:picker.context, region:m, method });
+  renderPicker();
+}
+function pickerPick(id){
+  const p = picker; const e = ensureExercise(id); if(!e) return;
+  track('exercise_picked', { context:p.context, exercise_id:id, exercise_name:exNameEn(e), exercise_source:exSource(e), region:p.region, region_method:p.method,
+    used_search: !!p.q.trim(), equipment:e.equipment || null });
+  const cb = p.onPick; closePicker(); cb && cb(id);
+}
+document.addEventListener('click', ev => {
+  if(!ev.target.closest('#layer2') || !picker) return;
+  const g = sel => ev.target.closest(sel);
+  if(g('[data-pk-close]')) return closePicker();
+  if(ev.target.matches('[data-pk-scrim]')) return closePicker();
+  if(g('[data-pk-back]')){ picker.region = null; picker.q = ''; picker.eq = 'all'; return renderPicker(); }
+  const rb = g('[data-pk-region]'); if(rb) return pickerSelectRegion(rb.dataset.pkRegion, 'list');
+  const mm = g('.m'); if(mm) return pickerSelectRegion(mm.dataset.m, 'map');
+  const eq = g('[data-pk-eq]'); if(eq){ picker.eq = eq.dataset.pkEq; picker.limit = 40; return renderPickerList(); }
+  if(g('[data-pk-more]')){ picker.limit += 60; return renderPickerList(); }
+  const it = g('[data-pk-pick]'); if(it) return pickerPick(it.dataset.pkPick);
+});
+document.addEventListener('keydown', ev => { if(picker && ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-pk-pick]')) pickerPick(ev.target.dataset.pkPick); });
+
+/* ---- consistência + cardio ---- */
+const CARDIO_TYPES = [
+  { id:'run', icon:'🏃' }, { id:'bike', icon:'🚴' }, { id:'walk', icon:'🚶' }, { id:'swim', icon:'🏊' }, { id:'row', icon:'🚣' },
+  { id:'elliptical', icon:'⭕' }, { id:'stairs', icon:'🪜' }, { id:'hiit', icon:'⚡' }, { id:'other', icon:'❤️' },
+];
+const ctName = id => t('ct_' + id);
+const ctIcon = id => (CARDIO_TYPES.find(c => c.id === id) || CARDIO_TYPES[CARDIO_TYPES.length-1]).icon;
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); };
+const weekStart = iso => { const d = new Date(iso + 'T12:00:00'); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return localISO(d); };  // semanas começam na segunda
+function activityByDate(){
+  const a = {};
+  S.sessions.forEach(s => { (a[s.date] = a[s.date] || { s:0, c:0 }).s++; });
+  S.cardio.forEach(c => { (a[c.date] = a[c.date] || { s:0, c:0 }).c++; });
+  return a;
+}
+function consistencyStats(){
+  const act = activityByDate(), goal = S.settings.weeklyGoal || 3, today = todayISO();
+  const daysInWeek = ws => { let n = 0; for(let i = 0; i < 7; i++) if(act[addDays(ws, i)]) n++; return n; };
+  const cur = weekStart(today); const thisWeek = daysInWeek(cur);
+  let streak = thisWeek >= goal ? 1 : 0, ws = addDays(cur, -7);
+  while(daysInWeek(ws) >= goal){ streak++; ws = addDays(ws, -7); if(streak > 520) break; }   // semana atual em andamento não quebra a sequência
+  return { act, goal, thisWeek, streak };
+}
+function viewConsistencia(){
+  const { act, goal, thisWeek, streak } = consistencyStats();
+  const today = todayISO();
+  if(!ui.calMonth) ui.calMonth = today.slice(0, 7);
+  const [yy, mm] = ui.calMonth.split('-').map(Number);
+  const first = new Date(yy, mm - 1, 1), daysIn = new Date(yy, mm, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;
+  const monthLabel = first.toLocaleDateString(L(), { month:'long', year:'numeric' });
+  const monthShort = first.toLocaleDateString(L(), { month:'long' });
+  const wdFmt = new Intl.DateTimeFormat(L(), { weekday:'short' });
+  const wds = Array.from({ length:7 }, (_, i) => wdFmt.format(new Date(2024, 0, 1 + i)).replace('.', '').slice(0, 3));   // 1/jan/2024 foi segunda
+  let activeInMonth = 0; const cells = [];
+  for(let i = 0; i < lead; i++) cells.push('<span class="day blank"></span>');
+  for(let d = 1; d <= daysIn; d++){
+    const iso = `${yy}-${String(mm).padStart(2,'0')}-${String(d).padStart(2,'0')}`, a = act[iso];
+    const cls = a ? (a.s && a.c ? 'b' : a.s ? 's' : 'c') : '';
+    if(a) activeInMonth++;
+    const kinds = a ? [a.s ? t('strength') : '', a.c ? t('cardio') : ''].filter(Boolean).join(' + ') : t('rest');
+    const label = `${new Date(iso + 'T12:00:00').toLocaleDateString(L(), { day:'numeric', month:'long' })}: ${kinds}`;
+    cells.push(`<button class="day ${cls} ${iso === today ? 'today' : ''} ${iso > today ? 'future' : ''}" ${iso > today ? 'disabled' : ''} data-action="open-day" data-date="${iso}" title="${esc(label)}" aria-label="${esc(label)}">${d}</button>`);
+  }
+  const recent = [...S.cardio].sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0)).slice(0, 8);
+  const pct = Math.min(100, Math.round(thisWeek / goal * 100));
+  $view().innerHTML = `
+    <div class="section-title"><h2>${t('consistency_title')}</h2><button class="btn primary" data-action="new-cardio">${t('log_cardio_btn')}</button></div>
+    <div class="stat-row" style="margin-bottom:12px">
+      <div class="stat"><b>${streak}</b><span>${t('streak_weeks')}</span></div>
+      <div class="stat"><b>${thisWeek}<span style="font-size:14px;color:var(--ink-3)"> / ${goal}</span></b><span>${t('this_week_goal', { g:goal })}</span><div class="goalbar"><span style="width:${pct}%"></span></div></div>
+      <div class="stat"><b>${activeInMonth}</b><span>${t('active_in_month', { m:monthShort })}</span></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="row" style="margin-bottom:10px"><button class="btn icon sm ghost" data-action="cal-prev" aria-label="${t('prev_month')}">‹</button>
+        <h3 style="flex:1;text-align:center;font-size:17px">${esc(cap(monthLabel))}</h3>
+        <button class="btn icon sm ghost" data-action="cal-next" aria-label="${t('next_month')}" ${ui.calMonth >= today.slice(0,7) ? 'disabled style="opacity:.3"' : ''}>›</button></div>
+      <div class="cal">${wds.map(w => `<span class="wd">${esc(w)}</span>`).join('')}${cells.join('')}</div>
+      <div class="lg"><span><i style="background:var(--accent)"></i>${t('strength')}</span><span><i style="background:var(--cardio)"></i>${t('cardio')}</span><span><i style="background:linear-gradient(135deg,var(--accent) 0 50%,var(--cardio) 50% 100%)"></i>${t('both')}</span></div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1;min-width:200px"><div class="mini" style="margin-bottom:4px">${t('weekly_goal')}</div><span class="muted" style="font-size:13.5px">${t('weekly_goal_sub')}</span></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn icon" data-action="goal" data-d="-1" aria-label="−">−</button><b style="min-width:110px;text-align:center">${t('days_per_week', { n:goal })}</b><button class="btn icon" data-action="goal" data-d="1" aria-label="+">+</button></div></div></div>
+    <div class="mini" style="margin:4px 0 8px">${t('recent_cardio')}</div>
+    ${recent.length ? `<div class="card">${recent.map(c => cardioRow(c)).join('')}</div>` : `<div class="card empty" style="padding:18px">${t('no_cardio')}</div>`}`;
+}
+function cardioRow(c){
+  return `<div class="ex-row clickable" data-action="edit-cardio" data-id="${c.id}"><span style="font-size:22px">${ctIcon(c.type)}</span>
+    <div style="flex:1;min-width:0"><div class="name">${esc(ctName(c.type))}</div><div class="meta">${fmtDateLong(c.date)}${c.intensity ? ' · ' + t('int_' + c.intensity) : ''}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div>
+    <div style="text-align:right"><div class="load">${c.minutes} min</div>${c.km ? `<div class="meta">${fmtNum(c.km)} km</div>` : ''}</div></div>`;
+}
+function openCardio({ id=null, date=null, source='consistency' }={}){
+  const existing = id ? S.cardio.find(c => c.id === id) : null;
+  const draft = existing ? { ...existing } : { id:uid('cd'), date: date || todayISO(), type:'run', minutes:30, km:null, intensity:'moderate', notes:'' };
+  let pull = () => {};
+  const render = (m) => {
+    m.innerHTML = `<div class="modal-head"><h2>${existing ? t('cardio_edit') : t('cardio_new')}</h2>${closeBtn()}</div>
+      <label class="f" style="max-width:200px">${t('date')}<input type="date" id="cdDate" value="${draft.date}" max="${todayISO()}"></label>
+      <div class="mini" style="margin:14px 0 8px">${t('cardio_type')}</div>
+      <div class="ctypes">${CARDIO_TYPES.map(c => `<span class="chip ${draft.type===c.id?'on':''}" data-ct="${c.id}">${c.icon} ${ctName(c.id)}</span>`).join('')}</div>
+      <div class="set-inputs" style="grid-template-columns:1.3fr 1fr;margin-top:14px"><label class="f">${t('duration_min')}${stepper('cdMin', draft.minutes, 5)}</label>
+        <label class="f">${t('distance_km')}<input type="number" inputmode="decimal" step="any" min="0" id="cdKm" value="${draft.km ?? ''}"></label></div>
+      <div class="mini" style="margin:14px 0 8px">${t('intensity')}</div>
+      <div class="seg">${['light','moderate','hard'].map(k => `<button class="${draft.intensity===k?'on':''}" data-int="${k}">${t('int_' + k)}</button>`).join('')}</div>
+      <label class="f" style="margin-top:14px">${t('notes')}<input type="text" id="cdNotes" maxlength="80" value="${esc(draft.notes || '')}"></label>
+      <div class="modal-foot">${existing ? `<button class="btn danger" id="delCd">${t('del')}</button><span class="spacer"></span>` : ''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveCd">${t('save')}</button></div>`;
+    pull = () => { draft.date = m.querySelector('#cdDate').value || todayISO(); draft.minutes = +m.querySelector('[name=cdMin]').value || 0;
+      const km = m.querySelector('#cdKm').value; draft.km = km === '' ? null : (+km || null); draft.notes = m.querySelector('#cdNotes').value.trim(); };
+    m.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { pull(); draft.type = b.dataset.ct; render(m); });
+    m.querySelectorAll('[data-int]').forEach(b => b.onclick = () => { pull(); draft.intensity = b.dataset.int; render(m); });
+    m.querySelector('#saveCd').onclick = () => { pull();
+      if(!draft.minutes){ toast(t('cardio_need_min')); return; }
+      if(existing){ Object.assign(existing, draft); track('cardio_updated', { cardio_id:draft.id, type:draft.type }); }
+      else { draft.createdAt = Date.now(); S.cardio.push(draft);
+        track('cardio_logged', { cardio_id:draft.id, type:draft.type, minutes:draft.minutes, km:draft.km, has_distance: draft.km != null, intensity:draft.intensity, source, days_ago: Math.round((Date.parse(todayISO()) - Date.parse(draft.date)) / 864e5) }); }
+      save(); syncPersonProps(); closeModal(); toast(t('cardio_saved')); route(); autoBackupAfterChange(); };
+    if(existing) m.querySelector('#delCd').onclick = () => confirmBox(t('confirm_del_cardio'), t('del'), () => {
+      S.cardio = S.cardio.filter(c => c.id !== existing.id); save(); syncPersonProps(); track('cardio_deleted', { cardio_id:existing.id }); route(); });
+  };
+  openModal('', render);
+  modalRerender = m => { pull(); render(m); };
+}
+function openDay(iso){
+  const ss = sortedSessions().filter(s => s.date === iso), cs = S.cardio.filter(c => c.date === iso);
+  track('calendar_day_opened', { has_strength: ss.length > 0, has_cardio: cs.length > 0 });
+  const render = (m) => {
+    m.innerHTML = `<div class="modal-head"><h2>${esc(cap(fmtDateLong(iso)))}</h2>${closeBtn()}</div>
+      ${!ss.length && !cs.length ? `<p class="muted">${t('day_empty')}</p>` : ''}
+      ${ss.map(s => `<div class="card" style="margin-bottom:8px;border-left:4px solid var(--accent)"><div class="ss-head"><div><b>${esc(s.workoutId && wkById(s.workoutId) ? wkName(wkById(s.workoutId)) : t('one_off'))}</b>
+        <div class="faint" style="font-size:12.5px">${t('n_exercises', { n:s.entries.length })}</div></div>
+        <button class="btn sm ghost" data-action="repeat-session" data-id="${s.id}">↻ ${t('repeat')}</button><button class="btn sm ghost" data-action="edit-session" data-id="${s.id}">${t('edit')}</button></div></div>`).join('')}
+      ${cs.length ? `<div class="card" style="border-left:4px solid var(--cardio)">${cs.map(c => cardioRow(c)).join('')}</div>` : ''}
+      <div class="modal-foot"><button class="btn" data-action="day-strength" data-date="${iso}">${t('strength_day')}</button><button class="btn primary" data-action="day-cardio" data-date="${iso}">${t('log_cardio_btn')}</button></div>`;
+  };
+  openModal('', render);
+  modalRerender = render;
+}
+
+/* ---- backup local / demo ---- */
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `strtracker-backup-${todayISO()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  track('data_exported', { sessions_count:S.sessions.length });
+}
+function importBackup(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  f.text().then(txt => { const d = JSON.parse(txt); if(!d || d.version!==1 || !Array.isArray(d.sessions)) throw new Error('format');
+    d.user = S.user; const st = S.settings; S = migrate(d); S.settings = st; save(); syncPersonProps(); track('data_imported', { sessions_count:S.sessions.length }); toast(t('import_ok')); route(); })
+   .catch(() => toast(t('invalid_file')));
+}
+function loadDemo(){
+  const plan = [
+    { key:'demo_a', items:[['ex_leg-press-45',3,10,160,10],['ex_agachamento-livre',4,8,60,2.5],['ex_cadeira-extensora',3,12,40,2.5],['ex_mesa-flexora',3,12,35,2.5],['ex_panturrilha-em-pe',4,15,60,5]] },
+    { key:'demo_b', items:[['ex_supino-reto-barra',4,8,50,2.5],['ex_supino-inclinado-halteres',3,10,20,1],['ex_crucifixo-peck-deck',3,12,35,2.5],['ex_triceps-corda-polia',3,12,25,1.25]] },
+    { key:'demo_c', items:[['ex_puxada-frontal-pulldown',4,10,50,2.5],['ex_remada-baixa-cabo',3,10,45,2.5],['ex_rosca-direta',3,10,24,1],['ex_abdominal-na-polia',3,15,30,2.5]] },
+  ];
+  const workouts = plan.map(p => ({ id:uid('wk'), name:t(p.key), nameKey:p.key, createdAt:Date.now(), items:p.items.map(([exerciseId,sets,reps,load])=>({exerciseId,sets,reps,load})) }));
+  const sessions = []; const start = new Date(); start.setDate(start.getDate() - 7*8 + 1);
+  for(let week=0; week<8; week++) plan.forEach((p,pi) => {
+    const d = new Date(start); d.setDate(d.getDate() + week*7 + pi*2);
+    if(d > new Date()) return;
+    sessions.push({ id:uid('ss'), date:localISO(d), workoutId:workouts[pi].id, startedAt:d.getTime(), finishedAt:d.getTime()+3600e3,
+      entries:p.items.map(([exerciseId,sets,reps,load,inc]) => { const base = load + inc*Math.floor(week*0.75 + (week%3===2?0:0.3));
+        // semanas ímpares: compostos em 5 reps com mais carga; semana 7: teste de 1RM no supino
+        if(week === 7 && exerciseId === 'ex_supino-reto-barra') return { exerciseId, sets:1, reps:1, load: Math.round(base*1.3/2.5)*2.5 };
+        if(week % 2 === 1 && ['ex_agachamento-livre','ex_supino-reto-barra','ex_leg-press-45','ex_puxada-frontal-pulldown'].includes(exerciseId)) return { exerciseId, sets, reps:5, load: Math.round(base*1.15/2.5)*2.5 };
+        if(week % 4 === 2 && exerciseId === 'ex_cadeira-extensora') return { exerciseId, sets, reps:15, load: Math.round(base*0.8/2.5)*2.5 };
+        return { exerciseId, sets, reps, load:base }; }) });
+  });
+  workouts.forEach(w => { const last = sessions.filter(s=>s.workoutId===w.id).pop(); if(last) w.items.forEach(it => { const e = last.entries.find(x=>x.exerciseId===it.exerciseId); if(e) it.load = e.load; }); });
+  const cardio = []; const now = new Date();
+  for(let day = 0; day < 56; day++){
+    const d = new Date(start); d.setDate(d.getDate() + day); if(d > now) break;
+    const wd = (d.getDay() + 6) % 7;   // 0 = segunda
+    if(wd === 1 || (wd === 5 && day % 14 < 7)) cardio.push({ id:uid('cd'), date:localISO(d), type:'run', minutes: 25 + (day % 3) * 5, km: Math.round((4 + (day % 4) * 0.5) * 10) / 10, intensity:'moderate', notes:'', createdAt:d.getTime() });
+    else if(wd === 6 && day % 3 !== 0) cardio.push({ id:uid('cd'), date:localISO(d), type:'bike', minutes:45, km:15, intensity:'light', notes:'', createdAt:d.getTime() });
+    else if(wd === 2 && day > 30) cardio.push({ id:uid('cd'), date:localISO(d), type:'hiit', minutes:15, km:null, intensity:'hard', notes:'', createdAt:d.getTime() });
+  }
+  S.workouts.push(...workouts); S.sessions.push(...sessions); S.cardio.push(...cardio); save(); syncPersonProps();
+  track('demo_data_loaded', { sessions_added:sessions.length, workouts_added:workouts.length, cardio_added:cardio.length });
+  toast(t('demo_loaded')); location.hash = '#mapa'; route();
+}
+
+/* ---------------- 7) ROTAS E EVENTOS ---------------- */
+const ROUTES = { mapa:viewMapa, treinos:viewTreinos, historico:viewHistorico, consistencia:viewConsistencia, exercicios:viewExercicios };
+const SCREEN_EN = { mapa:'map', treinos:'workouts', historico:'progress', consistencia:'consistency', exercicios:'exercises' };
+let lastScreen = null;
+function route(){
+  const name = (location.hash||'').replace('#','') || 'mapa';
+  const fn = ROUTES[name] || viewMapa; const screen = ROUTES[name] ? name : 'mapa';
+  document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === screen));
+  fn();
+  if(screen !== lastScreen){ track('screen_viewed', { screen: SCREEN_EN[screen] }); lastScreen = screen; }
+}
+function switchLang(lang, source){
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  setLang(lang, source);
+  route();
+  const m = layer().querySelector('.modal');
+  if(m && modalRerender) modalRerender(m); else if(m) closeModal();
+  if(picker) renderPicker();
+}
+window.addEventListener('hashchange', () => { closeModal(); route(); window.scrollTo(0,0); });
+
+document.addEventListener('click', ev => {
+  if(ev.target.closest('#layer2')){ const sb = ev.target.closest('[data-step]'); if(!sb) return; }   // o seletor tem o próprio handler
+  const stepBtn = ev.target.closest('[data-step]');
+  if(stepBtn){ const inp = stepBtn.parentElement.querySelector('input'); inp.value = Math.max(0, Math.round(((+inp.value||0) + (+stepBtn.dataset.step))*100)/100); return; }
+  const el = ev.target.closest('[data-action]');
+  const mEl = ev.target.closest('.m');
+  if(mEl && !el){ const m = mEl.dataset.m; ui.selected = (ui.selected === m) ? null : m; viewMapa();
+    if(ui.selected) { track('muscle_selected', { muscle:m, view: mEl.closest('svg').dataset.view, range_days:ui.range, rep_range:ui.band });
+      if(window.innerWidth < 820) document.getElementById('musclePanel').scrollIntoView({behavior:'smooth', block:'start'}); }
+    return; }
+  if(!el) return;
+  const a = el.dataset.action;
+  if(a === 'scrim'){ if(ev.target === el){ if(!S.settings.onboarded){ S.settings.onboarded = true; save(); track('onboarding_dismissed'); } closeModal(); } return; }
+  if(a === 'close') return closeModal();
+  if(a === 'toggle-lang') return switchLang(LANG === 'en' ? 'pt' : 'en', 'header');
+  if(a === 'set-lang') return switchLang(el.dataset.lang, 'settings');
+  if(a === 'band'){ ui.band = el.dataset.band; track('rep_range_filter_changed', { context:'map', rep_range:ui.band }); return viewMapa(); }
+  if(a === 'range'){ ui.range = +el.dataset.days; track('heatmap_range_changed', { range_days:ui.range }); return viewMapa(); }
+  if(a === 'new-workout') return openWorkoutEditor();
+  if(a === 'edit-workout') return openWorkoutEditor(el.dataset.id);
+  if(a === 'start-session') return openSession({ workoutId: el.dataset.id || null, source: el.dataset.id ? 'workout' : 'quick' });
+  if(a === 'edit-session') return openSession({ sessionId: el.dataset.id });
+  if(a === 'open-exercise'){ closeModal(); return openExercise(el.dataset.id); }
+  if(a === 'new-exercise') return openExerciseEditor(null, el.dataset.muscle);
+  if(a === 'open-debug') return openDebug();
+  if(a === 'show-all'){ ui.showAll = true; return viewHistorico(); }
+  if(a === 'repeat-session'){ closeModal(); return openSession({ repeatFrom: el.dataset.id }); }
+  if(a === 'browse-library') return openPicker({ context:'browse', onPick: id => { route(); openExercise(id); } });
+  if(a === 'new-cardio') return openCardio({ source:'consistency' });
+  if(a === 'edit-cardio'){ closeModal(); return openCardio({ id: el.dataset.id }); }
+  if(a === 'open-day') return openDay(el.dataset.date);
+  if(a === 'day-cardio'){ const d = el.dataset.date; closeModal(); return openCardio({ date:d, source:'calendar' }); }
+  if(a === 'day-strength'){ const d = el.dataset.date; closeModal(); return openSession({ date:d, source:'calendar' }); }
+  if(a === 'cal-prev' || a === 'cal-next'){ const [y, mo] = (ui.calMonth || todayISO().slice(0,7)).split('-').map(Number); const d = new Date(y, mo - 1 + (a === 'cal-next' ? 1 : -1), 1);
+    const next = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; if(next > todayISO().slice(0,7)) return; ui.calMonth = next;
+    track('calendar_month_changed', { direction: a === 'cal-next' ? 'next' : 'prev' }); return viewConsistencia(); }
+  if(a === 'goal'){ const g = Math.max(1, Math.min(7, (S.settings.weeklyGoal || 3) + (+el.dataset.d))); if(g === S.settings.weeklyGoal) return;
+    S.settings.weeklyGoal = g; save(); syncPersonProps(); track('weekly_goal_changed', { goal:g }); return viewConsistencia(); }
+  if(a === 'open-backup') return openBackup();
+  if(a === 'drive-backup') return withDrive(() => { S.settings.backupPending = false; uploadBackup('manual'); });
+  if(a === 'drive-restore') return withDrive(startRestore);
+  if(a === 'drive-auto'){ S.settings.autoBackup = el.checked; save(); track('auto_backup_toggled', { enabled:el.checked }); return; }
+  if(a === 'export') return exportBackup();
+  if(a === 'demo') return loadDemo();
+  if(a === 'save-name'){ const n = document.getElementById('userName').value.trim(); S.user.name = n; save();
+    identifyUser();
+    track('profile_updated', { has_name: !!n }); return toast(n ? t('hello',{n}) : t('name_removed')); }
+  if(a === 'reset') return confirmBox(t('confirm_reset'), t('delete_all'), () => {
+    const user = S.user, st = S.settings; S = migrate(freshState()); S.user = user; S.settings = st; save(); syncPersonProps(); track('data_reset'); route(); });
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(picker) closePicker(); else closeModal(); } });
+
+initAnalytics();
+applyStatic();
+loadGIS();
+route();
+renderDriveStatus();
+if(!S.settings.onboarded) openOnboarding();
+// PWA: cache offline (https, ex.: GitHub Pages; ou localhost para testar)
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+PH() && PH().register({ display_mode: standalone ? 'standalone' : 'browser' });
+window.addEventListener('appinstalled', () => track('app_installed'));
+</script>
+</body>
+</html>

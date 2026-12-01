@@ -217,6 +217,30 @@
   .goalbar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
   .goalbar span{display:block;height:100%;background:var(--good);border-radius:99px}
   .ctypes{display:flex;flex-wrap:wrap;gap:6px}
+  .sx-ex{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px}
+  .sx-head{display:flex;align-items:center;gap:8px}
+  .sx-last{font-size:12.5px;color:var(--ink-3);margin:2px 0 4px}
+  .sx-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 10px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .sx-why{font-size:12.5px;color:var(--ink-2);line-height:1.3}
+  .sx-row{display:grid;grid-template-columns:20px minmax(0,1.3fr) minmax(0,1fr) 40px 40px;gap:5px;align-items:center;padding:3px 2px;border-left:3px solid transparent;border-radius:6px}
+  .sx-row.nodone{grid-template-columns:20px minmax(0,1.3fr) minmax(0,1fr) 40px}
+  .sx-row.done{border-left-color:var(--good);background:rgba(76,195,138,.08)}
+  .sx-row.sx-hdr{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding-top:6px}
+  .sx-n{font-weight:700;color:var(--ink-3);text-align:center}
+  .sx-step{display:flex;height:40px;min-width:0}
+  .sx-step button{width:26px;flex-shrink:0;border:1px solid var(--line-2);background:var(--bg);font-weight:700;cursor:pointer;color:var(--ink-2);padding:0}
+  .sx-step button:first-child{border-radius:9px 0 0 9px;border-right:0}
+  .sx-step button:last-child{border-radius:0 9px 9px 0;border-left:0}
+  .sx-step input{min-width:0;width:100%;border-radius:0;text-align:center;font-size:16px;padding:0 2px;height:40px}
+  .sx-step input::placeholder{color:var(--ink-3);opacity:1}
+  .sx-row.pr .sx-step:first-of-type input{border-color:var(--good);color:var(--good)}
+  .sx-rir,.sx-done{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);cursor:pointer;font-weight:700;color:var(--ink-3);padding:0}
+  .sx-rir.set{color:var(--ink);border-color:var(--ink-3)}
+  .sx-done.on{background:var(--good);border-color:var(--good);color:#06130c}
+  .sx-rirstrip{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px 0 8px 25px}
+  .sx-rirstrip button{min-width:38px;height:36px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);font-weight:700;cursor:pointer}
+  .sx-rirstrip button.on{border-color:var(--accent);color:var(--accent)}
+  .sx-foot{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -258,7 +282,7 @@
    STR tem SEMPRE [inglês, português] — uma mudança nova só entra com os dois.
    Eventos e propriedades do PostHog ficam em inglês, independentes da UI.
    ================================================================= */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '3.1.0';
 const STORE_KEY = 'liftmap:v1';   // nome antigo de propósito: trocar apagaria os dados já salvos
 
 /* ---------------- 0) I18N ---------------- */
@@ -361,7 +385,6 @@ const STR = {
   workout_name_ph:  ['e.g. Day A — Legs', 'ex.: Treino A — Pernas'],
   exercises_l:      ['Exercises', 'Exercícios'],
   add_first_ex:     ['Add your first exercise below.', 'Adicione o primeiro exercício abaixo.'],
-  load_kg:          ['Load (kg)', 'Carga (kg)'],
   sets_l:           ['Sets', 'Séries'],
   reps_l:           ['Reps', 'Reps'],
   save_workout:     ['Save workout', 'Salvar treino'],
@@ -372,9 +395,8 @@ const STR = {
   // modais: sessão
   edit_session:     ['Edit session', 'Editar sessão'],
   date:             ['Date', 'Data'],
-  prev_entry:       ['previous: {sr} · {kg} · ', 'anterior: {sr} · {kg} · '],
   add_done_ex:      ['Add the exercises you did.', 'Adicione os exercícios que você fez.'],
-  update_tpl:       ['Update the saved workout with these loads', 'Atualizar as cargas do treino salvo com estes valores'],
+  update_tpl:       ['Update the saved workout with these loads and set counts', 'Atualizar cargas e nº de séries do treino salvo'],
   finish_workout:   ['Finish workout', 'Concluir treino'],
   session_updated:  ['Session updated', 'Sessão atualizada'],
   pr_toast:         ['{b}-rep record on {n}: {kg}', 'Recorde {b} reps em {n}: {kg}'],
@@ -394,7 +416,7 @@ const STR = {
   th_date:          ['Date', 'Data'],
   th_e1rm:          ['Est. 1RM', '1RM est.'],
   th_load:          ['Load', 'Carga'],
-  th_setsreps:      ['Sets × reps', 'Séries × reps'],
+  th_setsreps:      ['Sets', 'Séries'],
   chart_load:       ['Load per session (kg)', 'Carga por sessão (kg)'],
   chart_e1rm:       ['Estimated 1RM — Epley (kg)', '1RM estimado — Epley (kg)'],
   chart_aria:       ['Progress chart', 'Gráfico de progressão'],
@@ -477,6 +499,51 @@ const STR = {
   restore_short:    ['Restore from Drive', 'Restaurar do Drive'],
   auto_backup:      ['auto backup after each workout', 'backup automático após cada treino'],
   backup_title:     ['Backup', 'Backup'],
+  // v3 — série a série, RIR, sugestão de carga
+  sx_kg:            ['kg', 'kg'],
+  sx_reps:          ['Reps', 'Reps'],
+  sx_rir:           ['RIR', 'RIR'],
+  sx_done:          ['Mark set done', 'Marcar série feita'],
+  rir_help:         ['Reps left in the tank (RIR 2 ≈ RPE 8)', 'Reps que ainda sobravam (RIR 2 ≈ RPE 8)'],
+  add_set:          ['+ Set', '+ Série'],
+  remove_set:       ['− Set', '− Série'],
+  sets_progress:    ['{d}/{n} sets', '{d}/{n} séries'],
+  last_sets:        ['last: {s} · {d}', 'última: {s} · {d}'],
+  sugg_use:         ['Use', 'Usar'],
+  next_session:     ['Next session', 'Próxima sessão'],
+  why_first:        ['First time — pick a weight for {r} reps, ~2 in reserve', 'Primeira vez — carga para {r} reps, ~2 de reserva'],
+  why_estimate:     ['Estimated from your recent sets in another range', 'Estimado pelas suas séries recentes em outra faixa'],
+  why_up:           ['All {n} sets hit {hi} last time — add {inc}', '{hi} reps nas {n} séries da última vez — suba {inc}'],
+  why_up_big:       ['Beat the range by 3+ reps — add {inc}', 'Passou da faixa por 3+ reps — suba {inc}'],
+  why_up_easy:      ['Last time felt easy (RIR {rir}+) — add {inc}', 'Última vez foi fácil (RIR {rir}+) — suba {inc}'],
+  why_same:         ['Same load — beat last time ({last})', 'Mesma carga — supere a última vez ({last})'],
+  why_complete:     ['Same load — complete all {n} sets at {kg}', 'Mesma carga — complete as {n} séries com {kg}'],
+  why_repeat_miss:  ['Under {lo} reps last time — repeat {kg}', 'Abaixo de {lo} reps na última — repita {kg}'],
+  why_drop:         ['Below range again — drop to {kg} and rebuild', 'Abaixo da faixa de novo — baixe para {kg}'],
+  why_gap:          ['{d} days off — ease back in at ~90%', '{d} dias parado — volte com ~90%'],
+  why_reps:         ['Aim for {r} reps per set', 'Busque {r} reps por série'],
+  why_assist_top:   ['Top of range on every set — reduce the assistance', 'Topo da faixa em todas — reduza a assistência'],
+  why_up_1:         ['Hit {hi} reps last time — add {inc}', '{hi} reps da última vez — suba {inc}'],
+  unticked_title_1: ['1 set not marked done', '1 série não marcada'],
+  draft_banner_1:   ['Workout in progress · {w} — 1 set done', 'Treino em andamento · {w} — 1 série feita'],
+  draft_conflict:   ['You have a workout in progress ({w} · sets done: {n}). Resume it or discard it and start a new one?', 'Você tem um treino em andamento ({w} · séries feitas: {n}). Retomar ou descartar e começar outro?'],
+  draft_start_new:  ['Discard & start new', 'Descartar e começar novo'],
+  bad_set:          ['{ex}: check set {n} — reps must be a number', '{ex}: confira a série {n} — reps precisa ser um número'],
+  need_load:        ['{ex}: enter a load for set {n}', '{ex}: informe a carga da série {n}'],
+  why_reps_top:     ['Top of range on every set — add reps or weight', 'Topo da faixa em todas — mais reps ou carga'],
+  rep_min:          ['Reps min', 'Reps mín'],
+  rep_max:          ['Reps max', 'Reps máx'],
+  start_load:       ['Load (kg)', 'Carga (kg)'],
+  unticked_title:   ['{n} sets not marked done', '{n} séries não marcadas'],
+  unticked_body:    ['Save them as done, or discard them?', 'Salvar como feitas ou descartar?'],
+  unticked_save:    ['Save all', 'Salvar todas'],
+  unticked_drop:    ['Discard unticked', 'Descartar não marcadas'],
+  draft_banner:     ['Workout in progress · {w} — {n} sets done', 'Treino em andamento · {w} — {n} séries feitas'],
+  draft_resume:     ['Resume', 'Retomar'],
+  draft_discard:    ['Discard', 'Descartar'],
+  confirm_discard_draft:['Discard the workout in progress?', 'Descartar o treino em andamento?'],
+  selftest_title:   ['Progression self-test', 'Autoteste da progressão'],
+  selftest_summary: ['{p} of {n} checks passed', '{p} de {n} verificações passaram'],
   // seletor de exercícios / biblioteca
   nav_consistency:  ['Consistency', 'Consistência'],
   picker_add:       ['Add exercise', 'Adicionar exercício'],
@@ -494,8 +561,15 @@ const STR = {
   no_results:       ['No exercises found.', 'Nenhum exercício encontrado.'],
   lib_loading:      ['Loading library…', 'Carregando biblioteca…'],
   lib_failed:       ['Library unavailable right now — showing your exercises only.', 'Biblioteca indisponível agora — mostrando só seus exercícios.'],
-  lib_credit:       ['Exercise data: exercises-dataset by Hasan Emir Yıldırım (MIT).', 'Dados de exercícios: exercises-dataset, de Hasan Emir Yıldırım (MIT).'],
-  lib_pt_note:      ['', 'Nomes da biblioteca traduzidos automaticamente; o original em inglês aparece abaixo de cada um.'],
+  lib_credit:       ['Exercise data: exercises-dataset by Hasan Emir Yıldırım (MIT) and free-exercise-db (public domain). Portuguese names partly from exercicios-bd-ptbr (CC0).', 'Dados de exercícios: exercises-dataset, de Hasan Emir Yıldırım (MIT), e free-exercise-db (domínio público). Nomes em português em parte do exercicios-bd-ptbr (CC0).'],
+  create_ex:        ['+ Create custom exercise', '+ Criar exercício personalizado'],
+  create_ex_named:  ['+ Create “{n}”', '+ Criar “{n}”'],
+  not_found_create: ['Can’t find it? Create it — custom exercises stay on this device and go into your backup.', 'Não achou? Crie o seu — exercícios personalizados ficam neste aparelho e entram no seu backup.'],
+  equipment:        ['Equipment', 'Equipamento'],
+  pick_equipment:   ['Pick the equipment', 'Escolha o equipamento'],
+  ex_exists:        ['“{n}” already exists — it’s in the list', '“{n}” já existe — está na lista'],
+  back_to_list:     ['← Back', '← Voltar'],
+  lib_pt_note:      ['', 'Nomes em português: parte de tradução comunitária, parte automática; o original em inglês aparece abaixo de cada um.'],
   n_exercises:      ['{n} exercises', '{n} exercícios'],
   add_exercise_btn: ['+ Add exercise', '+ Adicionar exercício'],
   swap:             ['Swap', 'Trocar'],
@@ -550,6 +624,8 @@ const STR = {
 const LANGS = ['en', 'pt'];
 const LOCALES = { en:'en-US', pt:'pt-BR' };
 let LANG = 'en';
+// plural: usa a chave '_1' quando n === 1 (se existir)
+const tn = (key, n, vars) => t(n === 1 && STR[key + '_1'] ? key + '_1' : key, { n, ...vars });
 function t(key, vars){
   const row = STR[key];
   let s = row ? (row[LANGS.indexOf(LANG)] ?? row[0]) : key;
@@ -619,7 +695,8 @@ const exSource = e => !e ? null : e.source === 'library' ? 'library' : e.custom 
 const localISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const todayISO = () => localISO();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtNum = n => (Math.round(n*10)/10).toLocaleString(L());
+const fmtNum = n => (Math.round(n*100)/100).toLocaleString(L(), { maximumFractionDigits:2 });
+const plNum = n => { const v = String(Math.round(n*100)/100); return LANG === 'pt' ? v.replace('.', ',') : v; };   // sem separador de milhar (num() precisa ler de volta)
 const fmtKg = n => fmtNum(n) + ' kg';
 const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString(L(),{day:'2-digit',month:'short'});
 const fmtDateLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString(L(),{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
@@ -628,16 +705,49 @@ const fmtDateTime = ms => new Date(ms).toLocaleString(L(), { dateStyle:'medium',
 
 function freshState(){
   return {
-    version:1,
+    version:1, schema:2,
     user:{ id: uid('u'), name:'' },
     exercises: DEFAULT_EXERCISES.map(([pt,en,p,s,q]) => ({ id:'ex_'+slug(pt), name:pt, primary:p, secondary:s, equipment:q, custom:false })),
     cardio: [],     // {id, date, type, minutes, km|null, intensity, notes}
     workouts: [],
-    sessions: [],   // {id, date, workoutId|null, startedAt, finishedAt, entries:[{exerciseId, load, reps, sets}]}
+    sessions: [],   // {id, date, workoutId|null, startedAt, finishedAt, entries:[{exerciseId, log:[{load,reps,rir?}], target?:{lo,hi}, load,sets,reps (espelho)}]}
   };
 }
 let memoryOnly = false;
+/* v3: entradas viram log por série. load/sets/reps ficam como ESPELHO derivado (só escrita), para que
+   uma versão antiga (cache offline, outro aparelho, backup antigo) ainda leia os dados sem quebrar. */
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };   // aceita vírgula (teclado pt-BR)
+const legacyOf = log => { const top = Math.max(0, ...log.map(s => s.load));
+  return { load: top, sets: log.length, reps: Math.max(0, ...log.filter(s => s.load === top).map(s => s.reps)) }; };
+const syncLegacy = e => Object.assign(e, legacyOf(e.log));
+const inferRange = r => r <= 2 ? [1,3] : r <= 5 ? [3,5] : r <= 8 ? [6,8] : r <= 12 ? [8,12] : r <= 15 ? [12,15] : [15,20];
+let pendingMigration = { converted:0, reconciled:0 };
+function migrateEntry(e){   // 0 | 'converted' | 'reconciled' — idempotente
+  const valid = Array.isArray(e.log) && e.log.length && e.log.every(x => x && isFinite(+x.load) && isFinite(+x.reps));
+  if(valid){
+    e.log = e.log.map(x => ({ load: Math.max(0, +x.load), reps: Math.max(0, Math.round(+x.reps)), ...(x.rir != null && isFinite(+x.rir) ? { rir: clamp(Math.round(+x.rir), 0, 5) } : {}) }));
+    const L = legacyOf(e.log);
+    if(e.load == null || (L.load === +e.load && L.sets === +e.sets && L.reps === +e.reps)){ syncLegacy(e); return 0; }
+    // espelho diferente → editado por uma versão antiga: os campos antigos valem
+  }
+  const n = clamp(Math.round(+e.sets || 1), 1, 20), load = Math.max(0, +e.load || 0), reps = Math.max(0, Math.round(+e.reps || 0));
+  e.log = Array.from({ length:n }, () => ({ load, reps }));   // esforço desconhecido
+  syncLegacy(e); return valid ? 'reconciled' : 'converted';
+}
+function migrateItem(it){
+  if(!(it.repMin >= 1 && it.repMax >= it.repMin)){ [it.repMin, it.repMax] = inferRange(+it.reps || 10); }
+  it.sets = clamp(Math.round(+it.sets || 3), 1, 12); it.load = Math.max(0, +it.load || 0); it.reps = it.repMin;
+}
+function flushMigration(trigger){
+  if(pendingMigration.converted || pendingMigration.reconciled)
+    track('data_migrated', { from_schema:1, to_schema:2, entries_converted:pendingMigration.converted, entries_reconciled:pendingMigration.reconciled, trigger });
+  pendingMigration = { converted:0, reconciled:0 };
+}
 function migrate(s){
+  (s.sessions || []).forEach(ss => (ss.entries || []).forEach(e => { const r = migrateEntry(e); if(r) pendingMigration[r]++; }));
+  (s.workouts || []).forEach(w => (w.items || []).forEach(migrateItem));
+  s.schema = 2;   // marcador; NÃO mexemos em version (versões antigas descartariam os dados)
   if(!Array.isArray(s.cardio)) s.cardio = [];
   (s.exercises||[]).forEach(e => { if(!e.equipment && EX_EQUIP[e.id]) e.equipment = EX_EQUIP[e.id]; });
   s.settings = { autoBackup:true, lastBackupAt:null, driveFileId:null, driveConnectedOnce:false, backupPending:false,
@@ -654,7 +764,8 @@ function load(){
 }
 let S = load();
 LANG = S.settings.lang;
-function save(){ if(memoryOnly) return; try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ memoryOnly = true; } }
+let dataRev = 0;
+function save(){ dataRev++; if(memoryOnly) return; try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ memoryOnly = true; } }
 
 const exById = id => S.exercises.find(e => e.id === id);
 const wkById = id => S.workouts.find(w => w.id === id);
@@ -684,6 +795,7 @@ function syncPersonProps(){
     weekly_goal: S.settings.weeklyGoal,
     last_session_date: S.sessions.length ? S.sessions[S.sessions.length-1].date : null,
     preferred_language: LANG,
+    uses_rir: (() => { const l = sortedSessions().pop(); return !!(l && l.entries.some(e => (e.log || []).some(x => x.rir != null))); })(),
   });
 }
 /* Identidade: o distinct_id é S.user.id (aleatório, gerado no 1º uso e levado no backup).
@@ -801,7 +913,7 @@ async function startRestore(){
       m => m.querySelector('#doRestore').onclick = () => {
         const settings = { ...S.settings, driveFileId:file.id, lastBackupAt:Date.parse(d.exportedAt || file.modifiedTime) || Date.now(), lang:LANG, onboarded:true };
         delete d.exportedAt; delete d.appVersion;
-        S = migrate(d); S.settings = { ...S.settings, ...settings }; save();
+        pendingMigration = { converted:0, reconciled:0 }; S = migrate(d); S.settings = { ...S.settings, ...settings }; save(); flushMigration('restore');
         // mesmo user.id do backup → o PostHog junta este aparelho à mesma pessoa
         identifyUser(); syncPersonProps();
         track('backup_restored', { sessions_count:S.sessions.length, workouts_count:S.workouts.length });
@@ -848,16 +960,32 @@ function openBackup(){
 /* ---------------- 3) CÁLCULOS ---------------- */
 const e1rm = (load, reps) => reps <= 1 ? load : load * (1 + reps/30);  // fórmula de Epley
 function sortedSessions(){ return [...S.sessions].sort((a,b) => a.date.localeCompare(b.date) || (a.startedAt||0)-(b.startedAt||0)); }
+let histMemo = { rev:-1, n:-1, map:new Map() };
 function historyFor(exId){
+  if(histMemo.rev !== dataRev || histMemo.n !== S.sessions.length) histMemo = { rev:dataRev, n:S.sessions.length, map:new Map() };
+  if(histMemo.map.has(exId)) return histMemo.map.get(exId);
   const out = [];
   for(const s of sortedSessions()) for(const e of s.entries) if(e.exerciseId === exId) out.push({ ...e, date:s.date, sessionId:s.id });
+  histMemo.map.set(exId, out);
   return out;
 }
 function lastEntry(exId){ const h = historyFor(exId); return h[h.length-1] || null; }
-function bestLoad(exId, exceptSessionId){
-  let best = 0; for(const h of historyFor(exId)) if(h.sessionId !== exceptSessionId) best = Math.max(best, +h.load||0); return best;
+/* ---- séries (v3): cada registro tem log = [{load, reps, rir?}] ---- */
+const setsIn  = (e, band) => (!band || band === 'all') ? (e.log || []) : (e.log || []).filter(s => bandOf(s.reps).id === band);
+const topLoad = (e, band) => Math.max(0, ...setsIn(e, band).map(s => +s.load || 0));
+const topSet  = (e, band) => setsIn(e, band).reduce((a, s) => !a || s.load > a.load || (s.load === a.load && s.reps > a.reps) ? s : a, null);
+const bestE1  = (e, band) => Math.max(0, ...setsIn(e, band).map(s => e1rm(s.load, s.reps)));
+const entryVolume = e => (e.log || []).reduce((a, s) => a + s.load * s.reps, 0);
+function fmtSets(log){
+  if(!log || !log.length) return '—';
+  if(log.every(s => s.load === log[0].load && s.reps === log[0].reps)) return `${log.length}×${log[0].reps} · ${fmtKg(log[0].load)}`;
+  const g = []; log.forEach(s => { const l = g[g.length-1]; if(l && l.load === s.load) l.reps.push(s.reps); else g.push({ load:s.load, reps:[s.reps] }); });
+  return g.map(x => `${fmtNum(x.load)}×${x.reps.join('/')}`).join(', ') + ' kg';
 }
-/* Faixas de repetição: cada registro cai numa faixa pelo nº de reps da série. */
+function bestLoad(exId, exceptSessionId){
+  let best = 0; for(const h of historyFor(exId)) if(h.sessionId !== exceptSessionId) best = Math.max(best, topLoad(h)); return best;
+}
+/* Faixas de repetição: cada SÉRIE cai numa faixa pelo nº de reps. */
 const REP_BANDS = [
   { id:'max',    name:['Max','Máximo'],             short:'1RM',  min:1,  max:1 },
   { id:'low',    name:['Low volume','Baixo volume'], short:'2–5',  min:2,  max:5 },
@@ -868,11 +996,13 @@ const REP_BANDS = [
 const bandName = b => b.name[LANGS.indexOf(LANG)];
 const bandOf = reps => REP_BANDS.find(b => +reps >= b.min && +reps <= b.max) || REP_BANDS[REP_BANDS.length-1];
 const bandById = id => REP_BANDS.find(b => b.id === id);
-const inBand = (e, band) => !band || band === 'all' || bandOf(e.reps).id === band;
+const inBand = (e, band) => !band || band === 'all' || setsIn(e, band).length > 0;
+// recorde de uma faixa = maior carga em QUALQUER série daquela faixa (empate: mais reps)
 function bestByBand(exId, exceptSessionId){
   const out = {};
   for(const h of historyFor(exId)){ if(h.sessionId === exceptSessionId) continue;
-    const b = bandOf(h.reps).id; if(!out[b] || +h.load > out[b].load || (+h.load === out[b].load && +h.reps > out[b].reps)) out[b] = { load:+h.load, reps:+h.reps, date:h.date }; }
+    for(const s of h.log){ if(!(s.reps > 0)) continue; const b = bandOf(s.reps).id;
+      if(!out[b] || s.load > out[b].load || (s.load === out[b].load && s.reps > out[b].reps)) out[b] = { load:s.load, reps:s.reps, date:h.date }; } }
   return out;
 }
 function bandChips(exId, focus){
@@ -884,24 +1014,151 @@ function muscleVolume(days, band='all'){
   const sinceISO = localISO(since);
   const vol = {}; MUSCLE_ORDER.forEach(m => vol[m] = 0);
   for(const s of S.sessions){ if(s.date < sinceISO) continue;
-    for(const e of s.entries){ const ex = exById(e.exerciseId); if(!ex || !inBand(e, band)) continue;
-      const sets = +e.sets||0;   // séries efetivas por músculo (primário = 1, secundário = 0,5)
+    for(const e of s.entries){ const ex = exById(e.exerciseId); if(!ex) continue;
+      const sets = setsIn(e, band).filter(x => x.reps > 0).length;   // séries efetivas por músculo (primário = 1, secundário = 0,5)
+      if(!sets) continue;
       ex.primary.forEach(m => vol[m] += sets);
       ex.secondary.forEach(m => vol[m] += sets*0.5);
     } }
   return vol;
 }
 function heatLevel(v, max){ if(!v) return 0; const r = v/max; return r>.8?5 : r>.6?4 : r>.4?3 : r>.2?2 : 1; }
-// recorde = carga acima do melhor anterior DO MESMO exercício NA MESMA faixa de reps
+// recorde = maior carga acima do melhor anterior DO MESMO exercício NA MESMA faixa (no máx. 1 por registro e faixa)
 function countPRs(days, band='all'){
   const since = new Date(); since.setDate(since.getDate()-days+1); const sinceISO = localISO(since);
   const best = {}; let n = 0;
   for(const s of sortedSessions()) for(const e of s.entries){
-    const key = e.exerciseId + '|' + bandOf(e.reps).id, prev = best[key];
-    if(prev !== undefined && +e.load > prev && s.date >= sinceISO && inBand(e, band)) n++;
-    best[key] = Math.max(prev ?? 0, +e.load||0);
+    const byBand = {};
+    (e.log || []).forEach(st => { if(!(st.reps > 0)) return; const b = bandOf(st.reps).id; byBand[b] = Math.max(byBand[b] ?? 0, +st.load || 0); });
+    for(const b in byBand){
+      const key = e.exerciseId + '|' + b, prev = best[key];
+      if(prev !== undefined && byBand[b] > prev && s.date >= sinceISO && (band === 'all' || band === b)) n++;
+      best[key] = Math.max(prev ?? 0, byBand[b]);
+    }
   }
   return n;
+}
+
+/* ---------------- 3b) MOTOR DE PROGRESSÃO ----------------
+   Dupla progressão: trabalhe dentro da faixa alvo (ex.: 8–12); quando TODAS as séries chegam no topo,
+   sobe a carga. Usa o RIR quando registrado, incrementos por equipamento (aprendidos do seu histórico),
+   e trata falhas, quedas e tempo parado. progress() é pura (o #selftest chama direto). */
+const TARGET_RIR = 2, LOOKBACK_DAYS = 84, GAP_DAYS = 21;
+const LOWER = ['quads','glutes','hamstrings','adductors','lower_back'];
+const LOADED_EQ = new Set(['barbell','dumbbell','kettlebell','leverage machine','cable','smith machine','ez barbell','trap bar','plate','weighted','sled machine','olympic barbell']);
+const REPS_ONLY = new Set(['body weight','band','resistance band','stability ball','bosu ball','medicine ball','roller','wheel roller','rope']);
+const r2 = x => Math.round(x * 100) / 100;
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
+const median = arr => { const s = [...arr].sort((a,b) => a-b), n = s.length; return n ? (n % 2 ? s[(n-1)/2] : (s[n/2-1] + s[n/2]) / 2) : 0; };
+function baseIncrement(ex, top){
+  const q = ex && ex.equipment, lower = !!(ex && (ex.primary || []).some(m => LOWER.includes(m)));
+  switch(q){
+    case 'barbell': case 'olympic barbell': case 'smith machine': return lower ? 5 : 2.5;
+    case 'trap bar': return 5;
+    case 'ez barbell': return 2.5;
+    case 'dumbbell': return top < 10 ? 1 : 2;
+    case 'kettlebell': return 4;
+    case 'leverage machine': return lower ? 5 : 2.5;
+    case 'sled machine': return 10;
+    default: return 2.5;   // cable, weighted, personalizados
+  }
+}
+// passo aprendido: menor SUBIDA entre sessões consecutivas da MESMA faixa (se for plausível para o equipamento)
+function incrementFor(ex, top, comp){
+  const base = baseIncrement(ex, top);
+  const tops = comp.slice(-12).map(h => topLoad(h)).filter(x => x > 0);
+  let d = Infinity; for(let i = 1; i < tops.length; i++){ const diff = Math.round((tops[i]-tops[i-1]) * 4) / 4; if(diff > 0 && diff < d) d = diff; }
+  return (isFinite(d) && d >= base/2 && d <= base*4) ? d : base;
+}
+function progress(hist, ex, item, refDate){
+  const lastAny = hist[hist.length-1] || null;
+  let lo, hi, source;
+  if(item && item.repMin >= 1 && item.repMax >= item.repMin){ lo = item.repMin; hi = item.repMax; source = 'template'; }
+  else if(lastAny && hist.slice(-6).some(h => h.target)){
+    const cnt = {}; let bestK = null;
+    hist.slice(-6).forEach(h => { if(!h.target) return; const k = h.target.lo + '-' + h.target.hi; cnt[k] = (cnt[k] || 0) + 1; if(!bestK || cnt[k] >= cnt[bestK]) bestK = k; });
+    [lo, hi] = bestK.split('-').map(Number); source = 'history'; }
+  else if(lastAny){ const ts = topSet(lastAny); [lo, hi] = inferRange(ts ? ts.reps : 10); source = 'history'; }
+  else { lo = 8; hi = 12; source = 'default'; }
+  const compatible = h => {
+    if(h.target) return h.target.lo <= hi && h.target.hi >= lo;
+    const top = topLoad(h), m = median(h.log.filter(s => s.load === top).map(s => s.reps));
+    return m >= lo - 2 && m <= hi + 2;
+  };
+  const C = hist.filter(h => daysBetween(h.date, refDate) <= LOOKBACK_DAYS && compatible(h));
+  const last = C[C.length-1] || null, prev = C[C.length-2] || null;
+  const n = (item && item.sets) || (last ? last.log.length : lastAny ? lastAny.log.length : 3);
+  const repsMode = (ex && ex.equipment === 'assisted') ||
+    (lastAny ? topLoad(lastAny) === 0 : !!(ex && REPS_ONLY.has(ex.equipment) && !(item && item.load > 0)));
+  const base = { lo, hi, sets:n, source };
+  if(!lastAny) return { ...base, kind:'first', load: item && item.load > 0 ? item.load : null, reps: Array(n).fill(lo), inc: baseIncrement(ex, item ? item.load || 0 : 0) };
+  const inc = incrementFor(ex, topLoad(last || lastAny), C);
+  const gap = daysBetween(lastAny.date, refDate);
+  if(repsMode){
+    const ref = last || lastAny, mr = Math.min(...ref.log.map(s => s.reps));
+    const reps = Array.from({ length:n }, (_, i) => (ref.log[i] ? ref.log[i].reps : mr) + 1);
+    const allTop = ref.log.length >= n && ref.log.every(s => s.reps >= hi);
+    return { ...base, kind: allTop ? 'reps_top' : 'reps', load: topLoad(ref), reps, inc, gap, assisted: !!(ex && ex.equipment === 'assisted') };
+  }
+  const down = x => r2(x - Math.max(inc, Math.round(x * 0.10 / inc) * inc));   // ≈ −10%, ao menos 1 passo
+  if(!last){   // nada compatível: estima pela melhor série recente (de preferência dentro da janela)
+    const recent = hist.filter(h => daysBetween(h.date, refDate) <= LOOKBACK_DAYS);
+    const e1 = Math.max(0, ...(recent.length ? recent : hist).slice(-3).flatMap(h => h.log.map(s => e1rm(s.load, s.reps + (s.rir ?? 0)))));
+    const raw = e1 / (1 + (lo + TARGET_RIR) / 30), anchor = topLoad(lastAny);
+    let load = Math.max(0, r2(anchor + Math.floor((raw - anchor) / inc) * inc)), kind = 'estimate';
+    if(gap > GAP_DAYS){ load = Math.max(0, down(Math.min(load, anchor || load))); kind = 'gap'; }
+    return { ...base, kind, load, reps: Array(n).fill(lo), inc, gap };
+  }
+  const top = topLoad(last), W = last.log.filter(s => s.load === top), k = W.length, minR = Math.min(...W.map(s => s.reps));
+  const rirKnown = W.every(s => s.rir != null), minRir = rirKnown ? Math.min(...W.map(s => s.rir)) : null;
+  let load, kind;
+  if(k >= n && minR >= hi){
+    const two = (rirKnown && minRir >= 3) || minR >= hi + 3;
+    load = top + (two ? 2 : 1) * inc; kind = two ? (rirKnown && minRir >= 3 ? 'up_easy' : 'up_big') : 'up';
+  } else if(minR < lo){
+    const severe = minR <= lo - 3;
+    const pw = prev ? prev.log.filter(s => s.load === top) : [];
+    const prevMiss = !!(prev && topLoad(prev) === top && pw.length && Math.min(...pw.map(s => s.reps)) < lo);
+    if(severe || prevMiss){ load = down(top); kind = 'drop'; } else { load = top; kind = 'repeat_miss'; }
+  } else if(k < n){ load = top; kind = 'complete_sets'; }
+  else if(rirKnown && minRir >= 3){ load = top + inc; kind = 'up_easy'; }
+  else { load = top; kind = 'same'; }
+  if(gap > GAP_DAYS && load > down(top)){ load = down(top); kind = 'gap'; }
+  load = Math.max(0, r2(load));
+  let reps;
+  if(kind === 'same' || kind === 'complete_sets') reps = Array.from({ length:n }, (_, i) => clamp((last.log[i] && last.log[i].load === top ? last.log[i].reps : minR) + 1, lo, hi));
+  else if(kind === 'repeat_miss') reps = Array(n).fill(lo);
+  else { const r = clamp(Math.floor(30 * (bestE1(last) / Math.max(load, 0.01) - 1)), lo, hi); reps = Array(n).fill(r); }
+  return { ...base, kind, load, reps, inc, top, minR, minRir, gap, lastLog: last.log.map(s => ({ load:s.load, reps:s.reps })) };
+}
+function suggestFor(exId, { item=null, beforeDate=null, exceptSessionId=null }={}){
+  const ref = beforeDate || todayISO();
+  const hist = historyFor(exId).filter(h => h.sessionId !== exceptSessionId && h.date <= ref && h.log && h.log.length);
+  return progress(hist, exById(exId), item, ref);
+}
+const SG_ARROW = { up:'↑', up_easy:'↑', up_big:'↑', same:'=', complete_sets:'=', repeat_miss:'=', reps:'=', reps_top:'↑', drop:'↓', gap:'↓', first:'✦', estimate:'✦' };
+function suggestionLabel(sg){
+  const range = sg.lo === sg.hi ? `${sg.lo}` : `${sg.lo}–${sg.hi}`;
+  if(sg.kind === 'reps' || sg.kind === 'reps_top') return `${SG_ARROW[sg.kind]} ${sg.load > 0 ? fmtKg(sg.load) + ' × ' : ''}${sg.reps.join('/')}`;
+  return `${SG_ARROW[sg.kind]} ${sg.load != null ? fmtKg(sg.load) + ' × ' : ''}${range}${sg.load == null ? ' reps' : ''}`;
+}
+function suggestionWhy(sg){
+  const kg = sg.load != null ? fmtKg(sg.load) : '';
+  switch(sg.kind){
+    case 'first':         return t('why_first', { r: sg.lo === sg.hi ? sg.lo : `${sg.lo}–${sg.hi}` });
+    case 'estimate':      return t('why_estimate');
+    case 'up':            return tn('why_up', sg.sets, { hi: sg.hi, inc: fmtKg(r2(sg.load - sg.top)) });
+    case 'up_big':        return t('why_up_big', { inc: fmtKg(r2(sg.load - sg.top)) });
+    case 'up_easy':       return t('why_up_easy', { rir: sg.minRir, inc: fmtKg(r2(sg.load - sg.top)) });
+    case 'same':          return t('why_same', { last: sg.lastLog.map(s => s.reps).join('/') });
+    case 'complete_sets': return t('why_complete', { n: sg.sets, kg: fmtKg(sg.top) });
+    case 'repeat_miss':   return t('why_repeat_miss', { lo: sg.lo, kg });
+    case 'drop':          return t('why_drop', { kg });
+    case 'gap':           return t('why_gap', { d: sg.gap });
+    case 'reps':          return t('why_reps', { r: sg.reps.join('/') });
+    case 'reps_top':      return t(sg.assisted ? 'why_assist_top' : 'why_reps_top');
+  }
+  return '';
 }
 
 /* ---------------- 4) MAPA CORPORAL (SVG) ----------------
@@ -965,6 +1222,7 @@ function viewMapa(){
         ${[7,30,90].map(d=>`<button class="${ui.range===d?'on':''}" data-action="range" data-days="${d}">${t('days',{n:d})}</button>`).join('')}
       </div>
     </div>
+    ${draftBanner()}
     ${S.sessions.length===0 ? onboardingCard() : ''}
     <div class="row" style="margin:-2px 0 12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px" role="tablist" aria-label="${t('band_aria')}">
       <span class="mini" style="white-space:nowrap">${t('band_label')}</span>
@@ -1010,18 +1268,19 @@ function musclePanel(m, v){
 }
 function exRow(e, isPrimary=true, band='all', showBands=false){
   const hist = historyFor(e.id).filter(x => inBand(x, band));
-  const last = hist[hist.length-1] || null, best = hist.reduce((a,x)=>Math.max(a,+x.load||0),0);
+  const last = hist[hist.length-1] || null, best = hist.reduce((a,x)=>Math.max(a, topLoad(x, band)),0), lastTop = last ? topLoad(last, band) : 0;
   const chips = showBands ? bandChips(e.id, band) : '';
   return `<div class="ex-row clickable" data-action="open-exercise" data-id="${e.id}">
     <div style="flex:1;min-width:0"><div class="name">${esc(exName(e))}</div>
-      <div class="meta">${isPrimary?t('primary'):t('secondary')}${last ? t('last_on',{d:fmtDate(last.date), sr:`${last.sets}×${last.reps}`}) : (band==='all' ? t('no_records') : t('no_records_band',{b:bandById(band).short}))}</div>
+      <div class="meta">${isPrimary?t('primary'):t('secondary')}${last ? t('last_on',{d:fmtDate(last.date), sr:fmtSets(setsIn(last, band))}) : (band==='all' ? t('no_records') : t('no_records_band',{b:bandById(band).short}))}</div>
       ${chips?`<div class="row" style="gap:4px;margin-top:5px">${chips}</div>`:''}</div>
-    ${last?`<div style="text-align:right"><div class="load">${fmtKg(last.load)}</div>${best>last.load?`<div class="meta">${t('record_x',{x:fmtKg(best)})}</div>`:(best?`<span class="tag pr">${t('at_record')}</span>`:'')}</div>`:''}
+    ${last?`<div style="text-align:right"><div class="load">${fmtKg(lastTop)}</div>${best>lastTop?`<div class="meta">${t('record_x',{x:fmtKg(best)})}</div>`:(best?`<span class="tag pr">${t('at_record')}</span>`:'')}</div>`:''}
   </div>`;
 }
 
 function viewTreinos(){
   $view().innerHTML = `
+    ${draftBanner()}
     <div class="section-title"><h2>${t('saved_workouts')}</h2><button class="btn primary" data-action="new-workout">${t('new_workout_btn')}</button></div>
     ${S.workouts.length===0 ? `<div class="card empty"><h3>${t('no_workouts')}</h3>${t('no_workouts_body')}<div style="margin-top:12px"><button class="btn primary" data-action="new-workout">${t('create_workout_btn')}</button></div></div>` : ''}
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
@@ -1031,7 +1290,8 @@ function viewTreinos(){
         return `<div class="card wk">
           <div class="wk-head"><h3 style="flex:1">${esc(wkName(w))}</h3><button class="btn sm ghost" data-action="edit-workout" data-id="${w.id}">${t('edit')}</button></div>
           <div class="row">${muscles.slice(0,5).map(m=>`<span class="tag">${mName(m)}</span>`).join('')}</div>
-          <div class="wk-items">${w.items.map(i => { const ex = exById(i.exerciseId); return ex ? `<div><span>${esc(exName(ex))}</span><b>${i.sets}×${i.reps} · ${fmtKg(i.load)}</b></div>` : ''; }).join('')}</div>
+          <div class="wk-items">${w.items.map(i => { const ex = exById(i.exerciseId); if(!ex) return ''; const sg = suggestFor(i.exerciseId, { item:i });
+            return `<div title="${esc(suggestionWhy(sg))}"><span>${esc(exName(ex))}</span><b>${i.sets}×${i.repMin}–${i.repMax} · <span style="color:${/[↑]/.test(SG_ARROW[sg.kind])?'var(--good)':/[↓]/.test(SG_ARROW[sg.kind])?'var(--danger)':'inherit'}">${SG_ARROW[sg.kind]}</span> ${sg.load != null && sg.load > 0 ? fmtKg(sg.load) : (sg.kind === 'reps' || sg.kind === 'reps_top' ? sg.reps.join('/') + ' reps' : (i.load ? fmtKg(i.load) : '—'))}</b></div>`; }).join('')}</div>
           <div class="row" style="margin-top:4px"><span class="faint" style="font-size:12.5px">${last?t('last_done',{d:fmtDate(last.date)}):t('never_done')}</span><span class="spacer"></span>
             <button class="btn primary sm" data-action="start-session" data-id="${w.id}">${t('log_workout')}</button></div>
         </div>`; }).join('')}
@@ -1047,17 +1307,17 @@ function viewHistorico(){
     ${used.length ? `<div class="card" style="margin-bottom:12px"><div class="mini" style="margin-bottom:8px">${t('by_exercise')}</div>
       <div class="grid">${used.sort((a,b)=>exName(a).localeCompare(exName(b), L())).map(e => {
         const h = historyFor(e.id), first = h[0], last = h[h.length-1];
-        const delta = first && first.load ? Math.round((last.load-first.load)/first.load*100) : 0;
+        const f0 = topLoad(first), l0 = topLoad(last), delta = f0 ? Math.round((l0-f0)/f0*100) : 0;
         return `<div class="ex-row clickable" data-action="open-exercise" data-id="${e.id}"><div style="flex:1"><div class="name">${esc(exName(e))}</div>
           <div class="meta">${t('logs_since',{n:h.length, d:fmtDate(first.date)})}</div></div>
-          ${sparkline(h.map(x=>+x.load))}
-          <div style="text-align:right;min-width:86px"><div class="load">${fmtKg(last.load)}</div><div class="meta" style="color:${delta>0?'var(--good)':'var(--ink-3)'}">${delta>0?'+':''}${delta}%</div></div></div>`; }).join('')}</div></div>` : ''}
+          ${sparkline(h.map(x=>topLoad(x)))}
+          <div style="text-align:right;min-width:86px"><div class="load">${fmtKg(l0)}</div><div class="meta" style="color:${delta>0?'var(--good)':'var(--ink-3)'}">${delta>0?'+':''}${delta}%</div></div></div>`; }).join('')}</div></div>` : ''}
     <div class="mini" style="margin:4px 0 8px">${t('sessions')}</div>
     ${sessions.length===0 ? `<div class="card empty"><h3>${t('no_sessions')}</h3>${t('no_sessions_body')}</div>` : ''}
     <div class="grid">${sessions.map(s => `<div class="card">
       <div class="ss-head"><div><b>${esc(s.workoutId && wkById(s.workoutId) ? wkName(wkById(s.workoutId)) : t('one_off'))}</b><div class="faint" style="font-size:12.5px">${fmtDateLong(s.date)}</div></div>
         <button class="btn sm ghost" data-action="repeat-session" data-id="${s.id}">↻ ${t('repeat')}</button><button class="btn sm ghost" data-action="edit-session" data-id="${s.id}">${t('edit')}</button></div>
-      <div class="wk-items" style="margin-top:8px">${s.entries.map(e=>{const ex=exById(e.exerciseId);return ex?`<div><span>${esc(exName(ex))}</span><b>${e.sets}×${e.reps} · ${fmtKg(e.load)}</b></div>`:''}).join('')}</div>
+      <div class="wk-items" style="margin-top:8px">${s.entries.map(e=>{const ex=exById(e.exerciseId);return ex?`<div><span>${esc(exName(ex))}</span><b>${fmtSets(e.log)}</b></div>`:''}).join('')}</div>
     </div>`).join('')}</div>
     ${allSessions.length > sessions.length ? `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-action="show-all">${t('see_all_sessions',{n:allSessions.length})}</button></div>` : ''}`;
 }
@@ -1100,14 +1360,15 @@ function viewExercicios(){
 
 /* ---------------- 6) MODAIS ---------------- */
 const layer = () => document.getElementById('layer');
-let modalRerender = null;   // permite redesenhar o modal aberto ao trocar de idioma
+let modalRerender = null;
+let modalCloseGuard = null;   // devolve false para impedir fechar (treino em andamento)   // permite redesenhar o modal aberto ao trocar de idioma
 function openModal(html, onMount){
   layer().innerHTML = `<div class="scrim" data-action="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   document.body.style.overflow = 'hidden';
-  modalRerender = null;
+  modalRerender = null; modalCloseGuard = null;
   onMount && onMount(layer().querySelector('.modal'));
 }
-function closeModal(){ layer().innerHTML = ''; document.body.style.overflow = ''; modalRerender = null; releaseWakeLock(); }
+function closeModal(){ layer().innerHTML = ''; document.body.style.overflow = ''; modalRerender = null; modalCloseGuard = null; releaseWakeLock(); }
 const closeBtn = () => `<button class="btn icon ghost" data-action="close" aria-label="${t('close')}">✕</button>`;
 /* Mantém a tela ligada enquanto você registra o treino (Screen Wake Lock API) */
 let wakeLock = null;
@@ -1141,18 +1402,22 @@ function openWorkoutEditor(id){
       <div class="grid" id="wkItems">${draft.items.map((it,i) => `<div class="set-row" data-i="${i}">
         <div class="row" style="flex-wrap:nowrap"><b style="flex:1;min-width:0">${esc(exName(exById(it.exerciseId)))}</b><button class="btn sm ghost" data-swap="${i}">${t('swap')}</button>
           <button class="btn icon sm ghost" data-move="-1" data-i="${i}" aria-label="${t('move_up')}">↑</button><button class="btn icon sm ghost" data-move="1" data-i="${i}" aria-label="${t('move_down')}">↓</button><button class="btn icon sm danger" data-remove="${i}" aria-label="${t('remove')}">✕</button></div>
-        <div class="set-inputs"><label class="f">${t('load_kg')}${stepper('load_'+i, it.load, 2.5)}</label><label class="f">${t('sets_l')}<input type="number" min="1" data-f="sets" value="${it.sets}"></label><label class="f">${t('reps_l')}<input type="number" min="1" data-f="reps" value="${it.reps}"></label></div>
+        <div class="set-inputs" style="grid-template-columns:1.5fr .9fr .9fr .9fr"><label class="f">${t('start_load')}${stepper('load_'+i, it.load, 2.5)}</label><label class="f">${t('sets_l')}<input type="number" inputmode="numeric" min="1" max="12" data-f="sets" value="${it.sets}"></label><label class="f">${t('rep_min')}<input type="number" inputmode="numeric" min="1" data-f="repMin" value="${it.repMin}"></label><label class="f">${t('rep_max')}<input type="number" inputmode="numeric" min="1" data-f="repMax" value="${it.repMax}"></label></div>
       </div>`).join('') || `<p class="faint" style="margin:0">${t('add_first_ex')}</p>`}</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="addExBtn">${t('add_exercise_btn')}</button></div>
       <div class="modal-foot">${existing?`<button class="btn danger" id="delWk">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveWk">${t('save_workout')}</button></div>`;
     pull = () => {
       draft.name = m.querySelector('#wkName').value.trim();
       m.querySelectorAll('#wkItems .set-row').forEach(row => { const it = draft.items[+row.dataset.i];
-        it.load = +row.querySelector(`[name=load_${row.dataset.i}]`).value || 0;
-        it.sets = +row.querySelector('[data-f=sets]').value || 1; it.reps = +row.querySelector('[data-f=reps]').value || 1; });
+        it.load = Math.max(0, num(row.querySelector(`[name=load_${row.dataset.i}]`).value) || 0);
+        it.sets = clamp(Math.round(num(row.querySelector('[data-f=sets]').value) || 3), 1, 12);
+        let lo = clamp(Math.round(num(row.querySelector('[data-f=repMin]').value) || 8), 1, 50), hi = clamp(Math.round(num(row.querySelector('[data-f=repMax]').value) || lo), 1, 50);
+        if(hi < lo) [lo, hi] = [hi, lo];
+        it.repMin = lo; it.repMax = hi; it.reps = lo; });
     };
     m.querySelector('#addExBtn').onclick = () => { pull(); openPicker({ context:'workout_editor', onPick: exId => { const last = lastEntry(exId);
-      draft.items.push({ exerciseId:exId, sets: last?.sets||3, reps: last?.reps||10, load: last?.load||0 }); render(m); } }); };
+      const [lo, hi] = last && last.target ? [last.target.lo, last.target.hi] : inferRange(last && topSet(last) ? topSet(last).reps : 10);
+      draft.items.push({ exerciseId:exId, sets: last ? clamp(last.log.length, 1, 12) : 3, repMin:lo, repMax:hi, reps:lo, load: last ? topLoad(last) : 0 }); render(m); } }); };
     m.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => { pull(); const i = +b.dataset.swap;
       openPicker({ context:'workout_editor_swap', title:t('picker_swap'), onPick: exId => { draft.items[i].exerciseId = exId; render(m); } }); });
     m.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { pull(); draft.items.splice(+b.dataset.remove,1); render(m); });
@@ -1161,8 +1426,8 @@ function openWorkoutEditor(id){
       if(!draft.name){ m.querySelector('#wkName').focus(); toast(t('name_workout')); return; }
       if(!draft.items.length){ toast(t('add_one_ex')); return; }
       if(existing && existing.nameKey && draft.name !== t(existing.nameKey)){ delete existing.nameKey; delete draft.nameKey; }   // renomeado: vira nome do usuário
-      if(existing){ Object.assign(existing, draft); track('workout_updated', { workout_id:draft.id, exercise_count:draft.items.length }); }
-      else { draft.createdAt = Date.now(); S.workouts.push(draft); track('workout_created', { workout_id:draft.id, exercise_count:draft.items.length, muscle_groups:[...new Set(draft.items.flatMap(i=>exById(i.exerciseId)?.primary||[]))] }); }
+      if(existing){ Object.assign(existing, draft); track('workout_updated', { workout_id:draft.id, exercise_count:draft.items.length, has_rep_ranges:true }); }
+      else { draft.createdAt = Date.now(); S.workouts.push(draft); track('workout_created', { workout_id:draft.id, exercise_count:draft.items.length, has_rep_ranges:true, muscle_groups:[...new Set(draft.items.flatMap(i=>exById(i.exerciseId)?.primary||[]))] }); }
       save(); syncPersonProps(); closeModal(); toast(t('workout_saved')); route(); autoBackupAfterChange(); };
     if(existing) m.querySelector('#delWk').onclick = () => confirmBox(t('confirm_del_wk',{n:esc(wkName(existing))}), t('del'), () => {
       S.workouts = S.workouts.filter(w=>w.id!==existing.id); save(); syncPersonProps(); track('workout_deleted', { workout_id:existing.id }); route(); });
@@ -1172,102 +1437,276 @@ function openWorkoutEditor(id){
   track('workout_editor_opened', { mode: existing ? 'edit' : 'create' });
 }
 
-/* ---- registrar / editar sessão ---- */
-function openSession({ workoutId=null, sessionId=null, exerciseId=null, repeatFrom=null, date=null, source='workout' }={}){
-  const existing = sessionId ? S.sessions.find(s=>s.id===sessionId) : null;
-  const src = repeatFrom ? S.sessions.find(s=>s.id===repeatFrom) : null;
-  if(src && !workoutId && src.workoutId && wkById(src.workoutId)) workoutId = src.workoutId;
-  const wk = workoutId ? wkById(workoutId) : null;
-  let draft;
-  if(existing) draft = JSON.parse(JSON.stringify(existing));
-  else if(src){   // repetir: copia exercícios, séries, reps e cargas da sessão escolhida para hoje
-    draft = { id:uid('ss'), date: date || todayISO(), workoutId: wk ? wk.id : null, startedAt:Date.now(), repeatedFrom: src.id,
-      entries: src.entries.filter(e => exById(e.exerciseId)).map(e => ({ exerciseId:e.exerciseId, load:e.load, sets:e.sets, reps:e.reps })) };
-    track('session_repeated', { from_session_id: src.id, days_since: Math.round((Date.parse(todayISO()) - Date.parse(src.date)) / 864e5), exercise_count: draft.entries.length, workout_id: draft.workoutId });
-    track('session_started', { source:'repeat', workout_id: draft.workoutId, planned_exercise_count: draft.entries.length });
-    source = 'repeat';
+/* ---- registrar / editar sessão (v3: série a série, RIR, sugestão de carga) ----
+   Linha de série no rascunho: { load:'' | número digitado, reps:'' | número, rir:null|0..5, done:bool, pl:{load, reps} }
+   pl = placeholder (sugestão/cópia). Vazio vale o placeholder ao marcar ✓ ou salvar. */
+const DRAFT_KEY = 'liftmap:draft';
+function readDraft(){ try{ const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.draft && Array.isArray(d.draft.entries) ? d : null; }catch(e){ return null; } }
+function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+const rowEff = r => ({ load: r.load !== '' && r.load != null ? (num(r.load) ?? 0) : (r.pl.load ?? 0), reps: r.reps !== '' && r.reps != null ? (num(r.reps) ?? 0) : (r.pl.reps ?? 0) });
+const draftSetsDone = d => d.entries.reduce((a, e) => a + e.rows.filter(r => r.done).length, 0);
+function draftEntry(exId, { item=null, date, sid, rowsFrom=null }={}){
+  const sg = suggestFor(exId, { item, beforeDate: date, exceptSessionId: sid });
+  const rows = rowsFrom
+    ? rowsFrom.map(s => ({ load:'', reps:'', rir:null, done:false, pl:{ load:s.load, reps:s.reps } }))
+    : Array.from({ length: sg.sets }, (_, i) => ({ load:'', reps:'', rir:null, done:false, pl:{ load: sg.load, reps: sg.reps[i] ?? sg.lo } }));
+  return { exerciseId:exId, rows, sg, target:{ lo:sg.lo, hi:sg.hi }, fromRepeat: !!rowsFrom };
+}
+function draftBanner(){
+  const d = readDraft(); if(!d) return '';
+  const w = d.draft.workoutId && wkById(d.draft.workoutId) ? wkName(wkById(d.draft.workoutId)) : t('one_off');
+  return `<div class="card" style="margin-bottom:12px;border-color:var(--good);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:20px">⏱️</span><b style="flex:1;min-width:200px">${esc(tn('draft_banner', draftSetsDone(d.draft), { w }))}</b>
+    <button class="btn sm ghost" data-action="draft-discard">${t('draft_discard')}</button><button class="btn sm primary" data-action="draft-resume">${t('draft_resume')}</button></div>`;
+}
+function openSession(opts={}){
+  const p = (!opts.resume && !opts.sessionId) ? readDraft() : null;
+  if(p && draftSetsDone(p.draft) + p.draft.entries.reduce((a, e) => a + e.rows.filter(r => r.load !== '' || r.reps !== '').length, 0) > 0){
+    const w = p.draft.workoutId && wkById(p.draft.workoutId) ? wkName(wkById(p.draft.workoutId)) : t('one_off');
+    openModal(`<div class="modal-head"><h2 style="flex:1">⏱️ ${t('draft_resume')}</h2>${closeBtn()}</div><p class="muted">${esc(t('draft_conflict', { w, n: draftSetsDone(p.draft) }))}</p>
+      <div class="modal-foot"><button class="btn danger" id="dcNew">${t('draft_start_new')}</button><button class="btn primary" id="dcRes">${t('draft_resume')}</button></div>`, mm => {
+      mm.querySelector('#dcRes').onclick = () => { closeModal(); openSessionInner({ resume:p }); };
+      mm.querySelector('#dcNew').onclick = () => { track('session_draft_discarded', { sets_done: draftSetsDone(p.draft), reason:'replaced' }); clearDraft(); closeModal(); openSessionInner(opts); };
+    });
+    return;
   }
-  else {
+  return openSessionInner(opts);
+}
+function openSessionInner({ workoutId=null, sessionId=null, exerciseId=null, repeatFrom=null, date=null, source='workout', resume=null }={}){
+  const existing = sessionId ? S.sessions.find(s => s.id === sessionId) : null;
+  const src = repeatFrom ? S.sessions.find(s => s.id === repeatFrom) : null;
+  if(src && !workoutId && src.workoutId && wkById(src.workoutId)) workoutId = src.workoutId;
+  if(resume){ workoutId = resume.draft.workoutId; source = resume.ctx.source || source; }
+  const wk = workoutId ? wkById(workoutId) : null;
+  let draft, draftRestored = false;
+  if(resume){
+    draft = resume.draft; draftRestored = true;
+    track('session_draft_restored', { age_min: Math.round((Date.now() - (resume.savedAt || Date.now())) / 60000), sets_done: draftSetsDone(draft), exercise_count: draft.entries.length });
+  } else if(existing){
+    draft = { id:existing.id, date:existing.date, workoutId:existing.workoutId, entries: existing.entries.map(e => ({ exerciseId:e.exerciseId, target:e.target || null, sg:null,
+      rows: e.log.map(s => ({ load:s.load, reps:s.reps, rir: s.rir ?? null, done:true, pl:{ load:s.load, reps:s.reps } })) })) };
+  } else if(src){   // repetir: cópia da sessão vira placeholder; a sugestão fica disponível no chip "Usar"
+    const d0 = date || todayISO();
+    draft = { id:uid('ss'), date:d0, workoutId: wk ? wk.id : null, startedAt:Date.now(), repeatedFrom: src.id,
+      entries: src.entries.filter(e => exById(e.exerciseId)).map(e => draftEntry(e.exerciseId, { item: wk ? wk.items.find(i => i.exerciseId === e.exerciseId) : null, date:d0, rowsFrom:e.log })) };
+    track('session_repeated', { from_session_id: src.id, days_since: daysBetween(src.date, todayISO()), exercise_count: draft.entries.length, workout_id: draft.workoutId });
+    source = 'repeat';
+    track('session_started', { source, workout_id: draft.workoutId, planned_exercise_count: draft.entries.length });
+  } else {
+    const d0 = date || todayISO();
     const items = wk ? wk.items : (exerciseId ? [{ exerciseId }] : []);
-    draft = { id:uid('ss'), date: date || todayISO(), workoutId:wk?wk.id:null, startedAt:Date.now(),
-      entries: items.map(it => { const last = lastEntry(it.exerciseId);
-        return { exerciseId:it.exerciseId, load: it.load ?? last?.load ?? 0, sets: it.sets ?? last?.sets ?? 3, reps: it.reps ?? last?.reps ?? 10 }; }) };
+    draft = { id:uid('ss'), date:d0, workoutId: wk ? wk.id : null, startedAt:Date.now(),
+      entries: items.filter(it => exById(it.exerciseId)).map(it => draftEntry(it.exerciseId, { item: wk ? it : null, date:d0 })) };
     track('session_started', { source, workout_id: draft.workoutId, planned_exercise_count: draft.entries.length });
   }
-  let pull = () => {};
-  const render = (m) => {
-    const title = existing ? t('edit_session') : src ? t('repeat_title', { n: wk ? wkName(wk) : t('one_off') }) : (wk ? wkName(wk) : t('one_off'));
-    m.innerHTML = `<div class="modal-head"><h2>${esc(title)}</h2>${closeBtn()}</div>
-      ${src && !existing ? `<p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${t('repeat_note', { d: fmtDateLong(src.date) })}</p>` : ''}
+  const editMode = !!existing;
+  const ctx = { workoutId: draft.workoutId, source, repeatFrom };
+  let openRir = null, panel = null, saveTimer = null, m = null;
+  const isDirty = () => !editMode && draft.entries.some(e => e.rows.some(r => r.done || r.load !== '' || r.reps !== '' || r.rir != null));
+  const persist = () => { if(editMode) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => {
+    try{ if(!isDirty()){ const p = readDraft(); if(p && p.draft.id === draft.id) clearDraft(); return; }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, ctx, savedAt: Date.now() })); }catch(e){} }, 400); };
+  const stepOf = e => (e.sg && e.sg.inc) || 2.5;
+  const rowHTML = (e, i, r, j) => {
+    const plLoad = r.pl.load == null ? '' : plNum(r.pl.load), plReps = r.pl.reps == null ? '' : r.pl.reps;
+    return `<div class="sx-row ${editMode ? 'nodone' : ''} ${r.done ? 'done' : ''}" data-e="${i}" data-j="${j}">
+      <span class="sx-n">${j+1}</span>
+      <div class="sx-step"><button type="button" data-sx-step="load" data-d="-1" aria-label="−">−</button><input type="text" data-sx="load" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${r.load === '' ? '' : esc(r.load)}" placeholder="${plLoad}" aria-label="${t('sx_kg')} ${j+1}"><button type="button" data-sx-step="load" data-d="1" aria-label="+">+</button></div>
+      <div class="sx-step"><button type="button" data-sx-step="reps" data-d="-1" aria-label="−">−</button><input type="text" data-sx="reps" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" value="${r.reps === '' ? '' : esc(r.reps)}" placeholder="${plReps}" aria-label="${t('sx_reps')} ${j+1}"><button type="button" data-sx-step="reps" data-d="1" aria-label="+">+</button></div>
+      <button type="button" class="sx-rir ${r.rir != null ? 'set' : ''}" data-sx-rir title="${t('rir_help')}" aria-label="RIR">${r.rir == null ? '–' : (r.rir >= 5 ? '5+' : r.rir)}</button>
+      ${editMode ? '' : `<button type="button" class="sx-done ${r.done ? 'on' : ''}" data-sx-done aria-pressed="${r.done}" aria-label="${t('sx_done')}">✓</button>`}
+    </div>
+    ${openRir === `${i}:${j}` ? `<div class="sx-rirstrip" data-e="${i}" data-j="${j}">${[0,1,2,3,4,5].map(v => `<button type="button" data-rir-v="${v}" class="${r.rir === v ? 'on' : ''}">${v === 5 ? '5+' : v}</button>`).join('')}<button type="button" data-rir-v="">–</button><span class="faint" style="font-size:12px">${t('rir_help')}</span></div>` : ''}`;
+  };
+  const entryHTML = (e, i) => {
+    const ex = exById(e.exerciseId);
+    const lastEnt = historyFor(e.exerciseId).filter(h => h.sessionId !== draft.id && h.date <= draft.date).pop();
+    return `<div class="sx-ex" id="sx-ex-${i}" data-e="${i}">
+      <div class="sx-head"><b style="flex:1;min-width:0">${esc(exName(ex))}</b><button type="button" class="btn icon sm danger" data-sx-remove-ex="${i}" aria-label="${t('remove')}">✕</button></div>
+      ${lastEnt && !editMode ? `<div class="sx-last">${t('last_sets', { s: fmtSets(lastEnt.log), d: fmtDate(lastEnt.date) })}</div>` : ''}
+      ${e.sg && !editMode ? `<div class="row" style="gap:8px;margin:2px 0 6px;flex-wrap:nowrap"><button type="button" class="sx-chip" data-sx-apply="${i}">${esc(suggestionLabel(e.sg))}${e.fromRepeat ? ` · ${t('sugg_use')}` : ''}</button><span class="sx-why">${esc(suggestionWhy(e.sg))}</span></div>` : ''}
+      <div class="sx-row sx-hdr ${editMode ? 'nodone' : ''}"><span>#</span><span style="text-align:center">${t('sx_kg')}</span><span style="text-align:center">${t('sx_reps')}</span><span style="text-align:center">${t('sx_rir')}</span>${editMode ? '' : '<span style="text-align:center">✓</span>'}</div>
+      ${e.rows.map((r, j) => rowHTML(e, i, r, j)).join('')}
+      <div class="sx-foot"><button type="button" class="btn sm" data-sx-add="${i}">${t('add_set')}</button><button type="button" class="btn sm ghost" data-sx-del="${i}">${t('remove_set')}</button><span class="spacer"></span><span class="faint" style="font-size:12.5px" data-hint="${i}"></span></div>
+    </div>`;
+  };
+  // dica ao vivo: faixa e recorde da melhor série; marca a série que bate o recorde da própria faixa
+  const updateStatus = (i) => {
+    const e = draft.entries[i], block = m && m.querySelector(`#sx-ex-${i}`); if(!e || !block) return;
+    const bb = bestByBand(e.exerciseId, draft.id);
+    const eff = e.rows.map(rowEff); let best = null, anyPR = false;
+    eff.forEach((s, j) => { if(!(s.reps > 0)) return; if(!best || s.load > best.load || (s.load === best.load && s.reps > best.reps)) best = s;
+      const prev = bb[bandOf(s.reps).id], isPR = !!(prev && prev.load > 0 && s.load > prev.load) && exById(e.exerciseId)?.equipment !== 'assisted';
+      if(isPR) anyPR = true;
+      const row = block.querySelector(`.sx-row[data-j="${j}"]`); if(row) row.classList.toggle('pr', isPR); });
+    const hint = block.querySelector(`[data-hint="${i}"]`);
+    if(hint){ if(!best) hint.innerHTML = ''; else { const b = bandOf(best.reps), prev = bb[b.id];
+      hint.innerHTML = (prev ? t('hint_rec', { b:b.short, kg:fmtKg(prev.load) }) : t('hint_first', { b:b.short })) + (anyPR ? ` · <span style="color:var(--good);font-weight:600">${t('new_record')}</span>` : ''); } }
+    const prog = m.querySelector('#sxProg'); if(prog){ const tot = draft.entries.reduce((a, x) => a + x.rows.length, 0); prog.textContent = editMode ? '' : t('sets_progress', { d: draftSetsDone(draft), n: tot }); }
+  };
+  const render = (mm) => {
+    m = mm; const keep = m.scrollTop;
+    const title = editMode ? t('edit_session') : src ? t('repeat_title', { n: wk ? wkName(wk) : t('one_off') }) : (wk ? wkName(wk) : t('one_off'));
+    m.innerHTML = `<div class="modal-head"><h2 style="flex:1">${esc(title)}</h2><span class="tag" id="sxProg"></span>${closeBtn()}</div>
+      ${src && !editMode ? `<p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${t('repeat_note', { d: fmtDateLong(src.date) })}</p>` : ''}
       <label class="f" style="max-width:200px">${t('date')}<input type="date" id="ssDate" value="${draft.date}"></label>
-      <div class="grid" id="ssItems" style="margin-top:14px">${draft.entries.map((e,i) => { const ex = exById(e.exerciseId); const last = lastEntry(e.exerciseId);
-        return `<div class="set-row" data-i="${i}">
-          <div class="row" style="flex-wrap:nowrap"><b style="flex:1">${esc(exName(ex))}</b><button class="btn icon sm danger" data-remove="${i}" aria-label="${t('remove')}">✕</button></div>
-          <div class="faint" style="font-size:12.5px;margin-top:-4px">${last && !existing ? t('prev_entry',{sr:`${last.sets}×${last.reps}`, kg:fmtKg(last.load)}) : ''}<span data-hint="${i}">${sessionHint(e, draft.id)}</span></div>
-          <div class="set-inputs"><label class="f">${t('load_kg')}${stepper('load_'+i, e.load, 2.5)}</label><label class="f">${t('sets_l')}<input type="number" min="1" data-f="sets" value="${e.sets}"></label><label class="f">${t('reps_l')}<input type="number" min="1" data-f="reps" value="${e.reps}"></label></div>
-        </div>`; }).join('') || `<p class="faint" style="margin:0">${t('add_done_ex')}</p>`}</div>
+      <div class="grid" id="ssItems" style="margin-top:14px">${draft.entries.map((e, i) => entryHTML(e, i)).join('') || `<p class="faint" style="margin:0">${t('add_done_ex')}</p>`}</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="addExBtn">${t('add_exercise_btn')}</button></div>
-      ${wk && !existing ? `<label class="row" style="margin-top:14px;font-size:13.5px;color:var(--ink-2);cursor:pointer"><input type="checkbox" id="updTpl" ${draft.updTpl===false?'':'checked'} style="width:auto"> ${t('update_tpl')}</label>`:''}
-      <div class="modal-foot">${existing?`<button class="btn danger" id="delSs">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveSs">${existing?t('save'):t('finish_workout')}</button></div>`;
-    m.querySelectorAll('#ssItems .set-row').forEach(row => {
-      const upd = () => { const i = +row.dataset.i, e = { ...draft.entries[i], load: +row.querySelector(`[name=load_${i}]`).value || 0, reps: +row.querySelector('[data-f=reps]').value || 1 };
-        row.querySelector('[data-hint]').innerHTML = sessionHint(e, draft.id); };
-      row.addEventListener('input', upd); row.addEventListener('click', ev => { if(ev.target.closest('[data-step]')) setTimeout(upd, 0); });
+      ${wk && !editMode ? `<label class="row" style="margin-top:14px;font-size:13.5px;color:var(--ink-2);cursor:pointer"><input type="checkbox" id="updTpl" ${draft.updTpl === false ? '' : 'checked'} style="width:auto"> ${t('update_tpl')}</label>` : ''}
+      ${panel === 'unticked' ? `<div class="card" style="margin-top:14px;border-color:var(--accent)"><b>${tn('unticked_title', draft.entries.reduce((a, e) => a + e.rows.filter(r => !r.done).length, 0))}</b><p class="muted" style="margin:4px 0 10px">${t('unticked_body')}</p>
+          <div class="row"><button class="btn ghost" data-sx-panel="cancel">${t('cancel')}</button><span class="spacer"></span><button class="btn" data-sx-finish="discard">${t('unticked_drop')}</button><button class="btn primary" data-sx-finish="save_all">${t('unticked_save')}</button></div></div>`
+      : panel === 'discard' ? `<div class="card" style="margin-top:14px;border-color:var(--danger)"><b>${t('confirm_discard_draft')}</b>
+          <div class="row" style="margin-top:10px"><button class="btn ghost" data-sx-panel="cancel">${t('cancel')}</button><span class="spacer"></span><button class="btn danger" data-sx-discard>${t('draft_discard')}</button></div></div>` : ''}
+      <div class="modal-foot">${editMode ? `<button class="btn danger" id="delSs">${t('del')}</button><span class="spacer"></span>` : ''}<button class="btn ghost" data-sx-cancel>${t('cancel')}</button><button class="btn primary" id="saveSs">${editMode ? t('save') : t('finish_workout')}</button></div>`;
+    draft.entries.forEach((_, i) => updateStatus(i));
+    m.scrollTop = keep;
+    if(editMode) m.querySelector('#delSs').onclick = () => confirmBox(t('confirm_del_ss'), t('del'), () => {
+      S.sessions = S.sessions.filter(s => s.id !== existing.id); save(); syncPersonProps(); track('session_deleted', { session_id:existing.id }); route(); });
+  };
+  const finish = (choice) => {
+    draft.date = m.querySelector('#ssDate').value || todayISO();
+    const u = m.querySelector('#updTpl'); const updTpl = !!(u && u.checked) && !!wk && !editMode;
+    const live = draft.entries.some(e => e.rows.some(r => r.done));
+    let untickedDiscarded = 0;
+    for(const e of draft.entries){ const ex = exById(e.exerciseId);
+      const needLoad = ex && LOADED_EQ.has(ex.equipment) && !(e.sg && e.sg.load === 0);
+      for(let j = 0; j < e.rows.length; j++){ const r = e.rows[j]; if(choice === 'discard' && !r.done) continue;
+        if(r.reps !== '' && num(r.reps) == null){ toast(t('bad_set', { ex: exName(ex), n: j+1 })); return; }
+        if(needLoad && rowEff(r).reps > 0 && !(rowEff(r).load > 0) && (r.done || r.load !== '' || r.reps !== '')){ toast(t('need_load', { ex: exName(ex), n: j+1 })); return; } } }
+    const entries = draft.entries.map(e => {
+      let rows = e.rows;
+      if(choice === 'discard'){ untickedDiscarded += rows.filter(r => !r.done).length; rows = rows.filter(r => r.done); }
+      const log = rows.map(r => { const v = rowEff(r); return { load: Math.max(0, r2(v.load || 0)), reps: Math.max(0, Math.round(v.reps || 0)), ...(r.rir != null ? { rir:r.rir } : {}) }; }).filter(s => s.reps > 0);
+      const out = { exerciseId:e.exerciseId, log, ...(e.target ? { target:e.target } : {}) }; syncLegacy(out);
+      return { out, sg:e.sg, rows };
+    }).filter(x => x.out.log.length);
+    if(!entries.length){ toast(t('add_one_ex')); return; }
+    if(choice) track('unticked_sets_resolved', { choice, count: draft.entries.reduce((a, e) => a + e.rows.filter(r => !r.done).length, 0) });
+    if(editMode){
+      existing.date = draft.date; existing.entries = entries.map(x => x.out); save();
+      track('session_updated', { session_id:existing.id, exercise_count:existing.entries.length, exercises: existing.entries.map(e => exercisePayload(e)) });
+      closeModal(); toast(t('session_updated')); route(); autoBackupAfterChange(); return;
+    }
+    // recordes por (exercício, faixa): melhor série da faixa vs. melhor histórico ANTES de salvar
+    const prs = [];
+    entries.forEach(({ out:e }) => {
+      const ex = exById(e.exerciseId), bb = bestByBand(e.exerciseId), allBest = bestLoad(e.exerciseId), byBand = {};
+      e.log.forEach((s, j) => { const b = bandOf(s.reps).id; if(!byBand[b] || s.load > byBand[b].s.load || (s.load === byBand[b].s.load && s.reps > byBand[b].s.reps)) byBand[b] = { s, j }; });
+      if(ex && ex.equipment === 'assisted') return;
+      for(const b in byBand){ const { s, j } = byBand[b], prev = bb[b];
+        if(prev && prev.load > 0 && s.load > prev.load) prs.push({ exerciseId:e.exerciseId, name:exName(ex), nameEn:exNameEn(ex), load:s.load, reps:s.reps, rir: s.rir ?? null, setIndex:j, previous:prev.load, band:bandById(b), allTime: s.load > allBest }); }
     });
-    pull = () => { draft.date = m.querySelector('#ssDate').value || todayISO();
-      const u = m.querySelector('#updTpl'); if(u) draft.updTpl = u.checked;
-      m.querySelectorAll('#ssItems .set-row').forEach(row => { const e = draft.entries[+row.dataset.i];
-        e.load = +row.querySelector(`[name=load_${row.dataset.i}]`).value || 0; e.sets = +row.querySelector('[data-f=sets]').value || 1; e.reps = +row.querySelector('[data-f=reps]').value || 1; }); };
-    m.querySelector('#addExBtn').onclick = () => { pull(); openPicker({ context:'session', onPick: exId => { const last = lastEntry(exId);
-      draft.entries.push({ exerciseId:exId, load:last?.load||0, sets:last?.sets||3, reps:last?.reps||10 }); render(m); } }); };
-    m.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { pull(); draft.entries.splice(+b.dataset.remove,1); render(m); });
-    m.querySelector('#saveSs').onclick = () => { pull();
-      const updTpl = draft.updTpl !== false && !!wk && !existing; delete draft.updTpl;
-      if(!draft.entries.length){ toast(t('add_one_ex')); return; }
-      if(existing){ Object.assign(existing, draft); save(); track('session_updated', { session_id:draft.id, exercise_count:draft.entries.length, exercises: draft.entries.map(e => exercisePayload(e)) }); closeModal(); toast(t('session_updated')); route(); autoBackupAfterChange(); return; }
-      // recordes por faixa: compara com o melhor histórico ANTES de salvar
-      const prs = draft.entries.map(e => { const band = bandOf(e.reps), prev = bestByBand(e.exerciseId)[band.id], ex = exById(e.exerciseId);
-        return (prev && prev.load > 0 && e.load > prev.load) ? { exerciseId:e.exerciseId, name:exName(ex), nameEn:exNameEn(ex), load:e.load, reps:e.reps, previous:prev.load, band, allTime: e.load > bestLoad(e.exerciseId) } : null; }).filter(Boolean);
-      const prIdSet = new Set(prs.map(p => p.exerciseId));
-      draft.finishedAt = Date.now(); S.sessions.push(draft);
-      if(updTpl){ wk.items.forEach(it => { const e = draft.entries.find(x=>x.exerciseId===it.exerciseId); if(e){ it.load=e.load; it.sets=e.sets; it.reps=e.reps; } }); }
-      save(); syncPersonProps();
-      const volume = draft.entries.reduce((a,e)=>a+e.load*e.sets*e.reps,0);
-      track('session_completed', { session_id:draft.id, workout_id:draft.workoutId, source, exercise_count:draft.entries.length,
-        total_sets:draft.entries.reduce((a,e)=>a+e.sets,0), total_volume_kg:Math.round(volume), pr_count:prs.length,
-        duration_min: Math.round((draft.finishedAt-draft.startedAt)/60000), template_updated: updTpl,
-        session_date: draft.date, muscle_groups: [...new Set(draft.entries.flatMap(e => exById(e.exerciseId)?.primary || []))],
-        exercises: draft.entries.map(e => exercisePayload(e, prIdSet)) });
-      // um evento por exercício: permite Trends/breakdowns por exercício sem precisar de SQL
-      draft.entries.forEach(e => track('exercise_logged', { session_id:draft.id, workout_id:draft.workoutId, source, session_date:draft.date, ...exercisePayload(e, prIdSet) }));
-      prs.forEach(p => track('personal_record_set', { exercise_id:p.exerciseId, exercise_name:p.nameEn, load_kg:p.load, reps:p.reps, previous_kg:p.previous,
-        rep_range:p.band.id, rep_range_label:p.band.short, is_all_time_best:p.allTime, improvement_pct: Math.round((p.load-p.previous)/p.previous*1000)/10 }));
-      closeModal(); route();
-      if(prs.length){ if(flags.prCelebration) celebrate(prs[0]); else toast(t('pr_toast',{b:prs[0].band.short, n:prs[0].name, kg:fmtKg(prs[0].load)})); }
-      else toast(t('workout_logged'));
-      autoBackupAfterChange();
-    };
-    if(existing) m.querySelector('#delSs').onclick = () => confirmBox(t('confirm_del_ss'), t('del'), () => {
-      S.sessions = S.sessions.filter(s=>s.id!==existing.id); save(); syncPersonProps(); track('session_deleted', { session_id:existing.id }); route(); });
+    const prIdSet = new Set(prs.map(p => p.exerciseId));
+    const session = { id:draft.id, date:draft.date, workoutId:draft.workoutId, startedAt:draft.startedAt, finishedAt:Date.now(),
+      ...(draft.repeatedFrom ? { repeatedFrom:draft.repeatedFrom } : {}), entries: entries.map(x => x.out) };
+    S.sessions.push(session);
+    if(updTpl){ wk.items.forEach(it => { const e = session.entries.find(x => x.exerciseId === it.exerciseId); if(e){ it.load = topLoad(e); it.sets = e.log.length; } }); }
+    save(); clearDraft(); syncPersonProps();
+    const sgShown = entries.filter(x => x.sg && x.sg.load != null).length;
+    const sgAccepted = entries.filter(x => x.sg && x.sg.load != null && topLoad(x.out) === x.sg.load).length;
+    track('session_completed', { session_id:session.id, workout_id:session.workoutId, source, exercise_count:session.entries.length,
+      total_sets: session.entries.reduce((a, e) => a + e.log.length, 0), total_volume_kg: Math.round(session.entries.reduce((a, e) => a + entryVolume(e), 0)), pr_count:prs.length,
+      duration_min: Math.round((session.finishedAt - session.startedAt) / 60000), template_updated: updTpl,
+      session_date: session.date, muscle_groups: [...new Set(session.entries.flatMap(e => exById(e.exerciseId)?.primary || []))],
+      logging_mode: live ? 'live' : 'after', sets_ticked_count: draftSetsDone(draft), rir_sets_count: session.entries.reduce((a, e) => a + e.log.filter(s => s.rir != null).length, 0),
+      suggestions_shown: sgShown, suggestions_accepted: sgAccepted, draft_restored: draftRestored, unticked_discarded_count: untickedDiscarded,
+      exercises: entries.map(x => exercisePayload(x.out, prIdSet, x.sg)) });
+    // um evento por exercício: permite Trends/breakdowns por exercício sem precisar de SQL
+    entries.forEach(x => track('exercise_logged', { session_id:session.id, workout_id:session.workoutId, source, session_date:session.date, ...exercisePayload(x.out, prIdSet, x.sg) }));
+    prs.forEach(p => track('personal_record_set', { exercise_id:p.exerciseId, exercise_name:p.nameEn, load_kg:p.load, reps:p.reps, rir:p.rir, set_index:p.setIndex, previous_kg:p.previous,
+      rep_range:p.band.id, rep_range_label:p.band.short, is_all_time_best:p.allTime, improvement_pct: Math.round((p.load - p.previous) / p.previous * 1000) / 10 }));
+    closeModal(); route();
+    if(prs.length){ if(flags.prCelebration) celebrate(prs[0]); else toast(t('pr_toast', { b:prs[0].band.short, n:prs[0].name, kg:fmtKg(prs[0].load) })); }
+    else toast(t('workout_logged'));
+    autoBackupAfterChange();
   };
   openModal('', render);
-  modalRerender = m => { pull(); render(m); };
-  if(!existing) keepScreenOn();
+  m = layer().querySelector('.modal');
+  modalRerender = render;
+  // fechar por fora/Esc/✕ não pode apagar um treino em andamento
+  modalCloseGuard = () => { if(editMode) return true; if(!isDirty()){ const p = readDraft(); if(p && p.draft.id === draft.id) clearDraft(); return true; } panel = 'discard'; render(m); m.scrollTop = m.scrollHeight; return false; };
+  // ---- eventos delegados no modal (ligados uma vez; render() só troca o conteúdo) ----
+  m.addEventListener('input', ev => {
+    const inp = ev.target.closest('[data-sx]'); if(inp){
+      const row = inp.closest('.sx-row'), i = +row.dataset.e, j = +row.dataset.j, e = draft.entries[i], r = e.rows[j], kind = inp.dataset.sx;
+      r[kind] = inp.value.trim();
+      if(kind === 'load'){   // copia a carga para as próximas séries ainda vazias (placeholder)
+        const v = num(r.load);
+        for(let k = j + 1; k < e.rows.length; k++){ const rk = e.rows[k]; if(rk.done || rk.load !== '') continue; if(v != null){ rk.pl.load = v;
+          const el = m.querySelector(`.sx-row[data-e="${i}"][data-j="${k}"] [data-sx="load"]`); if(el) el.placeholder = plNum(v); } }
+      }
+      updateStatus(i); persist(); return;
+    }
+    if(ev.target.id === 'ssDate'){ draft.date = ev.target.value || todayISO();
+      if(!editMode){ let changed = false;
+        draft.entries.forEach((e, i) => { if(e.fromRepeat || e.rows.some(r => r.done || r.load !== '' || r.reps !== '')) return;
+          const item = wk ? wk.items.find(it => it.exerciseId === e.exerciseId) : null;
+          const ne = draftEntry(e.exerciseId, { item, date:draft.date, sid:draft.id }); if(ne.rows.length) { draft.entries[i] = ne; changed = true; } });
+        if(changed) render(m); }
+      persist(); }
+    if(ev.target.id === 'updTpl'){ draft.updTpl = ev.target.checked; persist(); }
+  });
+  m.addEventListener('focusin', ev => { if(ev.target.matches && ev.target.matches('[data-sx]')) setTimeout(() => { try{ ev.target.select(); }catch(e){} }, 0); });
+  m.addEventListener('click', ev => {
+    const g = s => ev.target.closest(s);
+    let b;
+    if((b = g('[data-sx-step]'))){
+      const row = b.closest('.sx-row'), i = +row.dataset.e, j = +row.dataset.j, e = draft.entries[i], r = e.rows[j], kind = b.dataset.sxStep;
+      const inp = row.querySelector(`[data-sx="${kind}"]`), cur = num(inp.value) ?? r.pl[kind] ?? 0;
+      const next = Math.max(0, r2(cur + (+b.dataset.d) * (kind === 'load' ? stepOf(e) : 1)));
+      inp.value = kind === 'load' ? String(next) : String(Math.round(next));
+      inp.dispatchEvent(new Event('input', { bubbles:true })); return;
+    }
+    if((b = g('[data-sx-done]'))){
+      const row = b.closest('.sx-row'), i = +row.dataset.e, j = +row.dataset.j, e = draft.entries[i], r = e.rows[j];
+      r.done = !r.done; openRir = (r.done && r.rir == null) ? `${i}:${j}` : null;
+      render(m); persist();
+      if(r.done && j === e.rows.length - 1 && draft.entries[i+1]){ const nx = m.querySelector(`#sx-ex-${i+1}`); if(nx) nx.scrollIntoView({ behavior:'smooth', block:'start' }); }
+      return;
+    }
+    if((b = g('[data-sx-rir]'))){ const row = b.closest('.sx-row'); const key = `${row.dataset.e}:${row.dataset.j}`; openRir = openRir === key ? null : key; render(m); return; }
+    if((b = g('[data-rir-v]'))){ const st = b.closest('.sx-rirstrip'), r = draft.entries[+st.dataset.e].rows[+st.dataset.j];
+      r.rir = b.dataset.rirV === '' ? null : +b.dataset.rirV; openRir = null; render(m); persist(); return; }
+    if((b = g('[data-sx-add]'))){ const e = draft.entries[+b.dataset.sxAdd]; if(e.rows.length >= 12) return;
+      const lr = e.rows[e.rows.length-1], v = lr ? rowEff(lr) : { load: e.sg && e.sg.load || 0, reps: e.sg ? e.sg.lo : 10 };
+      e.rows.push({ load:'', reps:'', rir:null, done:false, pl:{ load:v.load, reps:v.reps } }); openRir = null; render(m); persist(); return; }
+    if((b = g('[data-sx-del]'))){ const e = draft.entries[+b.dataset.sxDel]; let k = -1; for(let x = e.rows.length - 1; x >= 0; x--) if(!e.rows[x].done || editMode){ k = x; break; }
+      if(k >= 0 && e.rows.length > 1){ e.rows.splice(k, 1); openRir = null; render(m); persist(); } return; }
+    if((b = g('[data-sx-remove-ex]'))){ draft.entries.splice(+b.dataset.sxRemoveEx, 1); openRir = null; render(m); persist(); return; }
+    if((b = g('[data-sx-apply]'))){ const e = draft.entries[+b.dataset.sxApply], sg = e.sg; if(!sg) return;
+      e.rows.forEach((r, j) => { if(r.done) return; r.load = ''; r.reps = ''; r.pl = { load: sg.load, reps: sg.reps[j] ?? sg.lo }; });
+      e.fromRepeat = false;
+      track('suggestion_applied', { exercise_id:e.exerciseId, suggestion_kind:sg.kind, suggested_load_kg:sg.load, context: src ? 'repeat' : 'session' });
+      render(m); persist(); return; }
+    if(g('#addExBtn')){ openPicker({ context:'session', onPick: exId => { draft.entries.push(draftEntry(exId, { item: wk ? wk.items.find(i => i.exerciseId === exId) : null, date:draft.date, sid:draft.id })); render(m); persist(); } }); return; }
+    if((b = g('[data-sx-panel]'))){ panel = null; render(m); return; }
+    if(g('[data-sx-discard]')){ const d = draftSetsDone(draft); clearTimeout(saveTimer); clearDraft(); track('session_draft_discarded', { sets_done:d, reason:'user' }); closeModal(); route(); return; }
+    if(g('[data-sx-cancel]')){ if(modalCloseGuard && !modalCloseGuard()) return; closeModal(); return; }
+    if((b = g('[data-sx-finish]'))){ clearTimeout(saveTimer); finish(b.dataset.sxFinish); return; }
+    if(g('#saveSs')){
+      if(!editMode && draft.entries.some(e => e.rows.some(r => r.done)) && draft.entries.some(e => e.rows.some(r => !r.done))){ panel = 'unticked'; render(m); m.scrollTop = m.scrollHeight; return; }
+      clearTimeout(saveTimer); finish(null); return;
+    }
+  });
+  if(!editMode){ keepScreenOn(); persist(); }
 }
 /* Payload por exercício para o PostHog (nomes em inglês; números como número, para somar/maximizar em SQL).
    Vai como array `exercises` no session_completed/updated e como um evento exercise_logged por exercício. */
-function exercisePayload(e, prIds){
-  const ex = exById(e.exerciseId), band = bandOf(e.reps);
+function exercisePayload(e, prIds, sg){
+  const ex = exById(e.exerciseId), ts = topSet(e) || { load:0, reps:0 }, band = bandOf(ts.reps), top = topLoad(e);
+  const rirs = e.log.filter(s => s.rir != null).map(s => s.rir);
+  const atTop = e.log.filter(s => s.load === top).map(s => s.reps);
+  let outcome = 'none';
+  if(sg && sg.load != null) outcome = top === sg.load ? 'accepted' : top > sg.load ? 'overridden_up' : 'overridden_down';
   return { exercise_id:e.exerciseId, exercise_name:exNameEn(ex), exercise_source:exSource(ex),
     primary_muscle:(ex && ex.primary[0]) || null, muscles:ex ? ex.primary : [], secondary_muscles:ex ? ex.secondary : [], equipment:(ex && ex.equipment) || null,
-    sets:+e.sets, reps:+e.reps, load_kg:+e.load, volume_kg:Math.round(e.load*e.sets*e.reps), est_1rm_kg:Math.round(e1rm(+e.load,+e.reps)*10)/10,
+    sets:e.log.length, reps:ts.reps, load_kg:top, volume_kg:Math.round(entryVolume(e)), est_1rm_kg:Math.round(bestE1(e) * 10) / 10,
+    set_loads:e.log.map(s => s.load), set_reps:e.log.map(s => s.reps), set_rir:e.log.map(s => s.rir ?? null),
+    rir_logged_sets:rirs.length, min_rir: rirs.length ? Math.min(...rirs) : null, avg_rir: rirs.length ? Math.round(rirs.reduce((a, b) => a + b, 0) / rirs.length * 10) / 10 : null,
+    target_rep_min: e.target ? e.target.lo : null, target_rep_max: e.target ? e.target.hi : null, target_source: sg ? sg.source : (e.target ? 'history' : null),
+    suggestion_kind: sg ? sg.kind : null, suggested_load_kg: sg ? sg.load : null, suggestion_outcome: outcome,
+    suggestion_reps_met: sg && atTop.length ? Math.min(...atTop) >= sg.lo : null,
     rep_range:band.id, rep_range_label:band.short, is_pr: !!(prIds && prIds.has(e.exerciseId)) };
-}
-function sessionHint(e, sessionId){
-  const band = bandOf(e.reps), prev = bestByBand(e.exerciseId, sessionId)[band.id];
-  if(!prev) return t('hint_first',{b:band.short});
-  const beat = +e.load > prev.load;
-  return t('hint_rec',{b:band.short, kg:fmtKg(prev.load)}) + (beat ? ` · <span style="color:var(--good);font-weight:600">${t('new_record')}</span>` : '');
 }
 
 /* ---- exercício: detalhe + gráfico ---- */
@@ -1276,12 +1715,14 @@ function openExercise(id){
   const h = historyFor(id);
   let metric = 'load', band = 'all';
   const render = (m) => {
-    const best = bestLoad(id), bb = bestByBand(id);
+    const best = bestLoad(id), bb = bestByBand(id), sg = suggestFor(id);
     const hb = h.filter(x => inBand(x, band));
     m.innerHTML = `<div class="modal-head"><h2>${esc(exName(ex))}</h2>${closeBtn()}</div>
       <div class="row" style="margin-bottom:12px">${ex.primary.map(x=>`<span class="tag" style="border-color:var(--accent);color:var(--accent)">${mName(x)}</span>`).join('')}${ex.secondary.map(x=>`<span class="tag">${mName(x)}</span>`).join('')}</div>
       ${h.length ? `
-      <div class="stat-row" style="margin-bottom:12px"><div class="stat"><b>${fmtKg(h[h.length-1].load)}</b><span>${t('current_load')}</span></div><div class="stat"><b>${fmtKg(best)}</b><span>${t('top_load')}</span></div><div class="stat"><b>${fmtKg(Math.max(...h.map(x=>e1rm(+x.load,+x.reps))))}</b><span>${t('est_1rm')}</span></div></div>
+      <div class="stat-row" style="margin-bottom:12px"><div class="stat"><b>${fmtKg(topLoad(h[h.length-1]))}</b><span>${t('current_load')}</span></div><div class="stat"><b>${fmtKg(best)}</b><span>${t('top_load')}</span></div><div class="stat"><b>${fmtKg(Math.max(...h.map(x=>bestE1(x))))}</b><span>${t('est_1rm')}</span></div></div>
+      <div class="card" style="margin-bottom:12px;border-color:var(--accent)"><div class="mini" style="margin-bottom:6px">${t('next_session')}</div>
+        <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="sx-chip" style="cursor:default">${esc(suggestionLabel(sg))}</span><span class="sx-why">${esc(suggestionWhy(sg))}</span></div></div>
       <div class="mini" style="margin:4px 0 6px">${t('rec_by_band')}</div>
       <table class="hist" style="margin-bottom:14px"><thead><tr><th>${t('th_range')}</th><th>${t('th_record')}</th><th>${t('reps_l')}</th><th>${t('th_date')}</th><th>${t('th_e1rm')}</th></tr></thead><tbody>
         ${REP_BANDS.map(b => { const r = bb[b.id]; return `<tr${r?' class="clickable" data-band="'+b.id+'"':''} style="${band===b.id?'background:var(--accent-soft)':''}${r?';cursor:pointer':''}"><td><b>${b.short}</b> <span class="faint">${bandName(b).toLowerCase()}</span></td>
@@ -1290,10 +1731,10 @@ function openExercise(id){
       <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto"><span class="chip ${band==='all'?'on':''}" data-band="all">${t('band_all')}</span>${REP_BANDS.filter(b=>bb[b.id]).map(b=>`<span class="chip ${band===b.id?'on':''}" data-band="${b.id}" style="white-space:nowrap">${b.short}</span>`).join('')}</div>
       <div class="row" style="margin-bottom:6px"><span class="mini" style="flex:1">${metric==='load'?t('chart_load'):t('chart_e1rm')}${bandSuffix(band)}</span>
         <div class="seg"><button class="${metric==='load'?'on':''}" data-metric="load">${t('seg_load')}</button><button class="${metric==='e1rm'?'on':''}" data-metric="e1rm">${t('seg_e1rm')}</button></div></div>
-      <div class="chart-wrap" id="chart">${lineChart(hb.map(x=>({ date:x.date, v: metric==='load' ? +x.load : Math.round(e1rm(+x.load,+x.reps)*10)/10, label:`${x.sets}×${x.reps}` })))}<div class="tip" id="tip"></div></div>
+      <div class="chart-wrap" id="chart">${lineChart(hb.map(x=>({ date:x.date, v: metric==='load' ? topLoad(x, band) : Math.round(bestE1(x, band)*10)/10, label: fmtSets(setsIn(x, band)) })))}<div class="tip" id="tip"></div></div>
       <div class="mini" style="margin:16px 0 4px">${t('history')}</div>
       <table class="hist"><thead><tr><th>${t('th_date')}</th><th>${t('th_load')}</th><th>${t('th_setsreps')}</th><th>${t('th_e1rm')}</th></tr></thead><tbody>
-        ${[...h].reverse().map(x=>`<tr><td>${fmtDate(x.date)}</td><td class="num">${fmtKg(x.load)}</td><td class="num">${x.sets}×${x.reps}</td><td class="num faint">${fmtKg(e1rm(+x.load,+x.reps))}</td></tr>`).join('')}
+        ${[...h].reverse().map(x=>`<tr><td>${fmtDate(x.date)}</td><td class="num">${fmtKg(topLoad(x))}</td><td class="num">${fmtSets(x.log)}${x.log.some(q=>q.rir!=null)?` <span class="faint">· RIR ${x.log.map(q=>q.rir==null?'–':q.rir).join('/')}</span>`:''}</td><td class="num faint">${fmtKg(bestE1(x))}</td></tr>`).join('')}
       </tbody></table>` : `<div class="empty"><h3>${t('no_logs')}</h3>${t('no_logs_body')}</div>`}
       <div class="modal-foot">${ex.custom?`<button class="btn ghost" id="editEx">${t('edit_exercise')}</button><span class="spacer"></span>`:''}<button class="btn primary" id="logEx">${t('log_now')}</button></div>`;
     m.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => { metric = b.dataset.metric; track('progress_metric_changed', { metric, exercise_id:id }); render(m); });
@@ -1304,7 +1745,7 @@ function openExercise(id){
   };
   openModal('', render);
   modalRerender = render;
-  track('exercise_progress_viewed', { exercise_id:id, exercise_name:exNameEn(ex), data_points:h.length, primary_muscles:ex.primary });
+  track('exercise_progress_viewed', { exercise_id:id, exercise_name:exNameEn(ex), data_points:h.length, primary_muscles:ex.primary, suggestion_kind: suggestFor(id).kind });
 }
 function lineChart(pts){
   const W=560, H=220, L0=44, R=14, T=14, B=28;
@@ -1336,24 +1777,28 @@ function bindChart(m){
 /* ---- criar / editar exercício ---- */
 function openExerciseEditor(id, presetMuscle){
   const existing = id ? exById(id) : null;
-  const draft = existing ? JSON.parse(JSON.stringify(existing)) : { id:uid('ex'), name:'', primary: presetMuscle?[presetMuscle]:[], secondary:[], custom:true };
+  const draft = existing ? JSON.parse(JSON.stringify(existing)) : { id:uid('ex'), name:'', primary: presetMuscle?[presetMuscle]:[], secondary:[], equipment:null, custom:true };
   let nameEl = null;
   const render = (m) => {
     m.innerHTML = `<div class="modal-head"><h2>${existing?t('edit_exercise'):t('new_exercise')}</h2>${closeBtn()}</div>
       <label class="f">${t('name')}<input type="text" id="exName" value="${esc(draft.name)}" placeholder="${t('ex_name_ph')}"></label>
+      <div class="mini" style="margin:16px 0 8px">${t('equipment')}</div>
+      <div class="row">${equipChips(draft.equipment || null, 'data-q')}</div>
       <div class="mini" style="margin:16px 0 8px">${t('primary_muscles')}</div>
       <div class="row">${MUSCLE_ORDER.map(k=>`<span class="chip ${draft.primary.includes(k)?'on':''}" data-p="${k}">${mName(k)}</span>`).join('')}</div>
       <div class="mini" style="margin:16px 0 8px">${t('secondary_muscles')} <span style="text-transform:none;letter-spacing:0">${t('secondary_note')}</span></div>
       <div class="row">${MUSCLE_ORDER.map(k=>`<span class="chip sec ${draft.secondary.includes(k)?'on':''}" data-s="${k}">${mName(k)}</span>`).join('')}</div>
       <div class="modal-foot">${existing?`<button class="btn danger" id="delEx">${t('del')}</button><span class="spacer"></span>`:''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveEx">${t('save')}</button></div>`;
     nameEl = m.querySelector('#exName');
+    m.querySelectorAll('[data-q]').forEach(c => c.onclick = () => { draft.name = nameEl.value; draft.equipment = c.dataset.q; render(m); });
     m.querySelectorAll('[data-p]').forEach(c => c.onclick = () => { draft.name = nameEl.value; const k=c.dataset.p; draft.primary = draft.primary.includes(k)?draft.primary.filter(x=>x!==k):[...draft.primary,k]; draft.secondary = draft.secondary.filter(x=>x!==k); render(m); });
     m.querySelectorAll('[data-s]').forEach(c => c.onclick = () => { draft.name = nameEl.value; const k=c.dataset.s; draft.secondary = draft.secondary.includes(k)?draft.secondary.filter(x=>x!==k):[...draft.secondary,k]; draft.primary = draft.primary.filter(x=>x!==k); render(m); });
     m.querySelector('#saveEx').onclick = () => { draft.name = nameEl.value.trim();
       if(!draft.name){ nameEl.focus(); toast(t('name_exercise')); return; }
+      if(!existing && !draft.equipment){ toast(t('pick_equipment')); return; }
       if(!draft.primary.length){ toast(t('pick_primary')); return; }
       if(existing){ Object.assign(existing, draft); track('exercise_updated', { exercise_id:draft.id }); }
-      else { S.exercises.push(draft); track('exercise_created', { exercise_id:draft.id, exercise_name:draft.name, primary_muscles:draft.primary, secondary_muscles:draft.secondary, from_muscle_map: !!presetMuscle }); }
+      else { S.exercises.push(draft); track('exercise_created', { exercise_id:draft.id, exercise_name:draft.name, primary_muscles:draft.primary, secondary_muscles:draft.secondary, equipment:draft.equipment || null, source:'editor', from_muscle_map: !!presetMuscle }); }
       save(); syncPersonProps(); closeModal(); toast(t('exercise_saved')); route(); };
     if(existing) m.querySelector('#delEx').onclick = () => confirmBox(t('confirm_del_ex',{n:esc(existing.name)}), t('del'), () => {
       S.exercises = S.exercises.filter(e=>e.id!==existing.id); S.workouts.forEach(w => w.items = w.items.filter(i=>i.exerciseId!==existing.id)); save(); route(); });
@@ -1450,15 +1895,15 @@ function loadLibrary(){
   if(LIB.list) return Promise.resolve(LIB.list);
   if(LIB.loading) return LIB.loading;
   const t0 = performance.now();
-  LIB.loading = fetch('data/exercises.json').then(r => { if(!r.ok) throw new Error('http_' + r.status); return r.json(); })
-    .then(d => { LIB.list = d.exercises || []; LIB.equipment = d.equipment || {}; LIB.failed = false;
+  LIB.loading = fetch('data/exercises.json?v=' + APP_VERSION).then(r => { if(!r.ok) throw new Error('http_' + r.status); return r.json(); })
+    .then(d => { LIB.list = d.exercises || []; LIB.equipment = d.equipment || {}; LIB.failed = false; libIndex(); refreshLibraryNames();
       track('exercise_library_loaded', { count:LIB.list.length, ms:Math.round(performance.now() - t0) }); return LIB.list; })
     .catch(e => { LIB.failed = true; LIB.loading = null; track('exercise_library_failed', { error:String(e.message || e) }); return null; });
   return LIB.loading;
 }
 const EQ_FALLBACK = { 'body weight':['Body weight','Peso corporal'], dumbbell:['Dumbbell','Halteres'], cable:['Cable','Polia'], barbell:['Barbell','Barra'],
   'leverage machine':['Machine','Máquina'], 'sled machine':['Sled machine','Máquina sled'], 'ez barbell':['EZ bar','Barra W'], band:['Band','Elástico'],
-  'smith machine':['Smith machine','Smith'], kettlebell:['Kettlebell','Kettlebell'] };
+  'smith machine':['Smith machine','Smith'], kettlebell:['Kettlebell','Kettlebell'], plate:['Plate','Anilha'], other:['Other','Outro'], chains:['Chains','Correntes'] };
 const eqName = q => { const r = LIB.equipment[q] || EQ_FALLBACK[q]; return r ? r[LANGS.indexOf(LANG)] : (q || ''); };
 // garante que um exercício da biblioteca exista em S.exercises (assim histórico e backup funcionam offline)
 function ensureExercise(id){
@@ -1467,6 +1912,42 @@ function ensureExercise(id){
   e = { id:x.id, name:x.n[0], namePt:x.n[1], primary:x.p, secondary:x.s, equipment:x.q, custom:false, source:'library' };
   S.exercises.push(e); save(); return e;
 }
+
+/* ---- busca: sem acento, por palavras (prefixo), em nomes EN/PT, apelidos e equipamento ---- */
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const eqBoth = q => { const r = LIB.equipment[q] || EQ_FALLBACK[q]; return r ? r.join(' ') : (q || ''); };
+function libIndex(){
+  LIB.byId = new Map(); LIB.byEn = new Map();
+  for(const x of LIB.list){ LIB.byId.set(x.id, x); if(!LIB.byEn.has(x.n[0].toLowerCase())) LIB.byEn.set(x.n[0].toLowerCase(), x);
+    x._n = [fold(x.n[0]), fold(x.n[1])]; x._a = (x.a || []).map(fold); x._q = fold(eqBoth(x.q)); }
+  LIB.aliasN = new Map(); for(const x of LIB.list) if(!x.h) for(const a of x._a) LIB.aliasN.set(a, (LIB.aliasN.get(a) || 0) + 1);
+}
+// exercícios da biblioteca já salvos guardam nome/namePt: atualiza quando a biblioteca muda (traduções novas)
+function refreshLibraryNames(){
+  let n = 0;
+  S.exercises.forEach(e => { if(e.source !== 'library') return; const x = LIB.byId.get(e.id); if(!x) return;
+    if(e.name !== x.n[0] || e.namePt !== x.n[1]){ e.name = x.n[0]; e.namePt = x.n[1]; n++; } });
+  if(n){ save(); if(typeof route === 'function' && !document.querySelector('#layer .modal')) route(); }
+}
+function queryTokens(q){ return fold(q).split(' ').filter(Boolean).map(w => w.length > 4 ? w.replace(/s$/, '') : w); }
+// menor = melhor; null = não casa. names: [nome no idioma atual, outro idioma]; aliases; equipamento
+function matchScore(qt, qf, names, aliases, eq, qraw){
+  if(!qt.length) return 0;
+  qf = qraw || qf;
+  const has = (hay, tok) => (' ' + hay).includes(' ' + tok);
+  const all = (hay) => qt.every(tok => has(hay, tok));
+  if(names[0].startsWith(qf)) return 0;
+  if(has(names[0], qf)) return 1;
+  if(aliases.includes(qf)) return 2;
+  if(names.some(n => has(n, qf))) return 3;
+  if(names.some(all)) return 4;
+  if(aliases.some(a => a.startsWith(qf))) return 5;
+  if(aliases.some(all)) return 6;
+  if(all([...names, ...aliases, eq].join(' '))) return 7;
+  return null;
+}
+const EQ_CHOICES = ['body weight','barbell','dumbbell','cable','leverage machine','smith machine','ez barbell','kettlebell','band','plate','other'];
+function equipChips(sel, attr){ return (sel && !EQ_CHOICES.includes(sel) ? [...EQ_CHOICES, sel] : EQ_CHOICES).map(q => `<span class="chip ${sel === q ? 'on' : ''}" ${attr}="${q}">${esc(eqName(q))}</span>`).join(''); }
 
 /* ---- seletor: região muscular → exercício (camada sobre o modal aberto) ---- */
 const layer2 = () => document.getElementById('layer2');
@@ -1477,23 +1958,41 @@ function openPicker({ context, onPick, title }){
   renderPicker();
   if(!LIB.list) loadLibrary().then(() => { if(picker) renderPicker(); });
 }
-function closePicker(){ picker = null; layer2().innerHTML = ''; }
+let pickerClosedAt = 0, pkLastTap = null, pkClosedTap = null;
+function closePicker(){ if(picker){ pickerClosedAt = Date.now(); pkClosedTap = pkLastTap; } picker = null; layer2().innerHTML = ''; }
+// no celular, o 2º toque de um duplo toque cai no botão do modal de baixo (ex.: "Concluir treino") depois que o seletor fecha:
+// engole só um toque no MESMO lugar logo em seguida
+document.addEventListener('click', ev => {
+  if(picker && ev.target.closest && ev.target.closest('#layer2')){ pkLastTap = { x:ev.clientX, y:ev.clientY }; return; }
+  if(!picker && pkClosedTap && Date.now() - pickerClosedAt < 500 && Math.hypot(ev.clientX - pkClosedTap.x, ev.clientY - pkClosedTap.y) < 40){
+    pkClosedTap = null; ev.stopImmediatePropagation(); ev.preventDefault(); }
+}, true);
 function pickerData(){
-  const p = picker, q = p.q.trim().toLowerCase();
-  const match = e => !q || exName(e).toLowerCase().includes(q) || (exNameEn(e)||'').toLowerCase().includes(q);
+  const p = picker, q = p.q.trim(), qt = queryTokens(q), qf = fold(q), li = LANGS.indexOf(LANG);
+  if(LIB.list && !LIB.byId) libIndex();
+  const scoreLocal = e => { if(!qt.length) return 0;
+    const lx = LIB.byId && (LIB.byId.get(e.id) || LIB.byEn.get((exNameEn(e) || '').toLowerCase()));
+    return matchScore(qt, qf, [fold(exName(e)), fold(exNameEn(e))], lx ? lx._a : [], fold(eqBoth(e.equipment))); };
   const inRegion = (pr, sc) => !p.region || pr.includes(p.region) || sc.includes(p.region);
   const eqOk = q2 => p.eq === 'all' || q2 === p.eq;
-  const localAll = S.exercises.filter(e => inRegion(e.primary, e.secondary) && match(e));
+  const sc = new Map();
+  const localAll = S.exercises.filter(e => { if(!inRegion(e.primary, e.secondary)) return false; const v = scoreLocal(e); if(v == null) return false; sc.set(e.id, v); return true; });
   const localNames = new Set(S.exercises.map(e => (exNameEn(e)||'').toLowerCase()));
-  const libAll = (LIB.list || []).filter(x => !exById(x.id) && !localNames.has(x.n[0].toLowerCase()) && inRegion(x.p, x.s)
-    && (!q || x.n[0].toLowerCase().includes(q) || x.n[1].toLowerCase().includes(q)));
+  const localFold = new Set(S.exercises.flatMap(e => [fold(exName(e)), fold(exNameEn(e))]));
+  const libAll = (LIB.list || []).filter(x => { if(x.h || exById(x.id) || localNames.has(x.n[0].toLowerCase()) || (x._n && (localFold.has(x._n[0]) || localFold.has(x._n[1]))) || !inRegion(x.p, x.s)) return false;
+    if(!qt.length) return true; const v = matchScore(qt, qf, li ? [x._n[1], x._n[0]] : x._n, x._a, x._q); if(v == null) return false; sc.set(x.id, v); return true; });
   const eqCount = {};
   localAll.forEach(e => { if(e.equipment) eqCount[e.equipment] = (eqCount[e.equipment]||0) + 1; });
   libAll.forEach(x => { eqCount[x.q] = (eqCount[x.q]||0) + 1; });
   const rank = (pr) => (p.region && pr.includes(p.region)) ? 0 : 1;
-  const local = localAll.filter(e => eqOk(e.equipment)).sort((a,b) => (rank(a.primary)-rank(b.primary)) || ((lastEntry(b.id)?1:0)-(lastEntry(a.id)?1:0)) || exName(a).localeCompare(exName(b), L()));
-  const stretch = x => /stretch/i.test(x.n[0]) ? 1 : 0;   // alongamentos vão para o fim
-  const lib = libAll.filter(x => eqOk(x.q)).sort((a,b) => (rank(a.p)-rank(b.p)) || (stretch(a)-stretch(b)) || a.n[LANGS.indexOf(LANG)].localeCompare(b.n[LANGS.indexOf(LANG)], L()));
+  const S0 = id => sc.get(id) || 0;
+  const L0 = (a, b) => qt.length ? (a.length - b.length) : 0;   // com busca: a versão mais simples (nome curto) primeiro
+  const EQ_PRI = ['barbell','dumbbell','leverage machine','cable','sled machine','smith machine','body weight','ez barbell'];
+  const eqp = q2 => { const i = EQ_PRI.indexOf(q2); return i < 0 ? 99 : i; };
+  const MAIN = (a, b) => qt.length ? ((b.r ? 1 : 0) - (a.r ? 1 : 0)) || (eqp(a.q) - eqp(b.q)) : 0;   // exercícios "principais" e equipamento comum primeiro
+  const local = localAll.filter(e => eqOk(e.equipment)).sort((a,b) => (S0(a.id)-S0(b.id)) || L0(exName(a), exName(b)) || (rank(a.primary)-rank(b.primary)) || ((lastEntry(b.id)?1:0)-(lastEntry(a.id)?1:0)) || exName(a).localeCompare(exName(b), L()));
+  const stretch = x => (x.c === 'stretch' || /stretch/i.test(x.n[0])) ? 1 : 0;   // alongamentos vão para o fim
+  const lib = libAll.filter(x => eqOk(x.q)).sort((a,b) => (S0(a.id)-S0(b.id)) || (stretch(a)-stretch(b)) || MAIN(a, b) || L0(a.n[li], b.n[li]) || (rank(a.p)-rank(b.p)) || (stretch(a)-stretch(b)) || a.n[LANGS.indexOf(LANG)].localeCompare(b.n[LANGS.indexOf(LANG)], L()));
   const eqs = Object.entries(eqCount).sort((a,b) => b[1]-a[1]).slice(0, 9).map(([k]) => k);
   return { local, lib, eqs };
 }
@@ -1501,7 +2000,7 @@ function regionCounts(){
   const c = {}; MUSCLE_ORDER.forEach(m => c[m] = 0);
   const add = (pr, sc) => { new Set([...pr, ...sc]).forEach(m => { if(c[m] !== undefined) c[m]++; }); };
   S.exercises.forEach(e => add(e.primary, e.secondary));
-  (LIB.list || []).forEach(x => { if(!exById(x.id)) add(x.p, x.s); });
+  (LIB.list || []).forEach(x => { if(!x.h && !exById(x.id)) add(x.p, x.s); });
   return c;
 }
 function pkItem(id, name, sub, enName){
@@ -1513,6 +2012,7 @@ function renderPickerList(){
   const p = picker;
   if(!p.region && !p.q.trim()){ el.innerHTML = ''; return; }
   const { local, lib, eqs } = pickerData();
+  p.lastCount = local.length + lib.length;
   const musc = pr => pr.map(mName).join(', ');
   const libShown = lib.slice(0, p.limit);
   el.innerHTML = `
@@ -1523,10 +2023,47 @@ function renderPickerList(){
     ${!LIB.list ? `<p class="faint" style="margin:6px 0">${LIB.failed ? t('lib_failed') : t('lib_loading')}</p>` :
       libShown.map(x => pkItem(x.id, x.n[LANGS.indexOf(LANG)], [eqName(x.q), musc(x.p)].join(' · '), x.n[0])).join('') || `<p class="faint" style="margin:6px 0">${t('no_results')}</p>`}
     ${lib.length > libShown.length ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-pk-more>${t('show_more', { n: lib.length - libShown.length })}</button></div>` : ''}
-    ${!local.length && LIB.list && !lib.length ? '' : ''}`;
+    ${p.q.trim() || p.region ? `<div class="card" style="margin-top:14px;padding:12px 14px"><p class="muted" style="margin:0 0 8px;font-size:13px">${t('not_found_create')}</p>
+      <button class="btn" data-pk-create style="white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere">${p.q.trim() ? esc(t('create_ex_named', { n: p.q.trim().slice(0, 40) })) : t('create_ex')}</button></div>` : ''}`;
+}
+function renderPickerCreate(){
+  const p = picker, d = p.create;
+  layer2().innerHTML = `<div class="scrim" data-pk-scrim><div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><button class="btn sm ghost" data-pk-create-back>${t('back_to_list')}</button><h2 style="flex:1">${t('new_exercise')}</h2><button class="btn icon ghost" data-pk-close aria-label="${t('close')}">✕</button></div>
+    <label class="f">${t('name')}<input type="text" id="pkcName" value="${esc(d.name)}" maxlength="60" placeholder="${t('ex_name_ph')}" autocomplete="off"></label>
+    <div class="mini" style="margin:16px 0 8px">${t('equipment')}</div>
+    <div class="row">${equipChips(d.equipment, 'data-pkc-eq')}</div>
+    <div class="mini" style="margin:16px 0 8px">${t('primary_muscles')}</div>
+    <div class="row">${MUSCLE_ORDER.map(k => `<span class="chip ${d.primary.includes(k)?'on':''}" data-pkc-p="${k}">${mName(k)}</span>`).join('')}</div>
+    <div class="mini" style="margin:16px 0 8px">${t('secondary_muscles')} <span style="text-transform:none;letter-spacing:0">${t('secondary_note')}</span></div>
+    <div class="row">${MUSCLE_ORDER.map(k => `<span class="chip sec ${d.secondary.includes(k)?'on':''}" data-pkc-s="${k}">${mName(k)}</span>`).join('')}</div>
+    <div class="modal-foot"><button class="btn ghost" data-pk-create-back>${t('cancel')}</button><button class="btn primary" data-pkc-save>${t('save')}</button></div>
+  </div></div>`;
+  const inp = document.getElementById('pkcName'); inp.addEventListener('input', () => { d.name = inp.value; });
+  setTimeout(() => { try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }, 30);
+}
+function pickerCreateSave(){
+  const p = picker, d = p.create, name = d.name.trim().replace(/\s+/g, ' ');
+  if(!name){ toast(t('name_exercise')); document.getElementById('pkcName')?.focus(); return; }
+  if(!d.equipment){ toast(t('pick_equipment')); return; }
+  if(!d.primary.length){ toast(t('pick_primary')); return; }
+  if(d.saving) return; d.saving = true;
+  const f = fold(name);
+  const isDup = x => x._n && (x._n[0] === f || x._n[1] === f || ((x._a || []).includes(f) && LIB.aliasN && LIB.aliasN.get(f) === 1));   // apelido genérico (rosca, supino…) não bloqueia
+  const dupLocal = S.exercises.find(e => fold(exName(e)) === f || fold(exNameEn(e)) === f || fold(String(exName(e)).replace(/\s*\(.*?\)\s*/g, ' ')) === f);
+  const dupLib = !dupLocal && (LIB.list || []).find(x => !x.h && isDup(x));
+  if(dupLocal || dupLib){ toast(t('ex_exists', { n:name })); p.create = null; p.q = name; p.region = null; p.eq = 'all';
+    track('exercise_create_duplicate', { context:p.context, matched_source: dupLocal ? exSource(dupLocal) : 'library' }); return renderPicker(); }
+  const ex = { id:uid('ex'), name, primary:[...d.primary], secondary:[...d.secondary], equipment:d.equipment, custom:true };
+  S.exercises.push(ex); save(); syncPersonProps();
+  track('exercise_created', { exercise_id:ex.id, exercise_name:ex.name, primary_muscles:ex.primary, secondary_muscles:ex.secondary, equipment:ex.equipment,
+    source:'picker', context:p.context, from_search: !!p.q.trim(), query_length: p.q.trim().length, region: p.region, from_muscle_map: p.method === 'map', search_results_count: p.lastCount ?? null });
+  toast(t('exercise_saved'));
+  pickerPick(ex.id);
 }
 function renderPicker(){
   if(!picker) return;
+  if(picker.create) return renderPickerCreate();
   const p = picker, counts = regionCounts();
   const regionView = !p.region && !p.q.trim();
   layer2().innerHTML = `<div class="scrim" data-pk-scrim><div class="modal" role="dialog" aria-modal="true">
@@ -1547,7 +2084,9 @@ function renderPicker(){
     p.q = inp.value; p.limit = 40;
     document.getElementById('pkRegions').style.display = (!p.region && !p.q.trim()) ? '' : 'none';
     renderPickerList();
-    clearTimeout(tmr); tmr = setTimeout(() => { if(p.q.trim()) track('exercise_searched', { context:p.context, query_length:p.q.trim().length, region:p.region }); }, 800);
+    clearTimeout(tmr); tmr = setTimeout(() => { if(!p.q.trim()) return; let rc = null;
+      if(p.lastCount != null) rc = p.lastCount;
+      track('exercise_searched', { context:p.context, query_length:p.q.trim().length, region:p.region, results_count: rc, has_results: rc == null ? null : rc > 0 }); }, 800);
   });
   if(window.innerWidth > 700) setTimeout(() => inp.focus(), 30);
 }
@@ -1567,12 +2106,22 @@ document.addEventListener('click', ev => {
   const g = sel => ev.target.closest(sel);
   if(g('[data-pk-close]')) return closePicker();
   if(ev.target.matches('[data-pk-scrim]')) return closePicker();
-  if(g('[data-pk-back]')){ picker.region = null; picker.q = ''; picker.eq = 'all'; return renderPicker(); }
+  if(g('[data-pk-back]')){ picker.region = null; picker.q = ''; picker.eq = 'all'; picker.method = null; return renderPicker(); }
   const rb = g('[data-pk-region]'); if(rb) return pickerSelectRegion(rb.dataset.pkRegion, 'list');
   const mm = g('.m'); if(mm) return pickerSelectRegion(mm.dataset.m, 'map');
   const eq = g('[data-pk-eq]'); if(eq){ picker.eq = eq.dataset.pkEq; picker.limit = 40; return renderPickerList(); }
   if(g('[data-pk-more]')){ picker.limit += 60; return renderPickerList(); }
   const it = g('[data-pk-pick]'); if(it) return pickerPick(it.dataset.pkPick);
+  if(g('[data-pk-create]')){ picker.create = { name: picker.q.trim().slice(0, 60), equipment: picker.eq !== 'all' ? picker.eq : null,
+      primary: picker.region ? [picker.region] : [], secondary: [] };
+    track('exercise_create_started', { context:picker.context, from_search: !!picker.q.trim(), region: picker.region }); return renderPicker(); }
+  if(picker.create){ const d = picker.create;
+    if(g('[data-pk-create-back]')){ picker.create = null; return renderPicker(); }
+    const qe = g('[data-pkc-eq]'); if(qe){ d.equipment = qe.dataset.pkcEq; return renderPickerCreate(); }
+    const cp = g('[data-pkc-p]'); if(cp){ const k = cp.dataset.pkcP; d.primary = d.primary.includes(k) ? d.primary.filter(x => x !== k) : [...d.primary, k]; d.secondary = d.secondary.filter(x => x !== k); return renderPickerCreate(); }
+    const cs = g('[data-pkc-s]'); if(cs){ const k = cs.dataset.pkcS; d.secondary = d.secondary.includes(k) ? d.secondary.filter(x => x !== k) : [...d.secondary, k]; d.primary = d.primary.filter(x => x !== k); return renderPickerCreate(); }
+    if(g('[data-pkc-save]')) return pickerCreateSave();
+  }
 });
 document.addEventListener('keydown', ev => { if(picker && ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-pk-pick]')) pickerPick(ev.target.dataset.pkPick); });
 
@@ -1702,29 +2251,50 @@ function exportBackup(){
 function importBackup(ev){
   const f = ev.target.files[0]; if(!f) return;
   f.text().then(txt => { const d = JSON.parse(txt); if(!d || d.version!==1 || !Array.isArray(d.sessions)) throw new Error('format');
-    d.user = S.user; const st = S.settings; S = migrate(d); S.settings = st; save(); syncPersonProps(); track('data_imported', { sessions_count:S.sessions.length }); toast(t('import_ok')); route(); })
+    d.user = S.user; const st = S.settings; pendingMigration = { converted:0, reconciled:0 }; S = migrate(d); S.settings = st; save(); flushMigration('import'); syncPersonProps(); track('data_imported', { sessions_count:S.sessions.length }); toast(t('import_ok')); route(); })
    .catch(() => toast(t('invalid_file')));
 }
 function loadDemo(){
+  // templates com faixa de reps; sessões geradas rodando o próprio motor de progressão sessão a sessão
   const plan = [
-    { key:'demo_a', items:[['ex_leg-press-45',3,10,160,10],['ex_agachamento-livre',4,8,60,2.5],['ex_cadeira-extensora',3,12,40,2.5],['ex_mesa-flexora',3,12,35,2.5],['ex_panturrilha-em-pe',4,15,60,5]] },
-    { key:'demo_b', items:[['ex_supino-reto-barra',4,8,50,2.5],['ex_supino-inclinado-halteres',3,10,20,1],['ex_crucifixo-peck-deck',3,12,35,2.5],['ex_triceps-corda-polia',3,12,25,1.25]] },
-    { key:'demo_c', items:[['ex_puxada-frontal-pulldown',4,10,50,2.5],['ex_remada-baixa-cabo',3,10,45,2.5],['ex_rosca-direta',3,10,24,1],['ex_abdominal-na-polia',3,15,30,2.5]] },
+    { key:'demo_a', items:[['ex_leg-press-45',3,8,12,160],['ex_agachamento-livre',4,6,8,60],['ex_cadeira-extensora',3,10,15,40],['ex_mesa-flexora',3,10,15,35],['ex_panturrilha-em-pe',4,12,15,60]] },
+    { key:'demo_b', items:[['ex_supino-reto-barra',4,6,8,50],['ex_supino-inclinado-halteres',3,8,12,20],['ex_crucifixo-peck-deck',3,10,15,35],['ex_triceps-corda-polia',3,10,15,25]] },
+    { key:'demo_c', items:[['ex_puxada-frontal-pulldown',4,8,12,50],['ex_remada-baixa-cabo',3,8,12,45],['ex_rosca-direta',3,8,12,24],['ex_abdominal-na-polia',3,12,15,30]] },
   ];
-  const workouts = plan.map(p => ({ id:uid('wk'), name:t(p.key), nameKey:p.key, createdAt:Date.now(), items:p.items.map(([exerciseId,sets,reps,load])=>({exerciseId,sets,reps,load})) }));
-  const sessions = []; const start = new Date(); start.setDate(start.getDate() - 7*8 + 1);
-  for(let week=0; week<8; week++) plan.forEach((p,pi) => {
+  const workouts = plan.map(p => ({ id:uid('wk'), name:t(p.key), nameKey:p.key, createdAt:Date.now(),
+    items:p.items.map(([exerciseId, sets, repMin, repMax, load]) => ({ exerciseId, sets, repMin, repMax, reps:repMin, load })) }));
+  const sessions = [], hist = {}; const start = new Date(); start.setDate(start.getDate() - 7*8 + 1);
+  let k = 0;
+  for(let week = 0; week < 8; week++) plan.forEach((p, pi) => {
     const d = new Date(start); d.setDate(d.getDate() + week*7 + pi*2);
     if(d > new Date()) return;
-    sessions.push({ id:uid('ss'), date:localISO(d), workoutId:workouts[pi].id, startedAt:d.getTime(), finishedAt:d.getTime()+3600e3,
-      entries:p.items.map(([exerciseId,sets,reps,load,inc]) => { const base = load + inc*Math.floor(week*0.75 + (week%3===2?0:0.3));
-        // semanas ímpares: compostos em 5 reps com mais carga; semana 7: teste de 1RM no supino
-        if(week === 7 && exerciseId === 'ex_supino-reto-barra') return { exerciseId, sets:1, reps:1, load: Math.round(base*1.3/2.5)*2.5 };
-        if(week % 2 === 1 && ['ex_agachamento-livre','ex_supino-reto-barra','ex_leg-press-45','ex_puxada-frontal-pulldown'].includes(exerciseId)) return { exerciseId, sets, reps:5, load: Math.round(base*1.15/2.5)*2.5 };
-        if(week % 4 === 2 && exerciseId === 'ex_cadeira-extensora') return { exerciseId, sets, reps:15, load: Math.round(base*0.8/2.5)*2.5 };
-        return { exerciseId, sets, reps, load:base }; }) });
+    const date = localISO(d), sid = uid('ss'); k++;
+    const entries = workouts[pi].items.map(item => {
+      const exId = item.exerciseId, ex = exById(exId);
+      // dias pesados: semanas ímpares agachamento/supino em 3–5; semana 7 teste de 1RM no supino
+      let it = item;
+      if(week === 7 && exId === 'ex_supino-reto-barra') it = { repMin:1, repMax:1, sets:1, load:item.load };
+      else if(week % 2 === 1 && (exId === 'ex_agachamento-livre' || exId === 'ex_supino-reto-barra')) it = { repMin:3, repMax:5, sets:3, load:item.load };
+      const sg = progress(hist[exId] || [], ex, it, date);
+      const load = sg.load != null ? sg.load : item.load;
+      const live = sg.kind === 'same' || sg.kind === 'complete_sets' || sg.kind === 'repeat_miss';
+      const log = sg.reps.map((r, i) => {
+        // atleta-modelo: em carga nova perde 1 rep na última série; repetindo a carga ganha 1 rep na primeira
+        let reps = r + (live && i === 0 ? 1 : 0) - (!live && i === sg.reps.length - 1 ? 1 : 0);
+        reps = Math.max(1, reps);
+        return { load, reps, ...(week >= 3 ? { rir: Math.max(0, 2 - i) } : {}) };
+      });
+      const e = { exerciseId:exId, log, target:{ lo:sg.lo, hi:sg.hi } }; syncLegacy(e);
+      (hist[exId] = hist[exId] || []).push({ ...e, date, sessionId:sid });
+      return e;
+    });
+    sessions.push({ id:sid, date, workoutId:workouts[pi].id, startedAt:d.getTime(), finishedAt:d.getTime()+3600e3, entries });
   });
-  workouts.forEach(w => { const last = sessions.filter(s=>s.workoutId===w.id).pop(); if(last) w.items.forEach(it => { const e = last.entries.find(x=>x.exerciseId===it.exerciseId); if(e) it.load = e.load; }); });
+  // template = carga de topo da última sessão compatível com a faixa do template
+  workouts.forEach(w => w.items.forEach(it => {
+    const h = (hist[it.exerciseId] || []).filter(x => x.target && x.target.lo === it.repMin && x.target.hi === it.repMax).pop();
+    if(h) it.load = topLoad(h);
+  }));
   const cardio = []; const now = new Date();
   for(let day = 0; day < 56; day++){
     const d = new Date(start); d.setDate(d.getDate() + day); if(d > now) break;
@@ -1738,9 +2308,60 @@ function loadDemo(){
   toast(t('demo_loaded')); location.hash = '#mapa'; route();
 }
 
+/* ---- autoteste do motor de progressão e da migração (#selftest; não toca em S) ---- */
+function runSelfTest(){
+  const exs = { bench:{ equipment:'barbell', primary:['chest'] }, squat:{ equipment:'barbell', primary:['quads','glutes'] }, pull:{ equipment:'body weight', primary:['back'] },
+    lat:{ equipment:'dumbbell', primary:['shoulders'] }, row:{ equipment:'cable', primary:['back'] } };
+  const ref = '2026-06-30', ago = d => { const x = new Date(ref + 'T12:00:00'); x.setDate(x.getDate() - d); return localISO(x); };
+  const E = (d, sets, target) => ({ date:ago(d), sessionId:'h' + d + Math.random(), log: sets.map(s => Array.isArray(s) ? { load:s[0], reps:s[1], ...(s[2] != null ? { rir:s[2] } : {}) } : s), ...(target ? { target } : {}) });
+  const tpl = (lo, hi, sets = 3, load = 0) => ({ repMin:lo, repMax:hi, sets, load });
+  const T812 = { lo:8, hi:12 };
+  const cases = [
+    ['A', exs.bench, [E(3, [[80,12],[80,12],[80,12]], T812)], tpl(8,12), { kind:'up', load:82.5, reps:[10,10,10] }],
+    ['B', exs.bench, [E(3, [[80,12,3],[80,12,3],[80,12,4]], T812)], tpl(8,12), { kind:'up_easy', load:85, reps:[9,9,9] }],
+    ['C', exs.bench, [E(3, [[80,10],[80,9],[80,8]], T812)], tpl(8,12), { kind:'same', load:80, reps:[11,10,9] }],
+    ['D', exs.bench, [E(3, [[80,10],[80,9],[77.5,8]], T812)], tpl(8,12), { kind:'complete_sets', load:80, reps:[11,10,10] }],
+    ['E', exs.bench, [E(6, [[80,9],[80,8],[80,8]], T812), E(3, [[80,7],[80,6],[80,6]], T812)], tpl(8,12), { kind:'repeat_miss', load:80, reps:[8,8,8] }],
+    ['F', exs.bench, [E(6, [[80,7],[80,7],[80,6]], T812), E(3, [[80,7],[80,6],[80,6]], T812)], tpl(8,12), { kind:'drop', load:72.5 }],
+    ['G', exs.bench, [E(3, [[80,5],[80,4],[80,4]], T812)], tpl(8,12), { kind:'drop', load:72.5 }],
+    ['G2', exs.bench, [E(3, [[80,5],[80,4],[80,4]])], tpl(8,12), { kind:'estimate', load:70 }],
+    ['H', exs.bench, [E(30, [[80,12],[80,12],[80,12]], T812)], tpl(8,12), { kind:'gap', load:72.5 }],
+    ['I0', exs.bench, [], tpl(8,12,3,0), { kind:'first', load:null, reps:[8,8,8] }],
+    ['I60', exs.bench, [], tpl(8,12,3,60), { kind:'first', load:60, reps:[8,8,8] }],
+    ['J', exs.squat, [E(3, [[100,5],[100,5],[100,5]])], tpl(8,12), { kind:'estimate', load:85 }],
+    ['M', exs.bench, [E(5, [[80,12],[80,12],[80,12]], T812), E(2, [[100,5],[100,5],[100,5]], { lo:3, hi:5 })], tpl(8,12), { kind:'up', load:82.5 }],
+    ['K', exs.pull, [E(3, [[0,8],[0,7],[0,6]])], tpl(6,10), { kind:'reps', load:0, reps:[9,8,7] }],
+    ['L', exs.lat, [E(3, [[8,15],[8,15],[8,15]], { lo:12, hi:15 })], tpl(12,15), { kind:'up', load:9 }],
+    ['N', exs.row, [E(20, [[40,12],[40,12],[40,12]], T812), E(10, [[45,12],[45,12],[45,12]], T812), E(3, [[50,12],[50,12],[50,12]], T812)], tpl(8,12), { kind:'up', load:55 }],
+    ['O', exs.bench, [E(3, [[80,10],[80,10],[80,10]])], null, { kind:'same', load:80, reps:[11,11,11] }],
+  ];
+  const results = cases.map(([name, ex, hist, item, want]) => {
+    const got = progress(hist, ex, item, ref);
+    const ok = got.kind === want.kind && got.load === want.load && (!want.reps || JSON.stringify(got.reps) === JSON.stringify(want.reps));
+    return { name, ok, want: JSON.stringify(want), got: JSON.stringify({ kind:got.kind, load:got.load, reps:got.reps }) };
+  });
+  // migração
+  const m1 = { exerciseId:'x', load:80, sets:3, reps:10 }; const r1 = migrateEntry(m1); const snap = JSON.stringify(m1); const r1b = migrateEntry(m1);
+  results.push({ name:'mig-convert', ok: r1 === 'converted' && r1b === 0 && JSON.stringify(m1) === snap && m1.log.length === 3 && m1.log[2].load === 80, want:'converted, idempotent', got: r1 + ',' + r1b });
+  const m2 = { exerciseId:'x', log:[{ load:80, reps:10 }, { load:80, reps:9 }], load:85, sets:2, reps:10 }; const r2r = migrateEntry(m2);
+  results.push({ name:'mig-reconcile', ok: r2r === 'reconciled' && m2.log.every(q => q.load === 85 && q.reps === 10), want:'reconciled 85×10', got: r2r + ' ' + JSON.stringify(m2.log) });
+  const m3 = { exerciseId:'x', load:null, sets:0, reps:'abc' }; migrateEntry(m3);
+  results.push({ name:'mig-bad', ok: m3.log.length === 1 && m3.log[0].load === 0 && m3.log[0].reps === 0 && m3.sets === 1, want:'1×{0,0}', got: JSON.stringify(m3.log) });
+  const it = { sets:3, reps:10, load:80 }; migrateItem(it);
+  results.push({ name:'mig-item', ok: it.repMin === 8 && it.repMax === 12, want:'8–12', got: it.repMin + '–' + it.repMax });
+  return results;
+}
+function viewSelftest(){
+  const res = runSelfTest(), p = res.filter(r => r.ok).length;
+  console.table(res);
+  $view().innerHTML = `<div class="section-title"><h2>${t('selftest_title')}</h2></div>
+    <div class="card" style="margin-bottom:12px;border-color:${p === res.length ? 'var(--good)' : 'var(--danger)'}"><b>${t('selftest_summary', { p, n: res.length })}</b></div>
+    <div class="card"><table class="hist"><tbody>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'}</td><td><b>${esc(r.name)}</b></td><td class="faint" style="font-size:12px;word-break:break-all">${esc(r.got)}${r.ok ? '' : '<br>≠ ' + esc(r.want)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
 /* ---------------- 7) ROTAS E EVENTOS ---------------- */
-const ROUTES = { mapa:viewMapa, treinos:viewTreinos, historico:viewHistorico, consistencia:viewConsistencia, exercicios:viewExercicios };
-const SCREEN_EN = { mapa:'map', treinos:'workouts', historico:'progress', consistencia:'consistency', exercicios:'exercises' };
+const ROUTES = { mapa:viewMapa, treinos:viewTreinos, historico:viewHistorico, consistencia:viewConsistencia, exercicios:viewExercicios, selftest:viewSelftest };
+const SCREEN_EN = { mapa:'map', treinos:'workouts', historico:'progress', consistencia:'consistency', exercicios:'exercises', selftest:'selftest' };
 let lastScreen = null;
 function route(){
   const name = (location.hash||'').replace('#','') || 'mapa';
@@ -1757,12 +2378,13 @@ function switchLang(lang, source){
   if(m && modalRerender) modalRerender(m); else if(m) closeModal();
   if(picker) renderPicker();
 }
-window.addEventListener('hashchange', () => { closeModal(); route(); window.scrollTo(0,0); });
+window.addEventListener('hashchange', () => { closePicker(); closeModal(); route(); window.scrollTo(0,0); });
 
 document.addEventListener('click', ev => {
   if(ev.target.closest('#layer2')){ const sb = ev.target.closest('[data-step]'); if(!sb) return; }   // o seletor tem o próprio handler
   const stepBtn = ev.target.closest('[data-step]');
-  if(stepBtn){ const inp = stepBtn.parentElement.querySelector('input'); inp.value = Math.max(0, Math.round(((+inp.value||0) + (+stepBtn.dataset.step))*100)/100); return; }
+  if(stepBtn){ const inp = stepBtn.parentElement.querySelector('input'); const cur = num(inp.value) ?? num(inp.placeholder) ?? 0;
+    inp.value = Math.max(0, Math.round((cur + (+stepBtn.dataset.step))*100)/100); inp.dispatchEvent(new Event('input', { bubbles:true })); return; }
   const el = ev.target.closest('[data-action]');
   const mEl = ev.target.closest('.m');
   if(mEl && !el){ const m = mEl.dataset.m; ui.selected = (ui.selected === m) ? null : m; viewMapa();
@@ -1771,8 +2393,8 @@ document.addEventListener('click', ev => {
     return; }
   if(!el) return;
   const a = el.dataset.action;
-  if(a === 'scrim'){ if(ev.target === el){ if(!S.settings.onboarded){ S.settings.onboarded = true; save(); track('onboarding_dismissed'); } closeModal(); } return; }
-  if(a === 'close') return closeModal();
+  if(a === 'scrim'){ if(ev.target === el){ if(modalCloseGuard && !modalCloseGuard()) return; if(!S.settings.onboarded){ S.settings.onboarded = true; save(); track('onboarding_dismissed'); } closeModal(); } return; }
+  if(a === 'close'){ if(modalCloseGuard && !modalCloseGuard()) return; return closeModal(); }
   if(a === 'toggle-lang') return switchLang(LANG === 'en' ? 'pt' : 'en', 'header');
   if(a === 'set-lang') return switchLang(el.dataset.lang, 'settings');
   if(a === 'band'){ ui.band = el.dataset.band; track('rep_range_filter_changed', { context:'map', rep_range:ui.band }); return viewMapa(); }
@@ -1785,6 +2407,9 @@ document.addEventListener('click', ev => {
   if(a === 'new-exercise') return openExerciseEditor(null, el.dataset.muscle);
   if(a === 'open-debug') return openDebug();
   if(a === 'show-all'){ ui.showAll = true; return viewHistorico(); }
+  if(a === 'draft-resume'){ const d = readDraft(); if(d) openSession({ resume:d }); return; }
+  if(a === 'draft-discard') return confirmBox(t('confirm_discard_draft'), t('draft_discard'), () => { const d = readDraft(); clearDraft();
+    if(d) track('session_draft_discarded', { sets_done: draftSetsDone(d.draft), reason:'user' }); route(); });
   if(a === 'repeat-session'){ closeModal(); return openSession({ repeatFrom: el.dataset.id }); }
   if(a === 'browse-library') return openPicker({ context:'browse', onPick: id => { route(); openExercise(id); } });
   if(a === 'new-cardio') return openCardio({ source:'consistency' });
@@ -1809,9 +2434,11 @@ document.addEventListener('click', ev => {
   if(a === 'reset') return confirmBox(t('confirm_reset'), t('delete_all'), () => {
     const user = S.user, st = S.settings; S = migrate(freshState()); S.user = user; S.settings = st; save(); syncPersonProps(); track('data_reset'); route(); });
 });
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(picker) closePicker(); else closeModal(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(picker && picker.create){ picker.create = null; renderPicker(); } else if(picker) closePicker(); else if(!modalCloseGuard || modalCloseGuard()) closeModal(); } });
 
 initAnalytics();
+if(pendingMigration.converted || pendingMigration.reconciled) save();   // grava já no formato novo
+flushMigration('load');
 applyStatic();
 loadGIS();
 route();

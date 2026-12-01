@@ -1,0 +1,5 @@
+tests/out/
+tools/library/sources/
+__pycache__/
+*.pyc
+.DS_Store
