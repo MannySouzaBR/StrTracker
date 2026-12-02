@@ -50,7 +50,7 @@ async def main():
             await pg.click('a[data-tab=historico]'); await pg.click('[data-action=repeat-session] >> nth=0'); await pg.wait_for_timeout(150)
             await scan(pg, lang, 'repeat-modal'); await pg.screenshot(path=f'v21_{lang}_repeat.png')
             date = await pg.input_value('#ssDate'); n_entries = await pg.evaluate("document.querySelectorAll('#ssItems .sx-ex').length")
-            await pg.click('[data-sx-step=load][data-d="1"] >> nth=0'); await pg.click('#saveSs'); await pg.wait_for_timeout(150)
+            await pg.click('[data-sx-step=load][data-d="1"] >> nth=0'); await pg.click('#saveSs'); await pg.click('[data-sx-rate="2"]'); await pg.wait_for_timeout(150)
             print(lang, 'repeat: date', date, 'entries', n_entries)
             # ---- consistency
             await pg.click('a[data-tab=consistencia]'); await pg.wait_for_timeout(150)
