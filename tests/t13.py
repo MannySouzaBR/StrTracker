@@ -27,6 +27,7 @@ async def main():
         await pg.fill('#sx-ex-0 .sx-row[data-j="0"] [data-sx=reps]','5'); await pg.click('#sx-ex-0 .sx-row[data-j="0"] [data-sx-done]')
         n1 = await pg.evaluate("S.sessions.length"); await pg.click('#saveSs'); await pg.wait_for_timeout(100)
         if await pg.evaluate("!!document.querySelector('[data-sx-finish=discard]')"): await pg.click('[data-sx-finish=discard]'); await pg.wait_for_timeout(150)
+        if await pg.evaluate("!!document.querySelector('[data-sx-rate]')"): await pg.click('[data-sx-rate=""]'); await pg.wait_for_timeout(150)
         print('bodyweight saved:', await pg.evaluate("S.sessions.length")-n1, await pg.evaluate("document.querySelector('.toast')?.innerText"))
         # editor chips show translated plate/other before library load
         await pg.evaluate("openExerciseEditor(null)"); await pg.wait_for_timeout(100)

@@ -52,9 +52,9 @@ async def main():
         await pg.click('#sx-ex-0 .sx-row[data-j="1"] [data-sx-done]'); await pg.click('.sx-rirstrip [data-rir-v="1"]')
         print('rir strip opened:', strip, '| progress tag:', await pg.inner_text('#sxProg'))
         await pg.screenshot(path='v3_session_live.png')
-        # Escape must NOT close (dirty)
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(50); print('modal still open after Esc:', await pg.evaluate("!!document.querySelector('#ssItems')"), 'discard panel:', await pg.evaluate("!!document.querySelector('[data-sx-discard]')"))
-        await pg.click('[data-sx-panel]')
+        # Esc minimizes: the session keeps running in the bar, nothing is lost
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(80); print('minimized after Esc:', await pg.evaluate("!document.querySelector('#ssItems') && !!document.querySelector('#sessionBar')"))
+        await pg.click('#sessionBar'); await pg.wait_for_timeout(150)
         # language switch keeps values
         await pg.evaluate("switchLang('pt','header')"); await pg.wait_for_timeout(80)
         print('after lang switch: set1 load', await pg.input_value('#sx-ex-0 .sx-row[data-j="0"] [data-sx=load]'), 'done rows', await pg.evaluate("document.querySelectorAll('.sx-row.done').length"), 'why:', await pg.inner_text('#sx-ex-0 .sx-why'))
@@ -69,7 +69,7 @@ async def main():
         print('resumed: done', await pg.evaluate("document.querySelectorAll('.sx-row.done').length"), 'load', await pg.input_value('#sx-ex-0 .sx-row[data-j="0"] [data-sx=load]'), 'rir btn', await pg.inner_text('#sx-ex-0 .sx-row[data-j="0"] [data-sx-rir]'))
         # finish with unticked → panel → save all
         await pg.click('#saveSs'); await pg.wait_for_timeout(80); print('unticked panel:', await pg.evaluate("!!document.querySelector('[data-sx-finish=save_all]')"))
-        await pg.click('[data-sx-finish=save_all]'); await pg.wait_for_timeout(250)
+        await pg.click('[data-sx-finish=save_all]'); await pg.wait_for_timeout(100); await pg.click('[data-sx-rate="4"]'); await pg.wait_for_timeout(250)
         sc = await pg.evaluate("eventLog.find(e=>e.event==='session_completed').props"); ex0 = sc['exercises'][0]
         print('session_completed:', {k:sc[k] for k in ['logging_mode','sets_ticked_count','rir_sets_count','suggestions_shown','suggestions_accepted','draft_restored','unticked_discarded_count','total_sets']})
         print('exercise[0]:', {k:ex0[k] for k in ['exercise_name','sets','load_kg','set_loads','set_reps','set_rir','suggestion_kind','suggested_load_kg','suggestion_outcome','target_rep_min','target_rep_max']})
@@ -91,7 +91,7 @@ async def main():
         await pg.fill('#sx-ex-0 .sx-row[data-j="0"] [data-sx=load]', '1'); await pg.click('#sx-ex-0 [data-sx-apply]'); print('chip reset value:', repr(await pg.input_value('#sx-ex-0 .sx-row[data-j="0"] [data-sx=load]')))
         # discard via cancel
         await pg.click('#sx-ex-0 .sx-row[data-j="0"] [data-sx-done]'); await pg.wait_for_timeout(500)
-        await pg.click('[data-sx-cancel]'); await pg.click('[data-sx-discard]'); await pg.wait_for_timeout(100)
+        await pg.click('[data-sx-discardbtn]'); await pg.click('[data-sx-discard]'); await pg.wait_for_timeout(100)
         print('discarded closed:', await pg.evaluate("!document.querySelector('#ssItems')"), 'draft gone:', await pg.evaluate("localStorage.getItem('liftmap:draft')===null"))
         print('errors:', errs)
         await b.close()

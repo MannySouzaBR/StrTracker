@@ -10,7 +10,7 @@ async def main():
             await pg.click('#obLangNext')
             if named: await pg.fill('#obName','Alex'); await pg.click('#obNext')
             else: await pg.click('#obSkip')
-            await pg.click('[data-ob=demo]'); await pg.click('a[data-tab=treinos]'); await pg.click('[data-action=start-session] >> nth=0'); await pg.click('#saveSs')
+            await pg.click('[data-ob=demo]'); await pg.click('a[data-tab=treinos]'); await pg.click('[data-action=start-session] >> nth=0'); await pg.click('#saveSs'); await pg.click('[data-sx-rate="3"]'); await pg.wait_for_timeout(100)
             calls = await pg.evaluate("Array.from(window.posthog).map(c=>c[0]).filter(n=>['identify','setPersonProperties'].includes(n))")
             print('named' if named else 'anonymous', '-> person calls:', calls, 'errors', errs); await pg.close()
         await b.close()

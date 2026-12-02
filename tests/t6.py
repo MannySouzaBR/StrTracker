@@ -35,15 +35,16 @@ async def tour(pg, lang, shots):
     await pg.click('#musclePanel .ex-row >> nth=0'); await pg.wait_for_timeout(150); await scan(pg, lang, 'exercise-modal')
     if shots: await pg.screenshot(path=f'i18n_{lang}_ex.png')
     await pg.click('#logEx'); await pg.wait_for_timeout(150); await scan(pg, lang, 'session-modal')
-    await pg.click('#saveSs'); await pg.wait_for_timeout(200)
+    await pg.click('#saveSs'); await pg.wait_for_timeout(80)
+    if await pg.evaluate("!!document.querySelector('[data-sx-rate]')"): await pg.click('[data-sx-rate=""]'); await pg.wait_for_timeout(150)
     for tab in ['treinos','historico','exercicios']:
         await pg.click(f'a[data-tab={tab}]'); await pg.wait_for_timeout(150); await scan(pg, lang, tab)
     if shots: await pg.screenshot(path=f'i18n_{lang}_settings.png', full_page=True)
     await pg.click('a[data-tab=treinos]'); await pg.click('[data-action=edit-workout] >> nth=0'); await scan(pg, lang, 'workout-editor'); await pg.click('.modal [data-action=close]')
-    await pg.click('[data-action=start-session] >> nth=0'); await scan(pg, lang, 'session-from-workout'); await pg.click('.modal [data-action=close]')
+    await pg.click('[data-action=start-session] >> nth=0'); await scan(pg, lang, 'session-from-workout'); await pg.click('[data-sx-discardbtn]'); await pg.click('[data-sx-discard]')
     await pg.click('a[data-tab=exercicios]'); await pg.click('text=' + ('+ New exercise' if lang=='en' else '+ Novo exercício')); await scan(pg, lang, 'exercise-editor'); await pg.click('.modal [data-action=close]')
     await pg.click('#cloudBtn'); await pg.wait_for_timeout(100); await scan(pg, lang, 'backup-modal'); await pg.click('.modal [data-action=close]')
-    await pg.click('#phPill'); await pg.wait_for_timeout(100); await pg.keyboard.press('Escape')
+    await pg.evaluate("openDebug()"); await pg.wait_for_timeout(100); await pg.keyboard.press('Escape')
     # debug modal contains event names (english) – only scan the header paragraph
 async def main():
     async with async_playwright() as pw:
@@ -62,7 +63,7 @@ async def main():
         await pg.fill('[data-sx=reps] >> nth=0','5')
         await pg.evaluate("switchLang('pt','header')"); await pg.wait_for_timeout(100)
         reps=await pg.input_value('[data-sx=reps] >> nth=0'); print('rerender keeps input:', reps)
-        await scan(pg,'pt','session-after-switch'); await pg.click('.modal [data-action=close]'); await pg.click('[data-sx-discard]')
+        await scan(pg,'pt','session-after-switch'); await pg.click('[data-sx-discardbtn]'); await pg.click('[data-sx-discard]')
         await tour(pg,'pt',True)
         # Drive backup + restore on a PT device B
         await pg.click('#cloudBtn'); await pg.click('.modal [data-action=drive-backup]'); await pg.wait_for_timeout(500)

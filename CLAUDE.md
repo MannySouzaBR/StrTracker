@@ -26,23 +26,36 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
 ## Arquitetura (index.html)
 - **Estado:** `S = { version:1, schema:2, user, exercises, workouts, sessions, cardio, settings }`.
   - `save()` grava e incrementa `dataRev`; `historyFor()` é memoizado em cima dele.
-  - O rascunho do treino em andamento fica em `liftmap:draft`.
+  - O rascunho do treino em andamento fica em `liftmap:draft`; o timer de descanso em `liftmap:rest`.
 - **Sessão (v3).** Cada entrada tem a forma `{exerciseId, log:[{load, reps, rir?}], target?:{lo,hi}}`.
   - Os campos `load/sets/reps` são um espelho legado (`syncLegacy`/`legacyOf`), mantido para clientes antigos.
+  - Opcionais da v3.2 (sem subir `schema`; ausente = não registrado): `log[].rest` (segundos desde o ✓ anterior), `note` (nota do exercício) e `warmup:[{load,reps}]`.
+    O aquecimento fica **fora** do `log` de propósito: nada de volume, progressão ou recorde o enxerga. `migrateEntry` preserva e higieniza os três.
+  - Esforço do treino (v3.3): `session.effort` 1–5 (☁️ leve e fofo → 🥵 esforço máximo, tabela `EFFORT`), opcional e editável depois.
+    É a base dos relatórios/insights mensais: junto com `startedAt`/`finishedAt` (duração real) e `date`. `migrate()` descarta valores fora de 1–5.
 - **Progressão:**
   - `progress(hist, ex, item, refDate)` é uma função pura. Ela faz dupla progressão dentro da faixa de reps e leva em conta o RIR (alvo 2).
   - Os incrementos dependem do equipamento (`baseIncrement`), com um passo aprendido do histórico (`incrementFor`).
   - Tipos de sugestão: `up`, `up_big`, `up_easy`, `same`, `complete_sets`, `repeat_miss`, `drop`, `gap`, `estimate`, `first`, `reps`, `reps_top`.
   - O wrapper é `suggestFor()`.
   - O self-test fica na rota `#selftest` (`runSelfTest()`).
+- **Fluxo de treino (v3.3):** tudo começa em "Iniciar treino" (`openStartSheet`): primeiro **recorrente** (treinos salvos) ou **avulso** (vazio, músculos pendentes, repetir). O "+ Treino de força" do calendário entra pela mesma folha, com a data.
+  - O treino em andamento fica salvo em `liftmap:draft` desde a abertura (mesmo vazio) e roda com cronômetro até **Concluir** ou **Descartar**. Fechar (✕/Esc/fora) só **minimiza**: a barra `#sessionBar` mostra o tempo e retoma.
+  - Ao concluir, o app pede o esforço (pode pular). O calendário de Consistência mostra o emoji do dia e o resumo do mês.
 - **Modal de treino** (`openSession`/`openSessionInner`):
   - Placeholders mostram a sugestão; um campo vazio vale o placeholder.
   - A carga digitada é copiada para as séries de baixo.
   - Cada série tem ✓ e faixa de RIR, mais botões ±série.
   - Há um painel para séries não marcadas.
   - O rascunho é persistido com debounce.
-  - `modalCloseGuard` impede perder um treino em andamento.
+  - `modalCloseGuard` minimiza o treino em andamento (nunca descarta sem o botão Descartar).
   - Ao abrir um treino novo com rascunho existente, o app pergunta se retoma ou descarta.
+- **Ferramentas (v3.2):**
+  - Folha "Iniciar treino" (`openStartSheet`): treinos salvos com o "Próximo" da rotação (`nextWorkoutId`), treino livre, músculos pendentes e repetir sessão avulsa.
+  - Músculos pendentes: `WEEK_TARGET` (séries mínimas por semana, seg–dom) → `weekVolume`/`muscleGaps`; `gapOptions` dá 3 opções (conhecido recente, conhecido esquecido, novo da biblioteca).
+    Dentro do treino, o seletor abre em `mode:'gaps'`.
+  - Timer de descanso global (`restStart`/`restRender`, pílula `#restPill`): inicia ao marcar ✓ (desligável em "Timer automático"); ±15 s fica salvo por exercício em `settings.restByEx`.
+  - Aquecimento (`warmupSets`), calculadora de anilhas (`platesFor`, barra por equipamento em `settings.bars`) e nota por exercício.
 - **Biblioteca de exercícios** (`data/exercises.json`):
   - Formato: `{equipment:{key:[en,pt]}, exercises:[{id, n:[en,pt], p, s, q, a?, c?, h?, r?}]}`.
   - `a` = apelidos, `c` = stretch/plyo, `h` = oculto (duplicata, mantido só por causa de IDs antigos), `r` = exercício "principal" (desempate na busca).
@@ -54,7 +67,7 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
   - Fluxo: região → exercício, com busca.
   - "+ Criar …" abre o formulário de exercício personalizado (`renderPickerCreate`/`pickerCreateSave`). Nele o equipamento é obrigatório.
 - **Backup:** Google Drive via GIS token client, escopo `drive.file`. Também dá para exportar e importar arquivo.
-- **Analytics:** PostHog (o `phc_` público já está no HTML, em `window.STRTRACKER_POSTHOG`).
+- **Analytics:** PostHog (o `phc_` público já está no HTML, em `window.STRTRACKER_POSTHOG`). Não há botão do PostHog na interface; o painel de eventos abre em `#debug`.
   - Todo evento passa por `track()`, com nomes `object_verb` em snake_case e inglês.
   - `identify` só acontece quando o usuário tem nome.
   - Propriedades de pessoa saem via `syncPersonProps()`.
@@ -69,6 +82,7 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
   - `t11`: registro série a série, rascunho e paridade de migração com a v2.2 (`tests/fixtures/index_v22.html`).
   - `t12`: busca e criação de exercício.
   - `t13`: toque duplo e exercícios de peso corporal.
+  - `t14`: iniciar treino (recorrente/avulso), sessão minimizada com cronômetro, esforço e calendário, músculos pendentes, timer (relógio simulado), aquecimento, anilhas e notas.
   - `t6`: bilíngue, Drive simulado e offline.
   - `t9`: seletor, repetir treino, consistência e cardio.
   - `t7`: chamadas de pessoa no PostHog.
@@ -91,4 +105,4 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
 - Pendências conhecidas: cerca de 300 nomes PT antigos ainda têm palavras em inglês (variações raras). Não há mídia (fotos e vídeos).
 
 ## Roadmap (ideias combinadas, ainda não feitas)
-Séries de aquecimento, timer de descanso, calculadora de anilhas, RIR alvo por exercício do treino, alternar RPE/RIR, menu por série (copiar/apagar), superséries, programas/periodização, sincronização na nuvem, fotos dos exercícios.
+relatórios/insights mensais (usar `session.effort` + duração), kg/lb, superséries, metas semanais editáveis por músculo, RIR alvo por exercício do treino, alternar RPE/RIR, menu por série (copiar/apagar), detecção de platô, programas/periodização, sincronização na nuvem, fotos dos exercícios.
