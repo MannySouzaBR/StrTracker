@@ -62,7 +62,7 @@ async def main():
             await pg.click('[data-action=cal-next]')
             await pg.click('.day.today'); await pg.wait_for_timeout(100); await scan(pg, lang, 'day-modal'); await pg.screenshot(path=f'v21_{lang}_day.png')
             await pg.click('[data-action=day-cardio]'); await pg.wait_for_timeout(100)
-            await pg.click('[data-ct=swim]'); await pg.click('[data-int=hard]'); await pg.fill('#cdKm','1.5')
+            await pg.click('[data-ct=swim]'); await pg.click('[data-cd-eff="4"]'); await pg.fill('#cdKm','1.5')
             await scan(pg, lang, 'cardio-modal'); await pg.screenshot(path=f'v21_{lang}_cardio.png')
             await pg.click('#saveCd'); await pg.wait_for_timeout(150)
             todaycls = await pg.evaluate("document.querySelector('.day.today').className")

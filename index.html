@@ -68,6 +68,8 @@
   .brand h1{font-size:20px;font-weight:800}
   .brand small{display:block;color:var(--ink-3);font-size:12px;margin-top:-2px}
   @media(max-width:480px){.brand small{display:none}}
+  @media(max-width:350px){.ph-pill{padding:6px 8px}#langBtnText{display:none}}
+  body:has(#layer:empty) #restPill{top:calc(64px + env(safe-area-inset-top, 0px))}   /* sem janela aberta: abaixo do cabeçalho (idioma/ajustes ficam clicáveis) */
   .ss-head{display:flex;align-items:flex-start;gap:8px}.ss-head div{flex:1;min-width:0}
   .ph-pill{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;color:var(--ink-2)}
   .ph-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
@@ -276,6 +278,33 @@
   .eff-bar .eb-track i{display:block;height:100%;border-radius:99px}
   .eff-bar b{text-align:right;font-variant-numeric:tabular-nums}
   .eff-bar small{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v3.4: relatório mensal */
+  .rep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(min-width:560px){.rep-grid{grid-template-columns:repeat(3,1fr)}}
+  .rep-grid .stat b{font-size:20px}
+  .rep-grid .stat span{font-size:12px;color:var(--ink-3)}
+  .delta{display:inline-block;font-size:12px;font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
+  .delta.up{color:var(--good)} .delta.down{color:var(--ink-3)} .delta.eq{color:var(--ink-3)}
+  .rep-bars{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:16px}
+  .rep-bars .rb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;cursor:default}
+  .rep-bars .rb i{display:block;width:100%;max-width:38px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--accent) 45%,transparent);min-height:2px}
+  .rep-bars .rb.cur i{background:var(--accent)}
+  .rep-bars .rb b{font-size:11.5px;font-variant-numeric:tabular-nums;margin-bottom:3px;color:var(--ink-2)}
+  .rep-bars .rb small{font-size:11px;color:var(--ink-3);margin-top:4px;white-space:nowrap}
+  .rep-bars .rb:hover i{filter:brightness(1.25)}
+  .rep-tbl td,.rep-tbl th{text-align:right} .rep-tbl td:first-child,.rep-tbl th:first-child{text-align:left}
+  .rep-line{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .rep-line:first-of-type{border-top:0}
+  .rep-line span{flex:1;min-width:0}
+  .rep-line b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rep-meter{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+  .rep-meter i{display:block;height:100%;border-radius:99px;background:var(--good)}
+  .rep-ins{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+  .rest-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .rest-opts .chip{font-variant-numeric:tabular-nums}
+  .stair-unit{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+  .stair-unit button{font-size:11.5px;padding:3px 8px;border-radius:99px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink-2);cursor:pointer;text-transform:none;letter-spacing:0}
+  .stair-unit button.on{border-color:var(--cardio);color:var(--ink);background:color-mix(in srgb,var(--cardio) 18%,transparent)}
   /* v3.2: ferramentas de academia */
   .sx-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
   .sx-tool{border:1px solid var(--line-2);background:var(--bg);color:var(--ink-2);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -323,6 +352,7 @@
     </div>
     <div class="row" style="flex-wrap:nowrap;gap:6px">
       <button class="ph-pill" id="langBtn" data-action="toggle-lang" data-i18n-title="lang_btn_title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="langBtnText">EN</span></button>
+      <button class="ph-pill" id="setBtn" data-action="open-settings" data-i18n-title="settings_title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
       <button class="ph-pill" id="cloudBtn" data-action="open-backup" data-i18n-title="backup_btn_title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.4 4.5 4.5 0 0 0 7 18Z"/></svg><span class="dot" id="cloudDot"></span></button>
     </div>
   </header>
@@ -352,7 +382,7 @@
    STR tem SEMPRE [inglês, português] — uma mudança nova só entra com os dois.
    Eventos e propriedades do PostHog ficam em inglês, independentes da UI.
    ================================================================= */
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.5.0';
 const STORE_KEY = 'liftmap:v1';   // nome antigo de propósito: trocar apagaria os dados já salvos
 
 /* ---------------- 0) I18N ---------------- */
@@ -637,6 +667,8 @@ const STR = {
   back_to_list:     ['← Back', '← Voltar'],
   lib_pt_note:      ['', 'Nomes em português: parte de tradução comunitária, parte automática; o original em inglês aparece abaixo de cada um.'],
   n_exercises:      ['{n} exercises', '{n} exercícios'],
+  n_sessions_short: ['{n} sessions', '{n} sessões'],
+  n_sessions_short_1:['{n} session', '{n} sessão'],
   add_exercise_btn: ['+ Add exercise', '+ Adicionar exercício'],
   swap:             ['Swap', 'Trocar'],
   browse_library:   ['Browse library', 'Explorar biblioteca'],
@@ -653,6 +685,9 @@ const STR = {
   weekly_goal:      ['Weekly goal', 'Meta semanal'],
   weekly_goal_sub:  ['Active days per week (strength or cardio) to keep your streak going.', 'Dias ativos por semana (força ou cardio) para manter a sequência.'],
   days_per_week:    ['{n} days / week', '{n} dias / semana'],
+  days_per_week_1:  ['{n} day / week', '{n} dia / semana'],
+  goal_less:        ['One day fewer', 'Um dia a menos'],
+  goal_more:        ['One day more', 'Um dia a mais'],
   strength:         ['Strength', 'Força'],
   cardio:           ['Cardio', 'Cardio'],
   both:             ['Both', 'Ambos'],
@@ -695,9 +730,14 @@ const STR = {
   start_free_sub:   ['Start empty and add exercises, loads and reps as you go.', 'Comece vazio e vá adicionando exercícios, cargas e reps.'],
   start_recent:     ['Repeat a recent session', 'Repetir uma sessão recente'],
   wk_meta:          ['{n} exercises · {d}', '{n} exercícios · {d}'],
-  gaps_title:       ['Pending muscles this week', 'Músculos pendentes na semana'],
-  gaps_sub:         ['Effective sets since Monday vs. a weekly minimum. Pick one of the options to close the gap.', 'Séries efetivas desde segunda contra uma meta mínima semanal. Escolha uma das opções para fechar a diferença.'],
-  gaps_done:        ['Every muscle has hit its weekly minimum. 💪', 'Todos os músculos bateram a meta mínima da semana. 💪'],
+  gaps_title:       ['Pending muscles · last 7 days', 'Músculos pendentes · últimos 7 dias'],
+  gaps_sub:         ['Effective sets in your last 7 days (a rolling window, it doesn’t reset on Monday) vs. a weekly minimum. Pick one of the options to close the gap.', 'Séries efetivas nos seus últimos 7 dias (janela móvel, não zera na segunda) contra uma meta mínima semanal. Escolha uma das opções para fechar a diferença.'],
+  gap_last:         ['last trained: {d}', 'último treino: {d}'],
+  gap_never:        ['not yet', 'ainda não'],
+  gap_today:        ['today', 'hoje'],
+  gap_ago:          ['{n} days ago', 'há {n} dias'],
+  gap_ago_1:        ['yesterday', 'ontem'],
+  gaps_done:        ['Every muscle has hit its minimum in the last 7 days. 💪', 'Todos os músculos bateram a meta mínima nos últimos 7 dias. 💪'],
   gaps_btn:         ['🎯 Pending muscles', '🎯 Músculos pendentes'],
   gap_sets:         ['{n}/{g} sets', '{n}/{g} séries'],
   gap_more:         ['More options for {m}', 'Mais opções de {m}'],
@@ -730,7 +770,7 @@ const STR = {
   start_recurring:  ['Recurring workout', 'Treino recorrente'],
   start_recurring_sub: ['Follow one of your saved plans.', 'Siga um dos seus treinos salvos.'],
   start_oneoff:     ['One-off workout', 'Treino avulso'],
-  start_oneoff_sub: ['Build it as you go, with ideas for the muscles you still owe this week.', 'Monte na hora, com sugestões para os músculos pendentes da semana.'],
+  start_oneoff_sub: ['Build it as you go, with ideas for the muscles your last 7 days missed.', 'Monte na hora, com sugestões para os músculos pendentes dos últimos 7 dias.'],
   start_empty:      ['Start empty', 'Começar vazio'],
   start_back:       ['← Back', '← Voltar'],
   start_for_date:   ['Logging for {d}', 'Registrando para {d}'],
@@ -751,6 +791,87 @@ const STR = {
   effort_month:     ['Effort in {m}', 'Esforço em {m}'],
   effort_none:      ['Rate your workouts when you finish them to see your effort here.', 'Avalie seus treinos ao concluir para ver o esforço aqui.'],
   warm_short:       ['W', 'A'],
+  // v3.5: ajustes e descanso padrão
+  settings_title:   ['Settings', 'Ajustes'],
+  rest_default:     ['Default rest between sets', 'Descanso padrão entre séries'],
+  rest_default_sub: ['The timer starts with this when you tick a set. Auto uses your rep range (heavier sets rest longer).', 'O timer começa com esse tempo quando você marca uma série. Automático usa a faixa de reps (séries pesadas descansam mais).'],
+  rest_later:       ['You can change it later in Settings ⚙.', 'Dá para mudar depois em Ajustes ⚙.'],
+  rest_auto_opt:    ['Auto', 'Automático'],
+  rest_own:         ['{n} exercises keep their own rest time (set with ±15 s).', '{n} exercícios têm descanso próprio (ajustado com ±15 s).'],
+  rest_own_1:       ['1 exercise keeps its own rest time (set with ±15 s).', '1 exercício tem descanso próprio (ajustado com ±15 s).'],
+  rest_own_clear:   ['Use default', 'Usar o padrão'],
+  set_rest_sound:   ['Sound when the rest ends', 'Som ao fim do descanso'],
+  settings_done:    ['Done', 'Pronto'],
+  // v3.4: esforço no cardio, escada em andares/degraus, relatório mensal
+  cd_effort_sub:    ['Same 5-level scale as your strength workouts (optional).', 'A mesma escala de 5 níveis dos treinos de força (opcional).'],
+  climb:            ['Climbed (optional)', 'Subida (opcional)'],
+  unit_floors:      ['Floors', 'Andares'],
+  unit_steps:       ['Steps', 'Degraus'],
+  n_floors:         ['{n} floors', '{n} andares'],
+  n_floors_1:       ['{n} floor', '{n} andar'],
+  n_steps:          ['{n} steps', '{n} degraus'],
+  n_steps_1:        ['{n} step', '{n} degrau'],
+  rep_btn:          ['📊 {m} report', '📊 Relatório de {m}'],
+  rep_title:        ['Monthly report', 'Relatório mensal'],
+  rep_back:         ['‹ Consistency', '‹ Consistência'],
+  rep_partial:      ['Month in progress: compared with the first {n} days of {p}.', 'Mês em andamento: comparado com os primeiros {n} dias de {p}.'],
+  rep_partial_1:    ['Month in progress: compared with day 1 of {p}.', 'Mês em andamento: comparado com o dia 1 de {p}.'],
+  rep_empty:        ['Nothing logged in {m}. Log a workout or cardio and the report fills in.', 'Nada registrado em {m}. Registre um treino ou cardio e o relatório se preenche.'],
+  rep_overview:     ['Overview', 'Resumo'],
+  rep_active:       ['active days', 'dias ativos'],
+  rep_sessions:     ['strength workouts', 'treinos de força'],
+  rep_cardio:       ['cardio sessions', 'sessões de cardio'],
+  rep_sets:         ['working sets', 'séries de trabalho'],
+  rep_tonnage:      ['volume lifted', 'volume levantado'],
+  rep_cmin:         ['cardio minutes', 'minutos de cardio'],
+  rep_tmin:         ['training time', 'tempo de treino'],
+  rep_dur:          ['avg workout length', 'duração média do treino'],
+  rep_effort:       ['avg effort', 'esforço médio'],
+  rep_prs:          ['records', 'recordes'],
+  rep_intra:        ['Within the month', 'Evolução no mês'],
+  rep_intra_sub:    ['Week by week (Monday to Sunday, only the days inside this month).', 'Semana a semana (segunda a domingo, só os dias dentro deste mês).'],
+  rep_week:         ['Week {n}', 'Semana {n}'],
+  rep_wk_range:     ['{a}–{b}', '{a}–{b}'],
+  rep_col_days:     ['Days', 'Dias'],
+  rep_col_sets:     ['Sets', 'Séries'],
+  rep_col_vol:      ['Volume', 'Volume'],
+  rep_col_cmin:     ['Cardio', 'Cardio'],
+  rep_col_eff:      ['Effort', 'Esforço'],
+  rep_chart_sets:   ['Working sets per week', 'Séries de trabalho por semana'],
+  rep_lifts:        ['Strength progress this month', 'Evolução de força no mês'],
+  rep_lifts_sub:    ['Estimated 1RM, first vs. last time you did the exercise this month.', '1RM estimado, primeira vs. última vez que você fez o exercício no mês.'],
+  rep_lifts_none:   ['Repeat an exercise at least twice in the month to see its progress.', 'Repita um exercício pelo menos duas vezes no mês para ver a evolução.'],
+  rep_mom:          ['Month over month', 'Mês contra mês'],
+  rep_mom_sub:      ['{m} vs. {p}', '{m} vs. {p}'],
+  rep_new:          ['new', 'novo'],
+  rep_trend:        ['Last 6 months', 'Últimos 6 meses'],
+  rep_trend_days:   ['Active days', 'Dias ativos'],
+  rep_trend_vol:    ['Volume lifted (t)', 'Volume levantado (t)'],
+  rep_bench:        ['Benchmarks', 'Referências'],
+  rep_bench_self:   ['vs. your 3-month average', 'vs. sua média dos 3 meses anteriores'],
+  rep_bench_self_pace:['vs. your 3-month average, prorated to day {d}', 'vs. sua média dos 3 meses anteriores, proporcional ao dia {d}'],
+  rep_bench_best:   ['Your best month: {m} ({n} active days)', 'Seu melhor mês: {m} ({n} dias ativos)'],
+  rep_bench_best_now:['This is your best month so far! 🏆', 'Este é o seu melhor mês até agora! 🏆'],
+  rep_bench_who:    ['Health guidelines (WHO)', 'Recomendações de saúde (OMS)'],
+  rep_who_str:      ['Strength days per week', 'Dias de força por semana'],
+  rep_who_str_goal: ['goal: 2 or more', 'meta: 2 ou mais'],
+  rep_who_cardio:   ['Aerobic minutes per week', 'Minutos aeróbicos por semana'],
+  rep_who_cardio_goal:['goal: 150 (hard minutes count double)', 'meta: 150 (minutos intensos contam em dobro)'],
+  rep_muscles:      ['Muscles at their weekly minimum', 'Músculos na meta mínima semanal'],
+  rep_muscles_goal: ['average weekly sets vs. the pending-muscles target', 'média de séries por semana vs. a meta dos músculos pendentes'],
+  rep_muscles_low:  ['Below target: {l}', 'Abaixo da meta: {l}'],
+  rep_bench_soon:   ['Coming with accounts: see how you rank against other StrTracker users (global percentile).', 'Chega com as contas: veja sua posição entre os usuários do StrTracker (percentil global).'],
+  rep_insights:     ['Highlights', 'Destaques'],
+  rep_ins_week:     ['Your strongest week was {w}, with {n} working sets.', 'Sua semana mais forte foi a {w}, com {n} séries de trabalho.'],
+  rep_ins_muscle:   ['Most trained: {a}. Least trained: {b}.', 'Mais treinado: {a}. Menos treinado: {b}.'],
+  rep_ins_eff_up:   ['Effort went up in the second half of the month ({a} → {b}).', 'O esforço subiu na segunda metade do mês ({a} → {b}).'],
+  rep_ins_eff_down: ['Effort went down in the second half of the month ({a} → {b}). A lighter stretch helps recovery.', 'O esforço caiu na segunda metade do mês ({a} → {b}). Uma fase mais leve ajuda a recuperação.'],
+  rep_ins_lift:     ['Best progress: {n} (+{p}% estimated 1RM).', 'Maior evolução: {n} (+{p}% de 1RM estimado).'],
+  rep_ins_prs:      ['{n} records this month.', '{n} recordes neste mês.'],
+  rep_ins_prs_1:    ['1 record this month.', '1 recorde neste mês.'],
+  rep_t:            ['{n} t', '{n} t'],
+  rep_h:            ['{h} h {m} min', '{h} h {m} min'],
+  rep_min:          ['{n} min', '{n} min'],
 };
 const LANGS = ['en', 'pt'];
 const LOCALES = { en:'en-US', pt:'pt-BR' };
@@ -838,7 +959,7 @@ function freshState(){
     version:1, schema:2,
     user:{ id: uid('u'), name:'' },
     exercises: DEFAULT_EXERCISES.map(([pt,en,p,s,q]) => ({ id:'ex_'+slug(pt), name:pt, primary:p, secondary:s, equipment:q, custom:false })),
-    cardio: [],     // {id, date, type, minutes, km|null, intensity, notes}
+    cardio: [],     // {id, date, type, minutes, km|null, intensity, notes, effort?1–5, floors?|steps? (escada)}
     workouts: [],
     sessions: [],   // {id, date, workoutId|null, startedAt, finishedAt, entries:[{exerciseId, log:[{load,reps,rir?}], target?:{lo,hi}, load,sets,reps (espelho)}]}
   };
@@ -879,15 +1000,22 @@ function flushMigration(trigger){
     track('data_migrated', { from_schema:1, to_schema:2, entries_converted:pendingMigration.converted, entries_reconciled:pendingMigration.reconciled, trigger });
   pendingMigration = { converted:0, reconciled:0 };
 }
+const REST_OPTS = [60, 90, 120, 150, 180, 240];   // descanso padrão fixo (s); fora disso = 'auto'
 function migrate(s){
   (s.sessions || []).forEach(ss => { (ss.entries || []).forEach(e => { const r = migrateEntry(e); if(r) pendingMigration[r]++; });
     if(ss.effort != null){ const v = Math.round(+ss.effort); if(v >= 1 && v <= 5) ss.effort = v; else delete ss.effort; } });
   (s.workouts || []).forEach(w => (w.items || []).forEach(migrateItem));
   s.schema = 2;   // marcador; NÃO mexemos em version (versões antigas descartariam os dados)
   if(!Array.isArray(s.cardio)) s.cardio = [];
+  s.cardio = s.cardio.filter(c => c && typeof c === 'object');   // entradas nulas quebrariam o calendário
+  s.cardio.forEach(c => {   // v3.4: opcionais do cardio (ausente = não registrado)
+    c.minutes = Math.max(0, Math.round(+c.minutes || 0));
+    if(c.effort != null){ const v = Math.round(+c.effort); if(v >= 1 && v <= 5) c.effort = v; else delete c.effort; }
+    ['floors', 'steps'].forEach(k => { if(c[k] != null){ const v = Math.round(+c[k]); if(v >= 1 && v <= 100000) c[k] = v; else delete c[k]; } }); });
   (s.exercises||[]).forEach(e => { if(!e.equipment && EX_EQUIP[e.id]) e.equipment = EX_EQUIP[e.id]; });
   s.settings = { autoBackup:true, lastBackupAt:null, driveFileId:null, driveConnectedOnce:false, backupPending:false,
     onboarded: !!((s.sessions && s.sessions.length) || (s.user && s.user.name)), lang: defaultLang(), weeklyGoal:3, restAuto:true, restSound:true, ...(s.settings||{}) };
+  if(s.settings.restSec !== 'auto' && !REST_OPTS.includes(s.settings.restSec)) s.settings.restSec = 'auto';   // v3.5: descanso padrão
   if(!LANGS.includes(s.settings.lang)) s.settings.lang = 'en';
   return s;
 }
@@ -931,6 +1059,8 @@ function syncPersonProps(){
     weekly_goal: S.settings.weeklyGoal,
     last_session_date: S.sessions.length ? S.sessions[S.sessions.length-1].date : null,
     preferred_language: LANG,
+    rest_default_sec: S.settings.restSec === 'auto' ? null : S.settings.restSec ?? null,
+    rest_default_mode: S.settings.restSec === 'auto' || S.settings.restSec == null ? 'auto' : 'fixed',
     uses_rir: (() => { const l = sortedSessions().pop(); return !!(l && l.entries.some(e => (e.log || []).some(x => x.rir != null))); })(),
   });
 }
@@ -1085,6 +1215,37 @@ function renderDriveStatus(){
   const dot = document.getElementById('cloudDot'); if(!dot) return;
   dot.style.background = !DRIVE_ENABLED ? 'var(--ink-3)' : S.settings.backupPending ? 'var(--accent)' : S.settings.lastBackupAt ? 'var(--good)' : 'var(--ink-3)';
 }
+let settingsRender = null;
+const refreshSettings = () => { const m = layer().querySelector('.modal'); if(m && settingsRender && modalRerender === settingsRender) settingsRender(m); };
+function openSettings(source = 'header'){
+  track('settings_opened', { source });
+  const render = (m) => {
+    const own = Object.keys(S.settings.restByEx || {}).length, goal = S.settings.weeklyGoal || 3;
+    m.innerHTML = `<div class="modal-head"><h2>${t('settings_title')}</h2>${closeBtn()}</div>
+      <div class="mini" style="margin:4px 0 8px">${t('language')}</div>
+      <div class="seg">${LANGS.map(l => `<button class="${LANG === l ? 'on' : ''}" data-set-lang="${l}">${l === 'en' ? '🇺🇸 English' : '🇧🇷 Português'}</button>`).join('')}</div>
+      <div class="mini" style="margin:20px 0 4px">⏱ ${t('rest_default')}</div>
+      <p class="faint" style="font-size:12.5px;margin:0 0 8px">${t('rest_default_sub')}</p>
+      ${restChips('data-set-rest')}
+      ${own ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="faint" style="flex:1;font-size:12.5px">${tn('rest_own', own)}</span><button class="btn sm ghost" data-set-rest-clear>${t('rest_own_clear')}</button></div>` : ''}
+      <label class="row" style="gap:8px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" data-set-toggle="restAuto" ${S.settings.restAuto === false ? '' : 'checked'} style="width:auto"> ${t('rest_auto')}</label>
+      <label class="row" style="gap:8px;margin-top:8px;cursor:pointer;font-size:14px"><input type="checkbox" data-set-toggle="restSound" ${S.settings.restSound === false ? '' : 'checked'} style="width:auto"> ${t('set_rest_sound')}</label>
+      <div class="mini" style="margin:20px 0 4px">${t('weekly_goal')}</div>
+      <div class="row" style="flex-wrap:nowrap"><span class="muted" style="flex:1;font-size:13px">${t('weekly_goal_sub')}</span>
+        <button class="btn icon" data-set-goal="-1" aria-label="${t('goal_less')}">−</button><b style="min-width:96px;text-align:center">${tn('days_per_week', goal)}</b><button class="btn icon" data-set-goal="1" aria-label="${t('goal_more')}">+</button></div>
+      <div class="modal-foot"><button class="btn primary" data-action="close">${t('settings_done')}</button></div>`;
+    m.querySelectorAll('[data-set-lang]').forEach(b => b.onclick = () => { if(b.dataset.setLang !== LANG) switchLang(b.dataset.setLang, 'settings_modal'); });
+    m.querySelectorAll('[data-set-rest]').forEach(b => b.onclick = () => { const v = b.dataset.setRest; setRestPref(v === 'auto' ? 'auto' : +v, 'settings_modal'); render(m); });
+    const clr = m.querySelector('[data-set-rest-clear]'); if(clr) clr.onclick = () => { track('rest_overrides_cleared', { count: Object.keys(S.settings.restByEx || {}).length }); S.settings.restByEx = {}; save(); render(m); };
+    m.querySelectorAll('[data-set-toggle]').forEach(c => c.onchange = () => { const k = c.dataset.setToggle; S.settings[k] = c.checked; save();
+      if(k === 'restAuto'){ if(!c.checked && rest) restClear(); track('rest_timer_auto_toggled', { enabled: c.checked, source:'settings_modal' }); }
+      else { if(rest) restRender(); track('rest_sound_toggled', { enabled: c.checked, source:'settings_modal' }); } });
+    m.querySelectorAll('[data-set-goal]').forEach(b => b.onclick = () => { const g = Math.max(1, Math.min(7, (S.settings.weeklyGoal || 3) + (+b.dataset.setGoal))); if(g === S.settings.weeklyGoal) return;
+      S.settings.weeklyGoal = g; save(); syncPersonProps(); track('weekly_goal_changed', { goal: g, source:'settings_modal' }); route(); render(m); });
+  };
+  openModal('', render);
+  modalRerender = settingsRender = render;
+}
 function openBackup(){
   openModal(`<div class="modal-head"><h2>${t('backup_title')}</h2><button class="btn icon ghost" data-action="close" aria-label="${t('close')}">✕</button></div>
     ${DRIVE_ENABLED ? `<div class="drive-card">${driveCardInner()}</div>` : driveCard().replace('margin-top:16px','')}
@@ -1094,7 +1255,12 @@ function openBackup(){
 
 /* ---------------- 3) CÁLCULOS ---------------- */
 const e1rm = (load, reps) => reps <= 1 ? load : load * (1 + reps/30);  // fórmula de Epley
-function sortedSessions(){ return [...S.sessions].sort((a,b) => a.date.localeCompare(b.date) || (a.startedAt||0)-(b.startedAt||0)); }
+let sortMemo = { s:null, rev:-1, n:-1, list:[] };
+function sortedSessions(){   // cópia (quem chama pode mexer na lista); a ordenação é refeita só quando os dados mudam
+  if(sortMemo.s !== S || sortMemo.rev !== dataRev || sortMemo.n !== S.sessions.length)
+    sortMemo = { s:S, rev:dataRev, n:S.sessions.length, list:[...S.sessions].sort((a,b) => a.date.localeCompare(b.date) || (a.startedAt||0)-(b.startedAt||0)) };
+  return [...sortMemo.list];
+}
 let histMemo = { rev:-1, n:-1, map:new Map() };
 function historyFor(exId){
   if(histMemo.rev !== dataRev || histMemo.n !== S.sessions.length) histMemo = { rev:dataRev, n:S.sessions.length, map:new Map() };
@@ -1342,18 +1508,28 @@ function backSVG(){
 /* ---------------- 4b) FERRAMENTAS DE ACADEMIA (v3.2) ---------------- */
 /* Meta mínima semanal de séries efetivas por músculo (primário = 1, secundário = 0,5).
    Músculos fora da tabela (antebraço, lombar, oblíquos, adutores) não geram pendência. */
+const PENDING_DAYS = 7;   // janela móvel: hoje + os 6 dias anteriores (não zera na segunda)
+const gapFrom = () => addDays(todayISO(), -(PENDING_DAYS - 1));
 const WEEK_TARGET = { chest:10, back:10, quads:10, shoulders:8, hamstrings:6, glutes:6, biceps:6, triceps:6, calves:6, abs:6, traps:4 };
 const EQ_PRI = ['barbell','dumbbell','leverage machine','cable','sled machine','smith machine','body weight','ez barbell'];
 const eqPri = q => { const i = EQ_PRI.indexOf(q); return i < 0 ? 99 : i; };
 // extra = entradas ainda não salvas (o treino em andamento): [{exerciseId, log}]
 function weekVolume(extra){
-  const ws = weekStart(todayISO()), vol = {}; MUSCLE_ORDER.forEach(m => vol[m] = 0);
+  const ws = gapFrom(), vol = {}; MUSCLE_ORDER.forEach(m => vol[m] = 0);
   const add = e => { const ex = exById(e.exerciseId); if(!ex) return; const n = (e.log || []).filter(s => s.reps > 0).length; if(!n) return;
     ex.primary.forEach(m => vol[m] += n); ex.secondary.forEach(m => vol[m] += n * 0.5); };
   S.sessions.forEach(s => { if(s.date >= ws && s.date <= todayISO()) s.entries.forEach(add); });
   (extra || []).forEach(add);
   return vol;
 }
+function muscleLast(m, extra){
+  const today = todayISO(), hits = e => { const ex = exById(e.exerciseId); return !!ex && (ex.primary.includes(m) || ex.secondary.includes(m)) && (e.log || []).some(x => x.reps > 0); };
+  if((extra || []).some(hits)) return today;   // séries já marcadas no treino em andamento
+  let last = null;
+  for(const s of S.sessions) if(s.date <= today && (!last || s.date > last) && s.entries.some(hits)) last = s.date;
+  return last;
+}
+const agoText = iso => { if(!iso) return t('gap_never'); const d = Math.round((Date.parse(todayISO()) - Date.parse(iso)) / 864e5); return d <= 0 ? t('gap_today') : tn('gap_ago', d); };
 function muscleGaps(extra){
   const vol = weekVolume(extra);
   return Object.entries(WEEK_TARGET).map(([m, g]) => ({ m, n: vol[m], g, r: vol[m] / g }))
@@ -1362,12 +1538,12 @@ function muscleGaps(extra){
 /* 3 opções para um músculo: o conhecido mais recente, o conhecido mais "esquecido" (variedade)
    e um novo (exercício principal da biblioteca), preferindo equipamentos diferentes. */
 function gapOptions(m, exclude = new Set()){
-  const ws = weekStart(todayISO()), out = [];
+  const ws = gapFrom(), out = [];
   const take = o => { if(o && out.length < 3 && !exclude.has(o.id) && !out.some(x => x.id === o.id)) out.push(o); };
   const known = S.exercises.filter(e => e.primary.includes(m) && lastEntry(e.id) && !exclude.has(e.id))
     .map(e => ({ id:e.id, name:exName(e), q:e.equipment, last:lastEntry(e.id).date, kind:'familiar' }))
     .sort((a, b) => b.last.localeCompare(a.last));
-  const fresh = known.filter(o => o.last < ws);   // ainda não feito nesta semana
+  const fresh = known.filter(o => o.last < ws);   // ainda não feito nos últimos 7 dias
   take(fresh[0]); take(fresh[fresh.length - 1]);
   const usedEq = () => new Set(out.map(o => o.q));
   const localNames = new Set(S.exercises.map(e => (exNameEn(e) || '').toLowerCase()));
@@ -1380,10 +1556,10 @@ function gapOptions(m, exclude = new Set()){
   return out;
 }
 // HTML da lista de pendências; attrs(o, gap, rank) devolve os atributos do botão de cada opção
-function gapsHTML(gaps, exclude, attrs, moreAttrs, max = 3){
+function gapsHTML(gaps, exclude, attrs, moreAttrs, max = 3, extra = null){
   if(!gaps.length) return `<p class="muted" style="margin:6px 0">${t('gaps_done')}</p>`;
   return gaps.slice(0, max).map(gp => `<div class="gap">
-      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><b style="flex:1">${mName(gp.m)}</b><span class="tag">${t('gap_sets', { n: fmtNum(gp.n), g: gp.g })}</span></div>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><b style="flex:1">${mName(gp.m)}<small class="faint" style="display:block;font-weight:500;font-size:12px">${t('gap_last', { d: agoText(muscleLast(gp.m, extra)) })}</small></b><span class="tag">${t('gap_sets', { n: fmtNum(gp.n), g: gp.g })}</span></div>
       <div class="goalbar" style="margin:0 0 8px"><span style="width:${Math.min(100, Math.round(gp.r * 100))}%;background:var(--accent)"></span></div>
       ${gapOptions(gp.m, exclude).map((o, k) => `<div class="pk-item" role="button" tabindex="0" ${attrs(o, gp, k)}><div style="min-width:0"><div class="name">${esc(o.name)}</div>
         <div class="meta">${[esc(eqName(o.q)), o.kind === 'familiar' ? t('opt_familiar', { d: fmtDate(o.last) }) : t('opt_new')].filter(Boolean).join(' · ')}</div></div><span class="plus" aria-hidden="true">+</span></div>`).join('')
@@ -1398,8 +1574,19 @@ const gapTrack = (o, gp, rank, context) => track('gap_exercise_picked', { contex
 const REST_KEY = 'liftmap:rest';
 let rest = null, restTick = null, audioCtx = null, restAdjTimer = null;
 const fmtClock = s => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+/* Descanso padrão: 'auto' (pela faixa de reps, como antes) ou um valor fixo escolhido no onboarding/ajustes.
+   O ajuste ±15 s feito num exercício (restByEx) continua valendo só para ele. */
+const restPref = () => REST_OPTS.includes(S.settings.restSec) ? S.settings.restSec : 'auto';
+const restPrefLabel = v => v === 'auto' ? t('rest_auto_opt') : fmtClock(v);
+function setRestPref(v, source){
+  const prev = restPref(); if((v !== 'auto' && !REST_OPTS.includes(v)) || v === prev) return;
+  S.settings.restSec = v; save(); syncPersonProps();
+  if(prev !== v) track('rest_default_changed', { rest_sec: v === 'auto' ? null : v, mode: v === 'auto' ? 'auto' : 'fixed', previous_sec: prev === 'auto' ? null : prev, source });
+}
+const restChips = (attr) => `<div class="rest-opts" role="radiogroup" aria-label="${t('rest_default')}">${['auto', ...REST_OPTS].map(v => `<button type="button" role="radio" aria-checked="${restPref() === v}" class="chip ${restPref() === v ? 'on' : ''}" ${attr}="${v}">${restPrefLabel(v)}</button>`).join('')}</div>`;
 function restDefault(exId, target){
   const own = (S.settings.restByEx || {})[exId]; if(own > 0) return own;
+  if(restPref() !== 'auto') return restPref();
   const ex = exById(exId), lo = target && target.lo ? target.lo : 8;
   if(ex && REPS_ONLY.has(ex.equipment)) return 60;
   return lo <= 5 ? 180 : lo <= 8 ? 120 : 90;
@@ -1452,13 +1639,13 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('#restPill [data-rest]'); if(!b || !rest) return;
   const k = b.dataset.rest;
   if(k === 'skip'){ if(!rest.over) track('rest_timer_skipped', { exercise_id: rest.exId, planned_sec: rest.dur, elapsed_sec: Math.round((Date.now() - rest.startedAt) / 1000), trigger: rest.trigger }); return restClear(); }
-  if(k === 'snd'){ S.settings.restSound = S.settings.restSound === false; save(); unlockAudio(); track('rest_sound_toggled', { enabled: S.settings.restSound }); return restRender(); }
+  if(k === 'snd'){ S.settings.restSound = S.settings.restSound === false; save(); unlockAudio(); track('rest_sound_toggled', { enabled: S.settings.restSound, source:'rest_pill' }); refreshSettings(); return restRender(); }
   if(rest.over) return;
   const d = +k, prev = rest.dur, next = clamp(rest.dur + d, 15, 600);
   if(next === prev) return;
   rest.dur = next; rest.endAt += (next - prev) * 1000; restSave(); restUpdate();
   if(rest.exId && rest.trigger === 'set_done'){   // aprende o descanso preferido deste exercício
-    S.settings.restByEx = { ...(S.settings.restByEx || {}), [rest.exId]: next }; save();
+    S.settings.restByEx = { ...(S.settings.restByEx || {}), [rest.exId]: next }; save(); refreshSettings();
     clearTimeout(restAdjTimer); const r0 = rest;
     restAdjTimer = setTimeout(() => track('rest_timer_adjusted', { exercise_id: r0.exId, exercise_name: exNameEn(exById(r0.exId)), new_duration_sec: r0.dur }), 1500);
   }
@@ -2072,7 +2259,7 @@ function openSessionInner({ workoutId=null, sessionId=null, exerciseId=null, rep
         if(changed) render(m); }
       persist(); }
     if(ev.target.id === 'updTpl'){ draft.updTpl = ev.target.checked; persist(); }
-    if(ev.target.id === 'restAuto'){ S.settings.restAuto = ev.target.checked; save(); if(!ev.target.checked && rest) restClear(); track('rest_timer_auto_toggled', { enabled: ev.target.checked }); }
+    if(ev.target.id === 'restAuto'){ S.settings.restAuto = ev.target.checked; save(); if(!ev.target.checked && rest) restClear(); track('rest_timer_auto_toggled', { enabled: ev.target.checked, source:'session' }); }
     if(ev.target.dataset && ev.target.dataset.sxNote != null){ const e = draft.entries[+ev.target.dataset.sxNote]; if(e){ e.note = ev.target.value; persist(); } }
   });
   m.addEventListener('focusin', ev => { if(ev.target.matches && ev.target.matches('[data-sx]')) setTimeout(() => { try{ ev.target.select(); }catch(e){} }, 0); });
@@ -2126,7 +2313,7 @@ function openSessionInner({ workoutId=null, sessionId=null, exerciseId=null, rep
     if((b = g('[data-sx-restbtn]'))){ const e = draft.entries[+b.dataset.sxRestbtn], sec = restDefault(e.exerciseId, e.target);
       restStart(sec, e.exerciseId, 'manual'); draft.restStarts = (draft.restStarts || 0) + 1; persist();
       track('rest_timer_started', { exercise_id:e.exerciseId, duration_sec:sec, trigger:'manual' }); return; }
-    if(g('#gapsBtn')){ openPicker({ context:'session_gap', mode:'gaps', extra: draft.date >= weekStart(todayISO()) && draft.date <= todayISO() ? doneLog() : [], exclude: new Set(draft.entries.map(e => e.exerciseId)),
+    if(g('#gapsBtn')){ openPicker({ context:'session_gap', mode:'gaps', extra: draft.date >= gapFrom() && draft.date <= todayISO() ? doneLog() : [], exclude: new Set(draft.entries.map(e => e.exerciseId)),
       onPick: exId => { draft.entries.push(draftEntry(exId, { item: wk ? wk.items.find(i => i.exerciseId === exId) : null, date:draft.date, sid:draft.id })); render(m); persist();
         const nx = m.querySelector(`#sx-ex-${draft.entries.length - 1}`); if(nx) nx.scrollIntoView({ behavior:'smooth', block:'start' }); } }); return; }
     if((b = g('[data-sx-apply]'))){ const e = draft.entries[+b.dataset.sxApply], sg = e.sg; if(!sg) return;
@@ -2274,7 +2461,7 @@ function openExerciseEditor(id, presetMuscle){
 /* ---- onboarding da primeira sessão: idioma → nome → como começar ---- */
 function openOnboarding(){
   track('onboarding_started', { default_language: LANG });
-  let step = 0;
+  let step = 0, obFocused = false;
   const startLang = LANG;
   const finish = (next) => {
     S.settings.onboarded = true; save();
@@ -2307,12 +2494,16 @@ function openOnboarding(){
           <p class="muted" style="margin:0 0 18px">${t('ob_pitch')}</p></div>
         <label class="f">${t('ob_name_q')}<input type="text" id="obName" placeholder="${t('ob_name_ph')}" autocomplete="given-name" maxlength="40" value="${esc(S.user.name)}"></label>
         <p class="faint" style="font-size:12.5px;margin:8px 0 0">${t('ob_name_note')}</p>
+        <div class="mini" style="margin:18px 0 4px">⏱ ${t('rest_default')}</div>
+        <p class="faint" style="font-size:12.5px;margin:0 0 8px">${t('rest_default_sub')} ${t('rest_later')}</p>
+        ${restChips('data-ob-rest')}
         <div class="modal-foot"><button class="btn ghost" id="obSkip">${t('skip')}</button><button class="btn primary" id="obNext">${t('continue')}</button></div>`;
-      const inp = m.querySelector('#obName'); setTimeout(() => inp.focus(), 50);
+      const inp = m.querySelector('#obName'); if(!obFocused){ obFocused = true; setTimeout(() => inp.focus(), 50); }   // escolher o descanso não reabre o teclado
+      m.querySelectorAll('[data-ob-rest]').forEach(b => b.onclick = () => { const v = b.dataset.obRest, nm = inp.value; setRestPref(v === 'auto' ? 'auto' : +v, 'onboarding'); render(m); m.querySelector('#obName').value = nm; });
       const next = (skipped) => {
         const n = skipped ? '' : inp.value.trim();
         if(n){ S.user.name = n; save(); identifyUser(); }
-        track('onboarding_name_step_completed', { skipped: !n });
+        track('onboarding_name_step_completed', { skipped: !n, rest_default_sec: restPref() === 'auto' ? null : restPref() });
         step = 2; render(m);
       };
       m.querySelector('#obNext').onclick = () => next(false);
@@ -2536,7 +2727,7 @@ function renderPicker(){
     <input type="text" id="pkSearch" placeholder="${p.region ? t('search_region', { m: mName(p.region).toLowerCase() }) : t('search_all')}" value="${esc(p.q)}" autocomplete="off">
     <div id="pkRegions" style="${regionView ? '' : 'display:none'}">${p.mode === 'gaps' ? `
       <p class="muted" style="margin:12px 0 10px;font-size:13px">${t('gaps_sub')}</p>
-      <div class="grid">${gapsHTML(muscleGaps(p.extra), p.exclude, (o, gp, k) => `data-pk-pick="${esc(o.id)}" data-gap-m="${gp.m}" data-gap-k="${k}" data-gap-kind="${o.kind}"`, gp => `data-pk-gapmore="${gp.m}"`)}</div>` : `
+      <div class="grid">${gapsHTML(muscleGaps(p.extra), p.exclude, (o, gp, k) => `data-pk-pick="${esc(o.id)}" data-gap-m="${gp.m}" data-gap-k="${k}" data-gap-kind="${o.kind}"`, gp => `data-pk-gapmore="${gp.m}"`, 3, p.extra)}</div>` : `
       <h3 style="font-size:16px;margin:14px 0 2px">${t('pick_region')}</h3><p class="muted" style="margin:0 0 10px;font-size:13.5px">${t('pick_region_sub')}</p>
       <div class="pk-bodies">${frontSVG()}${backSVG()}</div>
       <div class="pk-regions">${MUSCLE_ORDER.map(m => `<button data-pk-region="${m}">${mName(m)}<small>${t('n_exercises', { n: counts[m] })}</small></button>`).join('')}</div>`}
@@ -2603,12 +2794,18 @@ const CARDIO_TYPES = [
 ];
 const ctName = id => t('ct_' + id);
 const ctIcon = id => (CARDIO_TYPES.find(c => c.id === id) || CARDIO_TYPES[CARDIO_TYPES.length-1]).icon;
+/* Esforço do cardio na mesma escala 1–5 da força. Registros antigos só têm a intensidade de 3 níveis:
+   ela vira 🙂/💪/🔥 na exibição, sem reescrever o dado. `intensity` segue gravado como espelho para clientes antigos. */
+const INT_EFFORT = { light:2, moderate:3, hard:4 };
+const cardioEffort = c => c.effort && (!c.intensity || intensityOf(c.effort) === c.intensity) ? c.effort : INT_EFFORT[c.intensity] || c.effort || null;   // um cliente antigo pode ter mudado só a intensidade
+const intensityOf = v => v <= 2 ? 'light' : v === 3 ? 'moderate' : 'hard';
+const climbText = c => c.type !== 'stairs' ? '' : c.floors ? tn('n_floors', c.floors, { n: fmtNum(c.floors) }) : c.steps ? tn('n_steps', c.steps, { n: fmtNum(c.steps) }) : '';
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); };
 const weekStart = iso => { const d = new Date(iso + 'T12:00:00'); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return localISO(d); };  // semanas começam na segunda
 function activityByDate(){
   const a = {};
   S.sessions.forEach(s => { const x = (a[s.date] = a[s.date] || { s:0, c:0 }); x.s++; if(s.effort) x.e = Math.max(x.e || 0, s.effort); });
-  S.cardio.forEach(c => { (a[c.date] = a[c.date] || { s:0, c:0 }).c++; });
+  S.cardio.forEach(c => { const x = (a[c.date] = a[c.date] || { s:0, c:0 }); x.c++; const e = cardioEffort(c); if(e) x.e = Math.max(x.e || 0, e); });
   return a;
 }
 function consistencyStats(){
@@ -2640,9 +2837,10 @@ function viewConsistencia(){
     const label = `${new Date(iso + 'T12:00:00').toLocaleDateString(L(), { day:'numeric', month:'long' })}: ${kinds}${a && a.e ? ' · ' + effortName(a.e) : ''}`;
     cells.push(`<button class="day ${cls} ${iso === today ? 'today' : ''} ${iso > today ? 'future' : ''}" ${iso > today ? 'disabled' : ''} data-action="open-day" data-date="${iso}" title="${esc(label)}" aria-label="${esc(label)}">${d}${a && a.e ? `<i class="eff" aria-hidden="true">${effortOf(a.e).e}</i>` : ''}</button>`);
   }
-  const monthSess = S.sessions.filter(s => s.date.slice(0, 7) === ui.calMonth), effCount = [0, 0, 0, 0, 0, 0];
-  monthSess.forEach(s => { if(s.effort) effCount[s.effort]++; });
-  const rated = effCount.reduce((x, y) => x + y, 0), effAvg = rated ? monthSess.reduce((x, s) => x + (s.effort || 0), 0) / rated : 0;
+  const monthEff = [...S.sessions.filter(s => s.date.slice(0, 7) === ui.calMonth).map(s => s.effort),
+    ...S.cardio.filter(c => (c.date || '').slice(0, 7) === ui.calMonth).map(cardioEffort)].filter(Boolean), effCount = [0, 0, 0, 0, 0, 0];
+  monthEff.forEach(v => effCount[v]++);
+  const rated = monthEff.length, effAvg = rated ? monthEff.reduce((x, v) => x + v, 0) / rated : 0;
   const recent = [...S.cardio].sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0)).slice(0, 8);
   const pct = Math.min(100, Math.round(thisWeek / goal * 100));
   $view().innerHTML = `
@@ -2657,45 +2855,219 @@ function viewConsistencia(){
         <h3 style="flex:1;text-align:center;font-size:17px">${esc(cap(monthLabel))}</h3>
         <button class="btn icon sm ghost" data-action="cal-next" aria-label="${t('next_month')}" ${ui.calMonth >= today.slice(0,7) ? 'disabled style="opacity:.3"' : ''}>›</button></div>
       <div class="cal">${wds.map(w => `<span class="wd">${esc(w)}</span>`).join('')}${cells.join('')}</div>
+      ${act && Object.keys(act).some(d => d.slice(0, 7) === ui.calMonth) ? `<button class="btn sm" style="width:100%;margin:10px 0 2px" data-action="open-report" data-m="${ui.calMonth}">${t('rep_btn', { m: esc(monthShort) })}</button>` : ''}
       <div class="lg"><span><i style="background:var(--accent)"></i>${t('strength')}</span><span><i style="background:var(--cardio)"></i>${t('cardio')}</span><span><i style="background:linear-gradient(135deg,var(--accent) 0 50%,var(--cardio) 50% 100%)"></i>${t('both')}</span></div>
       <div class="eff-month"><div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span class="mini" style="flex:1">${t('effort_month', { m: monthShort })}</span>${rated ? `<span class="tag eff-tag" style="--ec:${effortOf(Math.round(effAvg)).c}">${effortOf(Math.round(effAvg)).e} ${fmtNum(Math.round(effAvg * 10) / 10)}</span>` : ''}</div>
         ${rated ? `<div class="eff-bars">${EFFORT.map(x => `<div class="eff-bar" title="${esc(t('effort_' + x.v))}"><span class="eb-e">${x.e}</span><span class="eb-track"><i style="width:${Math.round(effCount[x.v] / rated * 100)}%;background:${x.c}"></i></span><b>${effCount[x.v]}</b><small>${t('effort_' + x.v)}</small></div>`).join('')}</div>`
           : `<p class="faint" style="margin:0;font-size:12.5px">${t('effort_none')}</p>`}</div>
     </div>
     <div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1;min-width:200px"><div class="mini" style="margin-bottom:4px">${t('weekly_goal')}</div><span class="muted" style="font-size:13.5px">${t('weekly_goal_sub')}</span></div>
-      <div class="row" style="flex-wrap:nowrap"><button class="btn icon" data-action="goal" data-d="-1" aria-label="−">−</button><b style="min-width:110px;text-align:center">${t('days_per_week', { n:goal })}</b><button class="btn icon" data-action="goal" data-d="1" aria-label="+">+</button></div></div></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn icon" data-action="goal" data-d="-1" aria-label="−">−</button><b style="min-width:110px;text-align:center">${tn('days_per_week', goal)}</b><button class="btn icon" data-action="goal" data-d="1" aria-label="+">+</button></div></div></div>
     <div class="mini" style="margin:4px 0 8px">${t('recent_cardio')}</div>
     ${recent.length ? `<div class="card">${recent.map(c => cardioRow(c)).join('')}</div>` : `<div class="card empty" style="padding:18px">${t('no_cardio')}</div>`}`;
 }
+/* ---- relatório mensal (v3.4): evolução dentro do mês, mês contra mês e referências ----
+   Tudo é calculado na hora a partir de sessions/cardio (nada novo é gravado). */
+const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const daysInMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const monthLong = (ym, upper = true) => { const x = new Date(ym + '-15T12:00:00').toLocaleDateString(L(), { month:'long', year:'numeric' }); return upper ? cap(x) : x; };
+const monthShortName = ym => new Date(ym + '-15T12:00:00').toLocaleDateString(L(), { month:'short' }).replace('.', '');
+const sessMin = s => { const d = (s.finishedAt || 0) - (s.startedAt || 0); return d > 60000 && d < 5 * 3600000 ? d / 60000 : null; };
+const EFFORT_EN = ['light', 'moderate', 'solid', 'hard', 'all_out'];
+function prsBetween(from, to){
+  const best = {}; let n = 0;
+  for(const s of sortedSessions()){ if(s.date > to) break;
+    for(const e of s.entries){ const byBand = {};
+      (e.log || []).forEach(st => { if(!(st.reps > 0)) return; const b = bandOf(st.reps).id; byBand[b] = Math.max(byBand[b] ?? 0, +st.load || 0); });
+      if(exById(e.exerciseId)?.equipment === 'assisted') continue;   // no assistido, mais carga = mais ajuda
+      for(const b in byBand){ const key = e.exerciseId + '|' + b, prev = best[key];
+        if(prev > 0 && byBand[b] > prev && s.date >= from) n++;
+        best[key] = Math.max(prev ?? 0, byBand[b]); } } }
+  return n;
+}
+function periodStats(from, to){
+  const inR = d => d >= from && d <= to;
+  const ss = S.sessions.filter(s => inR(s.date)), cs = S.cardio.filter(c => inR(c.date));
+  let sets = 0, ton = 0; const mus = {};
+  ss.forEach(s => s.entries.forEach(e => { const lg = (e.log || []).filter(x => x.reps > 0); sets += lg.length; ton += lg.reduce((a, x) => a + (+x.load || 0) * x.reps, 0);
+    const ex = exById(e.exerciseId); if(ex){ ex.primary.forEach(m => mus[m] = (mus[m] || 0) + lg.length); ex.secondary.forEach(m => mus[m] = (mus[m] || 0) + lg.length * 0.5); } }));
+  const durs = ss.map(sessMin).filter(x => x != null), effs = [...ss.map(s => s.effort), ...cs.map(cardioEffort)].filter(Boolean);
+  const cMin = cs.reduce((a, c) => a + (+c.minutes || 0), 0);
+  return { ss, cs, active: new Set([...ss.map(s => s.date), ...cs.map(c => c.date)]).size, strDays: new Set(ss.map(s => s.date)).size,
+    sessions: ss.length, cardio: cs.length, sets, ton, mus, cMin,
+    whoMin: cs.reduce((a, c) => a + ((cardioEffort(c) || 0) >= 4 ? 2 : 1) * (+c.minutes || 0), 0),   // minutos intensos valem 2 (OMS)
+    durAvg: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null, trainMin: durs.reduce((a, b) => a + b, 0) + cMin,
+    eff: effs.length ? effs.reduce((a, b) => a + b, 0) / effs.length : null, effN: effs.length, prs: prsBetween(from, to) };
+}
+// upto = último dia considerado (para comparar um mês em andamento com o mesmo trecho do anterior)
+function monthStats(ym, upto = 31){ const d = Math.min(upto, daysInMonth(ym)); return { ym, days: d, ...periodStats(ym + '-01', ym + '-' + String(d).padStart(2, '0')) }; }
+function monthWeeks(ym, lastDay){
+  const out = []; let d = ym + '-01'; const end = ym + '-' + String(lastDay).padStart(2, '0');
+  while(d <= end){ const ws = weekStart(d); let we = addDays(ws, 6); if(we > end) we = end;
+    out.push({ from: d, to: we, n: out.length + 1, ...periodStats(d, we) }); d = addDays(we, 1); }
+  return out;
+}
+function liftProgress(ss){
+  const by = {};
+  [...ss].sort((a, b) => a.date.localeCompare(b.date) || (a.startedAt || 0) - (b.startedAt || 0)).forEach(s => s.entries.forEach(e => {
+    const ex = exById(e.exerciseId); if(!ex || ex.equipment === 'assisted') return; const v = bestE1(e); if(!(v > 0)) return;
+    (by[e.exerciseId] = by[e.exerciseId] || []).push(v); }));
+  return Object.entries(by).filter(([, v]) => v.length >= 2).map(([id, v]) => ({ id, name: exName(exById(id)), a: v[0], b: v[v.length - 1], n: v.length, p: (v[v.length - 1] / v[0] - 1) * 100 }))
+    .sort((x, y) => y.p - x.p);
+}
+const fmtTon = kg => kg < 1000 ? fmtKg(Math.round(kg)) : t('rep_t', { n: fmtNum(Math.round(kg / 100) / 10) });
+const fmtMinH = min => { min = Math.round(min); return min >= 60 ? t('rep_h', { h: Math.floor(min / 60), m: min % 60 }) : t('rep_min', { n: min }); };
+function deltaHTML(cur, prev, { abs = false, digits = 0 } = {}){
+  if(cur == null || prev == null) return '';
+  if(abs){ const d = Math.round((cur - prev) * 10 ** digits) / 10 ** digits; return `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'eq'}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d ? fmtNum(d) : ''}</span>`; }
+  if(!prev) return cur > 0 ? `<span class="delta up">▲ ${t('rep_new')}</span>` : '';
+  const p = Math.round((cur / prev - 1) * 100);
+  return `<span class="delta ${p > 0 ? 'up' : p < 0 ? 'down' : 'eq'}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : '= '}${p ? p + '%' : ''}</span>`;
+}
+const pctDelta = (c, p) => p ? Math.round((c / p - 1) * 100) : null;
+function barsHTML(items){   // um único indicador por gráfico: o título nomeia a série; dica no hover via title
+  const max = Math.max(1, ...items.map(x => x.v));
+  return `<div class="rep-bars" role="img">${items.map(x => `<div class="rb ${x.cur ? 'cur' : ''}" title="${esc(x.tip)}"><b>${x.label}</b><i style="height:${Math.max(2, Math.round(x.v / max * 70))}px"></i><small>${esc(x.x)}</small></div>`).join('')}</div>`;
+}
+function viewRelatorio(){
+  const today = todayISO(), curYm = today.slice(0, 7);
+  let ym = ui.repMonth || ui.calMonth || curYm; if(!/^\d{4}-\d{2}$/.test(ym) || ym > curYm) ym = curYm; ui.repMonth = ym;
+  const isCur = ym === curYm, upto = isCur ? +today.slice(8) : 31, prevYm = addMonths(ym, -1);
+  const cur = monthStats(ym, upto), prev = monthStats(prevYm, isCur ? upto : 31);
+  const head = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" data-action="rep-back">${t('rep_back')}</button></div>
+    <div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><button class="btn icon sm ghost" data-action="rep-prev" aria-label="${t('prev_month')}">‹</button>
+      <div style="flex:1;text-align:center"><div class="mini">${t('rep_title')}</div><h2 style="font-size:20px">${esc(monthLong(ym))}</h2></div>
+      <button class="btn icon sm ghost" data-action="rep-next" aria-label="${t('next_month')}" ${isCur ? 'disabled style="opacity:.3"' : ''}>›</button></div>`;
+  const trackView = extra => { if(ui.repTracked === ym) return; ui.repTracked = ym;
+    track('monthly_report_viewed', { month: ym, is_current_month: isCur, source: ui.repSrc || 'direct', ...extra }); };
+  if(!cur.active){ $view().innerHTML = head + `<div class="card empty">${t('rep_empty', { m: esc(monthLong(ym, false)) })}</div>`; trackView({ has_data:false }); return; }
+
+  // --- resumo + mês contra mês
+  const kpis = [
+    { v: cur.active, p: prev.active, l: t('rep_active'), f: fmtNum },
+    { v: cur.sessions, p: prev.sessions, l: t('rep_sessions'), f: fmtNum },
+    { v: cur.cardio, p: prev.cardio, l: t('rep_cardio'), f: fmtNum },
+    { v: cur.sets, p: prev.sets, l: t('rep_sets'), f: fmtNum },
+    { v: cur.ton, p: prev.ton, l: t('rep_tonnage'), f: fmtTon },
+    { v: cur.cMin, p: prev.cMin, l: t('rep_cmin'), f: x => fmtNum(Math.round(x)) },
+    { v: cur.trainMin, p: prev.trainMin, l: t('rep_tmin'), f: fmtMinH },
+    { v: cur.durAvg, p: prev.durAvg, l: t('rep_dur'), f: x => x == null ? '—' : t('rep_min', { n: Math.round(x) }) },
+    { v: cur.eff, p: prev.eff, l: t('rep_effort'), f: x => x == null ? '—' : `${effortOf(Math.round(x)).e} ${fmtNum(Math.round(x * 10) / 10)}`, abs: true, digits: 1 },
+    { v: cur.prs, p: prev.prs, l: t('rep_prs'), f: fmtNum },
+  ];
+  const kpiHTML = kpis.map(k => `<div class="stat"><b>${k.f(k.v)}</b><span>${k.l} ${prev.active || k.abs ? deltaHTML(k.v, k.p, k) : ''}</span></div>`).join('');
+
+  // --- evolução no mês
+  const weeks = monthWeeks(ym, cur.days);
+  const wkLabel = w => w.from === w.to ? String(+w.from.slice(8)) : t('rep_wk_range', { a: +w.from.slice(8), b: +w.to.slice(8) });
+  const wkChart = barsHTML(weeks.map(w => ({ v: w.sets, label: fmtNum(w.sets), x: wkLabel(w), tip: `${t('rep_week', { n: w.n })} (${wkLabel(w)}): ${fmtNum(w.sets)} ${t('rep_sets')}`, cur: isCur && today >= w.from && today <= w.to })));
+  const wkTable = `<table class="hist rep-tbl"><thead><tr><th></th><th>${t('rep_col_days')}</th><th>${t('rep_col_sets')}</th><th>${t('rep_col_vol')}</th><th>${t('rep_col_cmin')}</th><th>${t('rep_col_eff')}</th></tr></thead><tbody>
+    ${weeks.map(w => `<tr><td>${t('rep_week', { n: w.n })}<div class="faint" style="font-size:11.5px">${wkLabel(w)}</div></td><td class="num">${w.active}</td><td class="num">${w.sets}</td><td class="num">${w.ton ? fmtTon(w.ton) : '—'}</td><td class="num">${w.cMin ? t('rep_min', { n: Math.round(w.cMin) }) : '—'}</td><td class="num">${w.eff ? effortOf(Math.round(w.eff)).e : '—'}</td></tr>`).join('')}</tbody></table>`;
+  const lifts = liftProgress(cur.ss), shown = [...lifts.filter(x => x.p > 0.5).slice(0, 4), ...lifts.filter(x => x.p < -2).slice(-2)];
+  const liftsHTML = shown.length ? shown.map(x => `<div class="rep-line"><span>${esc(x.name)}<div class="faint" style="font-size:12px">${fmtKg(Math.round(x.a * 10) / 10)} → ${fmtKg(Math.round(x.b * 10) / 10)} · ${tn('n_sessions_short', x.n)}</div></span><b>${deltaHTML(x.b, x.a)}</b></div>`).join('')
+    : `<p class="faint" style="margin:0;font-size:13px">${t('rep_lifts_none')}</p>`;
+
+  // --- últimos 6 meses
+  const six = Array.from({ length: 6 }, (_, i) => addMonths(ym, i - 5)).map(m => ({ m, ...monthStats(m) }));
+  const trendDays = barsHTML(six.map(x => ({ v: x.active, label: fmtNum(x.active), x: monthShortName(x.m), tip: `${monthLong(x.m)}: ${x.active} ${t('rep_active')}`, cur: x.m === ym })));
+  const trendVol = barsHTML(six.map(x => ({ v: x.ton, label: fmtNum(Math.round(x.ton / 100) / 10), x: monthShortName(x.m), tip: `${monthLong(x.m)}: ${fmtTon(x.ton)}`, cur: x.m === ym })));
+
+  // --- referências: você mesmo, OMS e metas por músculo
+  const past3 = [1, 2, 3].map(i => monthStats(addMonths(ym, -i))), pace = isCur ? upto / daysInMonth(ym) : 1;
+  const avg = k => past3.reduce((a, x) => a + x[k] * pace, 0) / 3;
+  const allMonths = [...new Set([...S.sessions.map(s => s.date.slice(0, 7)), ...S.cardio.map(c => (c.date || '').slice(0, 7))])].filter(m => m && m <= curYm);
+  const daysBy = {}; [...S.sessions, ...S.cardio].forEach(x => { const d = x.date || '', m = d.slice(0, 7); if(m) (daysBy[m] = daysBy[m] || new Set()).add(d); });
+  const best = allMonths.map(m => ({ m, a: daysBy[m] ? daysBy[m].size : 0 })).sort((x, y) => y.a - x.a || x.m.localeCompare(y.m))[0];
+  const weeksN = Math.max(7, cur.days) / 7, strPerWk = cur.strDays / weeksN, whoPerWk = cur.whoMin / weeksN;
+  const musc = Object.entries(WEEK_TARGET).map(([m, g]) => ({ m, g, w: (cur.mus[m] || 0) / weeksN })), mOk = musc.filter(x => x.w >= x.g), mLow = musc.filter(x => x.w < x.g).sort((a, b) => a.w / a.g - b.w / b.g);
+  const meter = (v, g) => `<div class="rep-meter"><i style="width:${Math.min(100, Math.round(v / g * 100))}%"></i></div>`;
+  const selfHTML = past3.some(x => x.active) ? [['active', t('rep_active'), fmtNum], ['sets', t('rep_sets'), fmtNum], ['ton', t('rep_tonnage'), fmtTon], ['cMin', t('rep_cmin'), x => fmtNum(Math.round(x))]]
+    .map(([k, l, f]) => `<div class="rep-line"><span>${l}</span><b>${f(cur[k])} <span class="faint" style="font-weight:500">/ ${f(Math.round(avg(k) * 10) / 10)}</span> ${deltaHTML(cur[k], avg(k))}</b></div>`).join('') : '';
+  const bestHTML = best && best.a ? `<p class="faint" style="margin:8px 0 0;font-size:12.5px">${best.m === ym ? t('rep_bench_best_now') : t('rep_bench_best', { m: esc(monthLong(best.m, false)), n: best.a })}</p>` : '';
+
+  // --- destaques
+  const ins = [];
+  const topW = [...weeks].sort((a, b) => b.sets - a.sets)[0]; if(topW && topW.sets > Math.min(...weeks.map(w => w.sets))) ins.push(t('rep_ins_week', { w: `${t('rep_week', { n: topW.n }).toLowerCase()} (${wkLabel(topW)})`, n: topW.sets }));
+  const mSorted = Object.entries(WEEK_TARGET).map(([m]) => ({ m, v: cur.mus[m] || 0 })).sort((a, b) => b.v - a.v);
+  const zero = mSorted.filter(x => !x.v);   // vários zerados: lista em vez de escolher um pela ordem da tabela
+  if(mSorted[0].v) ins.push(t('rep_ins_muscle', { a: mName(mSorted[0].m), b: zero.length ? zero.slice(0, 3).map(x => mName(x.m)).join(', ') : mName(mSorted[mSorted.length - 1].m) }));
+  const half = ym + '-' + String(Math.ceil(cur.days / 2)).padStart(2, '0'), e1 = periodStats(ym + '-01', half).eff, e2 = periodStats(addDays(half, 1), ym + '-' + String(cur.days).padStart(2, '0')).eff;
+  if(e1 && e2 && Math.abs(e2 - e1) >= 0.5) ins.push(t(e2 > e1 ? 'rep_ins_eff_up' : 'rep_ins_eff_down', { a: fmtNum(Math.round(e1 * 10) / 10), b: fmtNum(Math.round(e2 * 10) / 10) }));
+  if(lifts[0] && lifts[0].p > 0.5) ins.push(t('rep_ins_lift', { n: esc(lifts[0].name), p: fmtNum(Math.round(lifts[0].p * 10) / 10) }));
+  if(cur.prs) ins.push(tn('rep_ins_prs', cur.prs));
+
+  $view().innerHTML = head + `
+    ${isCur && prev.active ? `<p class="faint" style="margin:-4px 0 10px;font-size:12.5px;text-align:center">${tn('rep_partial', Math.min(upto, daysInMonth(prevYm)), { p: esc(monthLong(prevYm, false)) })}</p>` : ''}
+    ${ins.length ? `<div class="card" style="margin-bottom:12px"><div class="mini" style="margin-bottom:8px">${t('rep_insights')}</div><ul class="rep-ins">${ins.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+    <div class="mini" style="margin:4px 0 8px">${t('rep_overview')} · ${t('rep_mom_sub', { m: esc(monthShortName(ym)), p: esc(monthShortName(prevYm)) })}</div>
+    <div class="rep-grid" style="margin-bottom:12px">${kpiHTML}</div>
+    <div class="card" style="margin-bottom:12px"><h3 style="font-size:16px">${t('rep_intra')}</h3><p class="faint" style="margin:2px 0 0;font-size:12.5px">${t('rep_intra_sub')}</p>
+      <div class="mini" style="margin-top:12px">${t('rep_chart_sets')}</div>${wkChart}
+      <div style="overflow-x:auto;margin-top:10px">${wkTable}</div></div>
+    <div class="card" style="margin-bottom:12px"><h3 style="font-size:16px">${t('rep_lifts')}</h3><p class="faint" style="margin:2px 0 8px;font-size:12.5px">${t('rep_lifts_sub')}</p>${liftsHTML}</div>
+    <div class="card" style="margin-bottom:12px"><h3 style="font-size:16px">${t('rep_trend')}</h3>
+      <div class="mini" style="margin-top:10px">${t('rep_trend_days')}</div>${trendDays}
+      <div class="mini" style="margin-top:14px">${t('rep_trend_vol')}</div>${trendVol}</div>
+    <div class="card" style="margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">${t('rep_bench')}</h3>
+      ${selfHTML ? `<div class="mini" style="margin:8px 0 2px">${isCur ? t('rep_bench_self_pace', { d: upto }) : t('rep_bench_self')}</div>${selfHTML}` : ''}${bestHTML}
+      <div class="mini" style="margin:16px 0 2px">${t('rep_bench_who')}</div>
+      <div class="rep-line" style="display:block"><div class="row" style="flex-wrap:nowrap"><span style="flex:1">${t('rep_who_str')}<div class="faint" style="font-size:12px">${t('rep_who_str_goal')}</div></span><b>${fmtNum(Math.round(strPerWk * 10) / 10)} ${strPerWk >= 2 ? '✅' : ''}</b></div>${meter(strPerWk, 2)}</div>
+      <div class="rep-line" style="display:block"><div class="row" style="flex-wrap:nowrap"><span style="flex:1">${t('rep_who_cardio')}<div class="faint" style="font-size:12px">${t('rep_who_cardio_goal')}</div></span><b>${fmtNum(Math.round(whoPerWk))} ${whoPerWk >= 150 ? '✅' : ''}</b></div>${meter(whoPerWk, 150)}</div>
+      <div class="rep-line" style="display:block"><div class="row" style="flex-wrap:nowrap"><span style="flex:1">${t('rep_muscles')}<div class="faint" style="font-size:12px">${t('rep_muscles_goal')}</div></span><b>${mOk.length} / ${musc.length}</b></div>${meter(mOk.length, musc.length)}
+        ${mLow.length ? `<div class="faint" style="font-size:12px;margin-top:6px">${t('rep_muscles_low', { l: mLow.slice(0, 5).map(x => mName(x.m)).join(', ') })}</div>` : ''}</div>
+      <p class="faint" style="margin:12px 0 0;font-size:12.5px">🌍 ${t('rep_bench_soon')}</p></div>`;
+  trackView({ has_data:true, active_days: cur.active, strength_sessions: cur.sessions, cardio_sessions: cur.cardio, total_sets: cur.sets, total_volume_kg: Math.round(cur.ton),
+    cardio_minutes: Math.round(cur.cMin), avg_effort: cur.eff == null ? null : Math.round(cur.eff * 10) / 10, rated_count: cur.effN, pr_count: cur.prs,
+    mom_active_days_pct: pctDelta(cur.active, prev.active), mom_volume_pct: pctDelta(cur.ton, prev.ton), mom_sets_pct: pctDelta(cur.sets, prev.sets),
+    who_strength_days_wk: Math.round(strPerWk * 10) / 10, who_aerobic_min_wk: Math.round(whoPerWk), muscles_on_target: mOk.length, weeks_in_month: weeks.length, lifts_tracked: lifts.length });
+}
 function cardioRow(c){
-  return `<div class="ex-row clickable" data-action="edit-cardio" data-id="${c.id}"><span style="font-size:22px">${ctIcon(c.type)}</span>
-    <div style="flex:1;min-width:0"><div class="name">${esc(ctName(c.type))}</div><div class="meta">${fmtDateLong(c.date)}${c.intensity ? ' · ' + t('int_' + c.intensity) : ''}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div>
-    <div style="text-align:right"><div class="load">${c.minutes} min</div>${c.km ? `<div class="meta">${fmtNum(c.km)} km</div>` : ''}</div></div>`;
+  return `<div class="ex-row clickable" data-action="edit-cardio" data-id="${esc(String(c.id))}"><span style="font-size:22px">${ctIcon(c.type)}</span>
+    <div style="flex:1;min-width:0"><div class="name">${esc(ctName(c.type))}</div><div class="meta">${fmtDateLong(c.date)}${cardioEffort(c) ? ' · ' + effortOf(cardioEffort(c)).e + ' ' + effortName(cardioEffort(c)) : ''}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div>
+    <div style="text-align:right"><div class="load">${c.minutes} min</div>${c.km ? `<div class="meta">${fmtNum(c.km)} km</div>` : ''}${climbText(c) ? `<div class="meta">${climbText(c)}</div>` : ''}</div></div>`;
 }
 function openCardio({ id=null, date=null, source='consistency' }={}){
   const existing = id ? S.cardio.find(c => c.id === id) : null;
-  const draft = existing ? { ...existing } : { id:uid('cd'), date: date || todayISO(), type:'run', minutes:30, km:null, intensity:'moderate', notes:'' };
-  let pull = () => {};
+  const draft = existing ? { ...existing, effort: cardioEffort(existing) } : { id:uid('cd'), date: date || todayISO(), type:'run', minutes:30, km:null, effort:null, notes:'' };
+  let unit = existing && existing.steps ? 'steps' : existing && existing.floors ? 'floors' : (S.settings.stairUnit === 'steps' ? 'steps' : 'floors');
+  let pull = () => {}, kmStash = null;
   const render = (m) => {
     m.innerHTML = `<div class="modal-head"><h2>${existing ? t('cardio_edit') : t('cardio_new')}</h2>${closeBtn()}</div>
       <label class="f" style="max-width:200px">${t('date')}<input type="date" id="cdDate" value="${draft.date}" max="${todayISO()}"></label>
       <div class="mini" style="margin:14px 0 8px">${t('cardio_type')}</div>
       <div class="ctypes">${CARDIO_TYPES.map(c => `<span class="chip ${draft.type===c.id?'on':''}" data-ct="${c.id}">${c.icon} ${ctName(c.id)}</span>`).join('')}</div>
       <div class="set-inputs" style="grid-template-columns:1.3fr 1fr;margin-top:14px"><label class="f">${t('duration_min')}${stepper('cdMin', draft.minutes, 5)}</label>
-        <label class="f">${t('distance_km')}<input type="number" inputmode="decimal" step="any" min="0" id="cdKm" value="${draft.km ?? ''}"></label></div>
-      <div class="mini" style="margin:14px 0 8px">${t('intensity')}</div>
-      <div class="seg">${['light','moderate','hard'].map(k => `<button class="${draft.intensity===k?'on':''}" data-int="${k}">${t('int_' + k)}</button>`).join('')}</div>
+        ${draft.type === 'stairs'
+          ? `<label class="f" for="cdClimb"><span>${t('climb')}<span class="stair-unit">${['floors', 'steps'].map(u => `<button type="button" class="${unit === u ? 'on' : ''}" data-cd-unit="${u}">${t('unit_' + u)}</button>`).join('')}</span></span><input type="number" inputmode="numeric" step="1" min="0" id="cdClimb" value="${(unit === 'steps' ? draft.steps : draft.floors) ?? ''}"></label>`
+          : `<label class="f">${t('distance_km')}<input type="number" inputmode="decimal" step="any" min="0" id="cdKm" value="${draft.km ?? ''}"></label>`}</div>
+      ${draft.type === 'stairs' && draft.km ? `<div class="faint" style="font-size:12.5px;margin-top:6px">${fmtNum(draft.km)} km</div>` : ''}
+      <div class="mini" style="margin:14px 0 4px">${t('effort_label')}</div>
+      <div class="faint" style="font-size:12.5px;margin-bottom:8px">${t('cd_effort_sub')}</div>
+      <div class="rate-row">${effortButtons(draft.effort, 'data-cd-eff')}</div>
       <label class="f" style="margin-top:14px">${t('notes')}<input type="text" id="cdNotes" maxlength="80" value="${esc(draft.notes || '')}"></label>
       <div class="modal-foot">${existing ? `<button class="btn danger" id="delCd">${t('del')}</button><span class="spacer"></span>` : ''}<button class="btn ghost" data-action="close">${t('cancel')}</button><button class="btn primary" id="saveCd">${t('save')}</button></div>`;
     pull = () => { draft.date = m.querySelector('#cdDate').value || todayISO(); draft.minutes = +m.querySelector('[name=cdMin]').value || 0;
-      const km = m.querySelector('#cdKm').value; draft.km = km === '' ? null : (+km || null); draft.notes = m.querySelector('#cdNotes').value.trim(); };
-    m.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { pull(); draft.type = b.dataset.ct; render(m); });
-    m.querySelectorAll('[data-int]').forEach(b => b.onclick = () => { pull(); draft.intensity = b.dataset.int; render(m); });
+      const km = m.querySelector('#cdKm'); if(km) draft.km = km.value === '' ? null : (+km.value || null);
+      const cl = m.querySelector('#cdClimb'); if(cl){ const v = Math.round(+cl.value); delete draft.floors; delete draft.steps; if(cl.value !== '' && v >= 1 && v <= 100000) draft[unit] = v; }
+      draft.notes = m.querySelector('#cdNotes').value.trim(); };
+    m.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { pull(); const was = draft.type; draft.type = b.dataset.ct;
+      if(draft.type === 'stairs' && was !== 'stairs'){ kmStash = draft.km; } else if(was === 'stairs' && draft.type !== 'stairs' && kmStash != null) draft.km = kmStash;
+      if(draft.type === 'stairs' && was !== 'stairs') draft.km = existing && existing.type === 'stairs' ? existing.km ?? null : null;   // escada mede andares/degraus, não km
+      if(draft.type !== 'stairs'){ delete draft.floors; delete draft.steps; }
+      render(m); });
+    m.querySelectorAll('[data-cd-unit]').forEach(b => b.onclick = () => { pull(); const v = draft[unit]; delete draft.floors; delete draft.steps; unit = b.dataset.cdUnit; if(v) draft[unit] = v;
+      render(m); });
+    m.querySelectorAll('[data-cd-eff]').forEach(b => b.onclick = () => { pull(); const v = +b.dataset.cdEff; draft.effort = draft.effort === v ? null : v; render(m); });
     m.querySelector('#saveCd').onclick = () => { pull();
       if(!draft.minutes){ toast(t('cardio_need_min')); return; }
-      if(existing){ Object.assign(existing, draft); track('cardio_updated', { cardio_id:draft.id, type:draft.type }); }
+      if(draft.effort){ draft.intensity = intensityOf(draft.effort); } else { delete draft.effort; draft.intensity = null; }
+      if(draft.type !== 'stairs'){ delete draft.floors; delete draft.steps; } else S.settings.stairUnit = unit;
+      const payload = { cardio_id:draft.id, type:draft.type, minutes:draft.minutes, km:draft.km, has_distance: draft.km != null, intensity:draft.intensity,
+        effort_rating: draft.effort || null, effort_label: draft.effort ? EFFORT_EN[draft.effort - 1] : null, floors: draft.floors ?? null, steps: draft.steps ?? null };
+      if(existing){ if(!draft.effort) delete existing.effort; if(draft.floors == null) delete existing.floors; if(draft.steps == null) delete existing.steps;
+        Object.assign(existing, draft); track('cardio_updated', payload); }
       else { draft.createdAt = Date.now(); S.cardio.push(draft);
-        track('cardio_logged', { cardio_id:draft.id, type:draft.type, minutes:draft.minutes, km:draft.km, has_distance: draft.km != null, intensity:draft.intensity, source, days_ago: Math.round((Date.parse(todayISO()) - Date.parse(draft.date)) / 864e5) }); }
+        track('cardio_logged', { ...payload, source, days_ago: Math.round((Date.parse(todayISO()) - Date.parse(draft.date)) / 864e5) }); }
       save(); syncPersonProps(); closeModal(); toast(t('cardio_saved')); route(); autoBackupAfterChange(); };
     if(existing) m.querySelector('#delCd').onclick = () => confirmBox(t('confirm_del_cardio'), t('del'), () => {
       S.cardio = S.cardio.filter(c => c.id !== existing.id); save(); syncPersonProps(); track('cardio_deleted', { cardio_id:existing.id }); route(); });
@@ -2837,13 +3209,14 @@ function viewSelftest(){
 }
 
 /* ---------------- 7) ROTAS E EVENTOS ---------------- */
-const ROUTES = { mapa:viewMapa, treinos:viewTreinos, historico:viewHistorico, consistencia:viewConsistencia, exercicios:viewExercicios, selftest:viewSelftest };
-const SCREEN_EN = { mapa:'map', treinos:'workouts', historico:'progress', consistencia:'consistency', exercicios:'exercises', selftest:'selftest' };
+const ROUTES = { mapa:viewMapa, treinos:viewTreinos, historico:viewHistorico, consistencia:viewConsistencia, exercicios:viewExercicios, selftest:viewSelftest, relatorio:viewRelatorio };
+const SCREEN_EN = { mapa:'map', treinos:'workouts', historico:'progress', consistencia:'consistency', exercicios:'exercises', selftest:'selftest', relatorio:'monthly_report' };
 let lastScreen = null;
 function route(){
   const name = (location.hash||'').replace('#','') || 'mapa';
   const fn = ROUTES[name] || viewMapa; const screen = ROUTES[name] ? name : 'mapa';
-  document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === screen));
+  const tab = screen === 'relatorio' ? 'consistencia' : screen;
+  document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   fn(); renderSessionBar();
   if(name === 'debug'){ try{ history.replaceState(null, '', '#mapa'); }catch(e){} openDebug(); }   // painel de eventos do PostHog (sem botão na interface)
   if(screen !== lastScreen){ track('screen_viewed', { screen: SCREEN_EN[screen] }); lastScreen = screen; }
@@ -2903,12 +3276,16 @@ document.addEventListener('click', ev => {
   if(a === 'open-day') return openDay(el.dataset.date);
   if(a === 'day-cardio'){ const d = el.dataset.date; closeModal(); return openCardio({ date:d, source:'calendar' }); }
   if(a === 'day-strength'){ const d = el.dataset.date; closeModal(); return openStartSheet('calendar', d); }
+  if(a === 'rep-back'){ location.hash = '#consistencia'; return; }
+  if(a === 'open-report'){ ui.repMonth = el.dataset.m; ui.repSrc = 'consistency'; ui.repTracked = null; location.hash = '#relatorio'; return; }
+  if(a === 'rep-prev' || a === 'rep-next'){ ui.repMonth = ui.calMonth = addMonths(ui.repMonth || todayISO().slice(0, 7), a === 'rep-next' ? 1 : -1); ui.repSrc = 'month_nav'; return viewRelatorio(); }
   if(a === 'cal-prev' || a === 'cal-next'){ const [y, mo] = (ui.calMonth || todayISO().slice(0,7)).split('-').map(Number); const d = new Date(y, mo - 1 + (a === 'cal-next' ? 1 : -1), 1);
     const next = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; if(next > todayISO().slice(0,7)) return; ui.calMonth = next;
     track('calendar_month_changed', { direction: a === 'cal-next' ? 'next' : 'prev' }); return viewConsistencia(); }
   if(a === 'goal'){ const g = Math.max(1, Math.min(7, (S.settings.weeklyGoal || 3) + (+el.dataset.d))); if(g === S.settings.weeklyGoal) return;
-    S.settings.weeklyGoal = g; save(); syncPersonProps(); track('weekly_goal_changed', { goal:g }); return viewConsistencia(); }
+    S.settings.weeklyGoal = g; save(); syncPersonProps(); track('weekly_goal_changed', { goal:g, source:'consistency' }); return viewConsistencia(); }
   if(a === 'open-backup') return openBackup();
+  if(a === 'open-settings') return openSettings('header');
   if(a === 'drive-backup') return withDrive(() => { S.settings.backupPending = false; uploadBackup('manual'); });
   if(a === 'drive-restore') return withDrive(startRestore);
   if(a === 'drive-auto'){ S.settings.autoBackup = el.checked; save(); track('auto_backup_toggled', { enabled:el.checked }); return; }
