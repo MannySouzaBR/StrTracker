@@ -33,6 +33,15 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
     O aquecimento fica **fora** do `log` de propósito: nada de volume, progressão ou recorde o enxerga. `migrateEntry` preserva e higieniza os três.
   - Esforço do treino (v3.3): `session.effort` 1–5 (☁️ leve e fofo → 🥵 esforço máximo, tabela `EFFORT`), opcional e editável depois.
     É a base dos relatórios/insights mensais: junto com `startedAt`/`finishedAt` (duração real) e `date`. `migrate()` descarta valores fora de 1–5.
+- **Cardio (v3.4):** `{id, date, type, minutes, km|null, intensity, notes, effort?, floors?|steps?}`.
+  - `effort` 1–5 usa a mesma escala `EFFORT` da força. `intensity` (light/moderate/hard) virou espelho legado gravado a partir do esforço (`intensityOf`).
+    Registros antigos sem `effort` são exibidos via `cardioEffort()` (light→2, moderate→3, hard→4) **sem reescrever o dado**.
+  - Escada (`type:'stairs'`) mede `floors` **ou** `steps` (inteiros) em vez de km; a unidade preferida fica em `settings.stairUnit`. `migrate()` higieniza os três campos.
+  - O calendário e o resumo de esforço do mês contam força **e** cardio.
+- **Relatório mensal (v3.4, rota `#relatorio`, `viewRelatorio`):** aberto pelo botão no calendário (`open-report`). Calculado na hora, nada é gravado.
+  - `periodStats(from,to)`/`monthStats(ym, upto)`/`monthWeeks`/`liftProgress`/`prsBetween`.
+  - Seções: destaques, KPIs com delta mês contra mês (mês em andamento compara com os mesmos N dias do anterior), semanas do mês, 1RM estimado primeira→última vez no mês, últimos 6 meses, referências (média dos 3 meses anteriores, melhor mês, OMS: ≥2 dias de força e ≥150 min aeróbicos/semana com intensos valendo 2, músculos na `WEEK_TARGET`).
+  - Evento `monthly_report_viewed` (uma vez por mês exibido).
 - **Progressão:**
   - `progress(hist, ex, item, refDate)` é uma função pura. Ela faz dupla progressão dentro da faixa de reps e leva em conta o RIR (alvo 2).
   - Os incrementos dependem do equipamento (`baseIncrement`), com um passo aprendido do histórico (`incrementFor`).
@@ -52,9 +61,10 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
   - Ao abrir um treino novo com rascunho existente, o app pergunta se retoma ou descarta.
 - **Ferramentas (v3.2):**
   - Folha "Iniciar treino" (`openStartSheet`): treinos salvos com o "Próximo" da rotação (`nextWorkoutId`), treino livre, músculos pendentes e repetir sessão avulsa.
-  - Músculos pendentes: `WEEK_TARGET` (séries mínimas por semana, seg–dom) → `weekVolume`/`muscleGaps`; `gapOptions` dá 3 opções (conhecido recente, conhecido esquecido, novo da biblioteca).
+  - Músculos pendentes (v3.5: **janela móvel de 7 dias**, `PENDING_DAYS`/`gapFrom()`, não zera na segunda): `WEEK_TARGET` (séries mínimas em 7 dias) → `weekVolume`/`muscleGaps`; cada músculo mostra o último treino (`muscleLast`/`agoText`); `gapOptions` dá 3 opções (conhecido recente, conhecido esquecido, novo da biblioteca).
     Dentro do treino, o seletor abre em `mode:'gaps'`.
   - Timer de descanso global (`restStart`/`restRender`, pílula `#restPill`): inicia ao marcar ✓ (desligável em "Timer automático"); ±15 s fica salvo por exercício em `settings.restByEx`.
+  - Descanso padrão (v3.5): `settings.restSec` = `'auto'` (pela faixa de reps, comportamento antigo) ou um de `REST_OPTS` (60–240 s). Escolhido no onboarding (passo do nome) e em **Ajustes** (`openSettings`, botão ⚙ `#setBtn` no cabeçalho: idioma, descanso, timer automático, som, meta semanal). `restByEx` continua vencendo; "Usar o padrão" o limpa. Evento `rest_default_changed`.
   - Aquecimento (`warmupSets`), calculadora de anilhas (`platesFor`, barra por equipamento em `settings.bars`) e nota por exercício.
 - **Biblioteca de exercícios** (`data/exercises.json`):
   - Formato: `{equipment:{key:[en,pt]}, exercises:[{id, n:[en,pt], p, s, q, a?, c?, h?, r?}]}`.
@@ -82,6 +92,8 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
   - `t11`: registro série a série, rascunho e paridade de migração com a v2.2 (`tests/fixtures/index_v22.html`).
   - `t12`: busca e criação de exercício.
   - `t13`: toque duplo e exercícios de peso corporal.
+  - `t16`: janela móvel dos músculos pendentes (relógio numa segunda), descanso padrão no onboarding e nos Ajustes.
+  - `t15`: esforço no cardio, escada em andares/degraus e relatório mensal.
   - `t14`: iniciar treino (recorrente/avulso), sessão minimizada com cronômetro, esforço e calendário, músculos pendentes, timer (relógio simulado), aquecimento, anilhas e notas.
   - `t6`: bilíngue, Drive simulado e offline.
   - `t9`: seletor, repetir treino, consistência e cardio.
@@ -105,4 +117,4 @@ Fala com o dono em **português**. O código e os comentários podem ficar em PT
 - Pendências conhecidas: cerca de 300 nomes PT antigos ainda têm palavras em inglês (variações raras). Não há mídia (fotos e vídeos).
 
 ## Roadmap (ideias combinadas, ainda não feitas)
-relatórios/insights mensais (usar `session.effort` + duração), kg/lb, superséries, metas semanais editáveis por músculo, RIR alvo por exercício do treino, alternar RPE/RIR, menu por série (copiar/apagar), detecção de platô, programas/periodização, sincronização na nuvem, fotos dos exercícios.
+percentil/benchmark da comunidade no relatório (depende das contas), kg/lb, superséries, metas editáveis por músculo, RIR alvo por exercício do treino, alternar RPE/RIR, menu por série (copiar/apagar), detecção de platô, programas/periodização, sincronização na nuvem, fotos dos exercícios.
